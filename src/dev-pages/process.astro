@@ -1,0 +1,86 @@
+---
+// Dev-only playground for the Process illustrations (Figma 02 · Process, homepage 301:779).
+// Columns mimic the homepage Process section: each Act column is the hover group.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import StrategyArt from "../components/illustrations/process/StrategyArt";
+import DesignBuildArt from "../components/illustrations/process/DesignBuildArt";
+import LaunchEvolveArt from "../components/illustrations/process/LaunchEvolveArt";
+
+const acts = [
+  {
+    act: "Act I",
+    title: "Strategy",
+    body: "We turn your goals into clear projects with scope, timeline, and plan.",
+    art: "strategy",
+  },
+  {
+    act: "Act II",
+    title: "Design & Build",
+    body: "Your idea forms in shared previews. Design and development happen together.",
+    art: "design-build",
+  },
+  {
+    act: "Act III",
+    title: "Launch & Evolve",
+    body: "We test, launch and hand over with care — then keep improving where it counts.",
+    art: "launch-evolve",
+  },
+] as const;
+---
+
+<BaseLayout title="Process illustrations (dev)" noindex>
+  <main id="main">
+    <section data-theme="dark" class="section-pad">
+      <div class="container-page">
+        <p class="text-eyebrow text-fg-muted uppercase">Dev · Process illustrations</p>
+        <h1 class="mt-2 text-h2">Three acts. One shared ambition.</h1>
+        <p class="mt-2 max-w-xl text-body-sm text-fg-muted">
+          Hover anywhere on a column to play its hover state. Touch devices auto-play rest → hover →
+          rest. Reduced motion shows the static end-state.
+        </p>
+
+        <ol class="grid grid-cols-1 pt-12 md:grid-cols-3" data-testid="desktop">
+          {
+            acts.map((a, i) => (
+              <li
+                data-hover-group
+                class:list={[
+                  "flex flex-col py-6 md:pb-6",
+                  i > 0 && "border-t border-white/8 md:border-t-0 md:border-l md:pl-6",
+                  i < 2 && "md:pr-6",
+                ]}
+              >
+                <p class="text-eyebrow text-fg-muted uppercase">{a.act}</p>
+                <div class="mt-6">
+                  {a.art === "strategy" && <StrategyArt client:visible />}
+                  {a.art === "design-build" && <DesignBuildArt client:visible />}
+                  {a.art === "launch-evolve" && <LaunchEvolveArt client:visible />}
+                </div>
+                <h3 class="mt-6 text-h6">{a.title}</h3>
+                <p class="mt-1 max-w-[373px] text-body-sm text-fg-muted">{a.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+
+        <h2 class="mt-24 text-h5">Mobile · 360px</h2>
+        <ol class="mt-6 w-[360px] max-w-full border border-dashed border-white/12 px-5" data-testid="mobile">
+          {
+            acts.map((a, i) => (
+              <li data-hover-group class:list={["flex flex-col py-6", i > 0 && "border-t border-white/8"]}>
+                <p class="text-eyebrow text-fg-muted uppercase">{a.act}</p>
+                <div class="mt-6">
+                  {a.art === "strategy" && <StrategyArt client:visible />}
+                  {a.art === "design-build" && <DesignBuildArt client:visible />}
+                  {a.art === "launch-evolve" && <LaunchEvolveArt client:visible />}
+                </div>
+                <h3 class="mt-6 text-h6">{a.title}</h3>
+                <p class="mt-1 text-body-sm text-fg-muted">{a.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

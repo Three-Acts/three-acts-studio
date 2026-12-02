@@ -1,0 +1,26 @@
+---
+/**
+ * Figma "Section" (48:10622). Theme alternates section rhythm:
+ * default (white), surface (light grey), dark. Content goes in the 1280px container.
+ */
+interface Props {
+  id?: string;
+  theme?: "default" | "surface" | "dark";
+  class?: string;
+  containerClass?: string;
+  labelledby?: string;
+}
+
+const { id, theme = "default", class: className = "", containerClass = "", labelledby } = Astro.props;
+---
+
+<section
+  id={id}
+  data-theme={theme === "default" ? undefined : theme}
+  aria-labelledby={labelledby}
+  class:list={["section-pad bg-canvas text-fg", className]}
+>
+  <div class:list={["container-page", containerClass]}>
+    <slot />
+  </div>
+</section>

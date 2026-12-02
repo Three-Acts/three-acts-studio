@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist-mono";
+
+/*
+ * Design tokens — mirrored from the Three Acts Figma variables.
+ *
+ * Figma variable            → CSS custom property      → Tailwind utility
+ * text/primary              → --text-primary           → text-fg
+ * text/secondary            → --text-secondary         → text-fg-muted
+ * text/inverse              → --text-inverse           → text-fg-inverse
+ * background/default        → --background-default     → bg-canvas
+ * surface/default|subtle|strong → --surface-*          → bg-surface, bg-surface-subtle, bg-surface-strong
+ * border/subtle|strong      → --border-*               → border-line, border-line-strong
+ * accent/default            → --accent-default         → bg-accent / text-accent
+ * accent/on-accent          → --accent-on-accent       → text-on-accent
+ * spacing/2xs…3xl (4…64)    → Tailwind's 4px scale     → 1, 2, 3, 4, 6, 8, 12, 16
+ * radius/sm, radius/md      → --radius-sm, --radius-md → rounded-sm, rounded-md
+ * H1…H6, Body*, Label, Eyebrow → --text-*              → text-h1 … text-eyebrow
+ *
+ * Section themes (Figma "Section" Theme property) remap the semantic
+ * colours, so components only ever reference the semantic names.
+ */
+
+:root {
+  --text-primary: #1a1a1a;
+  --text-secondary: #676767;
+  --text-inverse: #ffffff;
+  --background-default: #ffffff;
+  --surface-default: #ffffff;
+  --surface-subtle: #f7f7f7;
+  --surface-strong: #e3e3df;
+  --border-subtle: #e3e3df;
+  --border-strong: #676767;
+  --accent-default: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-on-accent: #ffffff;
+  /* Brand blue used inside illustrations (process + services art) */
+  --accent-bright: #3b6cf6;
+  --focus-ring: #1d4ed8;
+
+  color-scheme: light;
+}
+
+[data-theme="surface"] {
+  --background-default: #f7f7f7;
+}
+
+[data-theme="dark"] {
+  --text-primary: #f7f7f7;
+  --text-secondary: #e3e3df;
+  --background-default: #1a1a1a;
+  --surface-default: #1a1a1a;
+  --surface-subtle: #242424;
+  --surface-strong: #2e2e2e;
+  --border-subtle: #242424;
+  --border-strong: #676767;
+  --focus-ring: #8fb0ff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-fg: var(--text-primary);
+  --color-fg-muted: var(--text-secondary);
+  --color-fg-inverse: var(--text-inverse);
+  --color-canvas: var(--background-default);
+  --color-surface: var(--surface-default);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent-default);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-bright: var(--accent-bright);
+  --color-on-accent: var(--accent-on-accent);
+  --color-ink: #1a1a1a;
+  --color-slate: #15181d;
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  --shadow-button: 0 1px 2px 0 rgb(16 24 40 / 0.14), inset 0 1px 0 0 rgb(255 255 255 / 0.18),
+    inset 0 -1px 0 0 rgb(0 0 0 / 0.16);
+
+  --container-page: 1280px;
+
+  /* Type scale — Figma text styles */
+  --text-h1: 56px;
+  --text-h1--line-height: 64px;
+  --text-h1--letter-spacing: -1px;
+  --text-h1--font-weight: 500;
+
+  --text-h2: 40px;
+  --text-h2--line-height: 48px;
+  --text-h2--letter-spacing: -0.5px;
+  --text-h2--font-weight: 500;
+
+  --text-h3: 32px;
+  --text-h3--line-height: 40px;
+  --text-h3--letter-spacing: -0.5px;
+  --text-h3--font-weight: 500;
+
+  --text-h5: 20px;
+  --text-h5--line-height: 28px;
+  --text-h5--font-weight: 500;
+
+  --text-h6: 18px;
+  --text-h6--line-height: 24px;
+  --text-h6--font-weight: 500;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-label--font-weight: 500;
+
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 16px;
+  --text-eyebrow--letter-spacing: 1.2px;
+  --text-eyebrow--font-weight: 500;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-wipe: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Page container — Figma Section "container" slot: max 1280, inline padding 32 */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 48rem) {
+    padding-inline: 32px;
+  }
+}
+
+/* Figma "container/padding-block/relaxed" (96) — scaled down on small screens */
+@utility section-pad {
+  padding-block: 64px;
+  @media (width >= 64rem) {
+    padding-block: 96px;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-canvas text-fg font-sans text-body antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent-default) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  [data-theme] {
+    background-color: var(--background-default);
+    color: var(--text-primary);
+  }
+}
+
+/* "TX/photo" treatment: tiny source photos blown up into soft colour fields */
+@utility tx-photo {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* "TX/bound" glass device frame */
+@utility tx-bound {
+  position: absolute;
+  overflow: clip;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  background: rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 5px;
+}

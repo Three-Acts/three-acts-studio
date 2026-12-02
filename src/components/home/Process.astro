@@ -1,0 +1,69 @@
+---
+/** Figma Home › Section 5 (301:779): "Three acts. One shared ambition." */
+import Section from "../ui/Section.astro";
+import SectionHeader from "../ui/SectionHeader.astro";
+
+import StrategyArt from "../illustrations/process/StrategyArt";
+import DesignBuildArt from "../illustrations/process/DesignBuildArt";
+import LaunchEvolveArt from "../illustrations/process/LaunchEvolveArt";
+
+const acts = [
+  {
+    act: "Act I",
+    title: "Strategy",
+    body: "We turn your goals into clear projects with scope, timeline, and plan.",
+    art: "strategy",
+  },
+  {
+    act: "Act II",
+    title: "Design & Build",
+    body: "Your idea forms in shared previews. Design and development happen together.",
+    art: "design-build",
+  },
+  {
+    act: "Act III",
+    title: "Launch & Evolve",
+    body: "We test, launch and hand over with care — then keep improving where it counts.",
+    art: "launch-evolve",
+  },
+] as const;
+---
+
+<Section id="process" theme="dark" labelledby="process-title">
+  <SectionHeader
+    id="process-title"
+    title="Three acts. One shared ambition."
+    aside="A simple shape, not a rigid process — strategy, design and development as one team, mostly async."
+  />
+
+  <ol class="grid grid-cols-1 pt-12 md:grid-cols-3 md:gap-x-12">
+    {
+      acts.map((a, i) => (
+        <li
+          data-hover-group
+          class:list={[
+            // Equal content widths (Figma: 3 × 373 with 48px gutters); the divider sits mid-gutter
+            // so every illustration scales identically.
+            "relative flex flex-col py-6",
+            i > 0 &&
+              "border-t border-white/8 md:border-t-0 md:before:absolute md:before:inset-y-0 md:before:-left-6 md:before:w-px md:before:bg-white/8",
+          ]}
+        >
+          <p class="text-eyebrow uppercase text-fg-muted" aria-hidden="true">
+            {a.act}
+          </p>
+          <div class="mt-6">
+            {a.art === "strategy" && <StrategyArt client:visible />}
+            {a.art === "design-build" && <DesignBuildArt client:visible />}
+            {a.art === "launch-evolve" && <LaunchEvolveArt client:visible />}
+          </div>
+          <h3 class="mt-6 text-h6">
+            <span class="sr-only">{a.act}: </span>
+            {a.title}
+          </h3>
+          <p class="mt-1 max-w-[373px] text-body-sm text-fg-muted">{a.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+</Section>

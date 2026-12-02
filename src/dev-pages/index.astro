@@ -1,0 +1,15 @@
+---
+// Dev-only playground: each illustration renders here in isolation.
+// Only routed by `astro dev` (see devPreviews() in astro.config.mjs) — never built for production.
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Dev playground" noindex>
+  <main id="main" class="container-page section-pad">
+    <h1 class="text-h2">Dev playground</h1>
+    <ul class="mt-6 list-disc pl-5 text-body">
+      <li><a class="underline" href="/dev/services">Services illustrations</a></li>
+      <li><a class="underline" href="/dev/process">Process illustrations</a></li>
+    </ul>
+  </main>
+</BaseLayout>

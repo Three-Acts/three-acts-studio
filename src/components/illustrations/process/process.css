@@ -1,0 +1,85 @@
+/*
+ * Process illustrations — CSS-driven states.
+ * Root attributes (set in the components):
+ *   data-on    hover / auto-play / reduced end-state
+ *   data-run   rest loop may run (in view, not hovered, motion allowed)
+ *   data-still prefers-reduced-motion: no transitions, no loops
+ */
+
+/* ── Act II · Design & Build (Figma 119:2, animated 119:112) ─────────────── */
+
+/* Rest: each block in turn brightens its dashed outline to 42% and fills at 2.5%,
+   1s apart on a 4s loop (rise 0.48s, fall 0.72s, ease in-out). */
+.pdb-pulse {
+  opacity: 0;
+  animation: pdb-pulse 4s infinite both;
+  animation-delay: calc(var(--i) * 1s);
+  animation-play-state: paused;
+}
+[data-run] .pdb-pulse {
+  animation-play-state: running;
+}
+@keyframes pdb-pulse {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  12% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  30%,
+  100% {
+    opacity: 0;
+  }
+}
+.pdb-pulse-wrap {
+  transition: opacity 0.2s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-on] .pdb-pulse-wrap {
+  opacity: 0;
+}
+
+/* Hover: dashed outlines fade (0.35s)… */
+.pdb-wire {
+  transition: opacity 0.35s cubic-bezier(0.42, 0, 0.58, 1);
+}
+[data-on] .pdb-wire {
+  opacity: 0;
+  transition-timing-function: cubic-bezier(0, 0, 0.58, 1);
+}
+
+/* …blocks fill in 70ms apart (0.45s, ease out)… */
+.pdb-design {
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 0.4s cubic-bezier(0.42, 0, 0.58, 1),
+    transform 0.4s cubic-bezier(0.42, 0, 0.58, 1);
+}
+[data-on] .pdb-design {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s cubic-bezier(0, 0, 0.58, 1) calc(var(--i) * 70ms),
+    transform 0.5s cubic-bezier(0, 0, 0.58, 1) calc(var(--i) * 70ms);
+}
+
+/* …then each gets a 1px-look blue selection with a notch tag, 90ms apart. */
+.pdb-sel {
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.42, 0, 0.58, 1);
+}
+[data-on] .pdb-sel {
+  opacity: 1;
+  transition: opacity 0.3s cubic-bezier(0, 0, 0.58, 1) calc(450ms + var(--i) * 90ms);
+}
+
+[data-still] .pdb-pulse,
+[data-still] .pdb-pulse-wrap,
+[data-still] .pdb-wire,
+[data-still] .pdb-design,
+[data-still] .pdb-sel {
+  animation: none;
+  transition: none;
+}

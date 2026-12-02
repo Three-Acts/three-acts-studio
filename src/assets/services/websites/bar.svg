@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="440" height="22" viewBox="0 0 440 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Bar">
+<rect width="440" height="22" fill="white"/>
+<rect id="Divider" y="21" width="440" height="1" fill="#EFEFED"/>
+<circle id="Dot" cx="12" cy="11" r="3" fill="#E3E3E0"/>
+<circle id="Dot_2" cx="22" cy="11" r="3" fill="#E3E3E0"/>
+<circle id="Dot_3" cx="32" cy="11" r="3" fill="#E3E3E0"/>
+</g>
+</svg>

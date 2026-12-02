@@ -1,0 +1,40 @@
+---
+/** Figma Home › "Final CTA (refreshed)" (304:893). */
+import Button from "../ui/Button.astro";
+import ctaPhoto from "../../assets/photos/photo-cta-5f970.webp";
+import { site } from "../../data/site";
+---
+
+<section aria-labelledby="cta-title" class="bg-canvas pt-6 pb-16 lg:pb-24">
+  <div class="container-page">
+    <div class="relative isolate overflow-clip rounded-md bg-[#5b6b82]">
+      <div aria-hidden="true" class="absolute inset-0 -z-10">
+        <img src={ctaPhoto.src} alt="" class="tx-photo blur-[28px]" loading="lazy" decoding="async" />
+        <div
+          class="absolute inset-y-0 left-0 w-full bg-linear-to-r from-[rgb(21_24_29/0.62)] via-[rgb(21_24_29/0.34)] via-60% to-[rgb(21_24_29/0)] lg:w-[70%] lg:from-[rgb(21_24_29/0.55)] lg:via-[rgb(21_24_29/0.3)]"
+        >
+        </div>
+      </div>
+
+      <div class="flex max-w-[851px] flex-col gap-8 px-6 py-14 sm:px-10 lg:min-h-[420px] lg:justify-end lg:pt-24 lg:pr-0 lg:pb-[55px] lg:pl-14">
+        <h2
+          id="cta-title"
+          class="text-[36px] leading-[42px] font-medium tracking-[-0.8px] text-balance text-fg-inverse sm:text-[44px] sm:leading-[52px] lg:text-h1"
+        >
+          Got an idea? Let’s make it real.
+        </h2>
+        <p class="max-w-[560px] text-body-lg text-white/90">
+          Tell us what you’re imagining. We’ll reply within two working days with honest next steps.
+        </p>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button href={`mailto:${site.email}`} data-enquiry data-enquiry-source="final-cta" class="h-9">
+            Start a project <span aria-hidden="true">→</span>
+          </Button>
+          <a href={`mailto:${site.email}`} class="inline-flex min-h-11 items-center text-label text-fg-inverse hover:underline underline-offset-4">
+            or email {site.email}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

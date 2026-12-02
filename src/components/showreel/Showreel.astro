@@ -1,0 +1,111 @@
+---
+/**
+ * "One studio" showreel — Figma 346:1830 ("Showreel — One studio (13.4s loop)"),
+ * exported from Figma as MP4 and re-encoded for the web (see /public/showreel):
+ *   desktop  AV1 2432×1136 (2×)  · H.264 1824×852 fallback
+ *   phones   AV1 1216×568        · H.264 1216×568 fallback
+ *
+ * Muted, inline, looping. Loads nothing until it is near the viewport, plays only
+ * while visible, has a pause control (WCAG 2.2.2) and shows a still frame instead
+ * of playing when the visitor prefers reduced motion.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+const mobile = "(max-width: 767px)";
+---
+
+<figure
+  class:list={["showreel group relative isolate aspect-[1216/568] overflow-clip rounded-sm bg-[#c3d6e2]", className]}
+  data-showreel
+>
+  <video
+    class="absolute inset-0 size-full object-cover"
+    muted
+    loop
+    playsinline
+    disablepictureinpicture
+    preload="none"
+    poster="/showreel/poster.webp"
+    aria-hidden="true"
+    tabindex="-1"
+  >
+    <source src="/showreel/showreel-1216.av1.mp4" type='video/mp4; codecs="av01.0.08M.08"' media={mobile} />
+    <source src="/showreel/showreel-1216.h264.mp4" type='video/mp4; codecs="avc1.640020"' media={mobile} />
+    <source src="/showreel/showreel-2432.av1.mp4" type='video/mp4; codecs="av01.0.12M.08"' />
+    <source src="/showreel/showreel-1824.h264.mp4" type='video/mp4; codecs="avc1.64002A"' />
+  </video>
+
+  <figcaption class="sr-only">
+    A short reel of recent work: the Brand House brand guidelines, the Designing Minds online store, Richard James’s
+    portfolio and the Preflight AI workspace.
+  </figcaption>
+
+  <button
+    type="button"
+    class="absolute right-3 bottom-3 flex size-8 items-center justify-center rounded-md border border-white/30 bg-[rgb(21_24_29/0.35)] text-white opacity-80 backdrop-blur-md transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:right-4 sm:bottom-4"
+    aria-label="Pause showreel"
+    aria-pressed="false"
+    data-showreel-toggle
+  >
+    <svg class="icon-pause" width="10" height="12" viewBox="0 0 10 12" aria-hidden="true" fill="currentColor">
+      <rect width="3" height="12" rx="1"></rect><rect x="7" width="3" height="12" rx="1"></rect>
+    </svg>
+    <svg class="icon-play hidden" width="10" height="12" viewBox="0 0 10 12" aria-hidden="true" fill="currentColor">
+      <path d="M0 .7v10.6a.6.6 0 0 0 .9.5l8.8-5.3a.6.6 0 0 0 0-1L.9.2A.6.6 0 0 0 0 .7Z"></path>
+    </svg>
+  </button>
+</figure>
+
+<script>
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.querySelectorAll<HTMLElement>("[data-showreel]").forEach((root) => {
+    const video = root.querySelector("video")!;
+    const toggle = root.querySelector<HTMLButtonElement>("[data-showreel-toggle]")!;
+    let userPaused = reduced.matches;
+    let visible = false;
+
+    const render = () => {
+      const paused = video.paused;
+      toggle.setAttribute("aria-label", paused ? "Play showreel" : "Pause showreel");
+      toggle.setAttribute("aria-pressed", String(paused));
+      toggle.querySelector(".icon-pause")!.classList.toggle("hidden", paused);
+      toggle.querySelector(".icon-play")!.classList.toggle("hidden", !paused);
+    };
+
+    const sync = () => {
+      if (visible && !userPaused) {
+        if (video.preload === "none") video.preload = "auto";
+        video.play().catch(() => {});
+      } else if (!video.paused) {
+        video.pause();
+      }
+    };
+
+    // Reduced motion: show an informative still instead of the opening frame.
+    if (reduced.matches) video.poster = "/showreel/still.webp";
+
+    video.addEventListener("play", render);
+    video.addEventListener("pause", render);
+
+    toggle.addEventListener("click", () => {
+      userPaused = !video.paused ? true : false;
+      if (!userPaused) visible = true;
+      sync();
+      render();
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      },
+      { rootMargin: "200px 0px", threshold: 0.15 },
+    ).observe(root);
+
+    render();
+  });
+</script>

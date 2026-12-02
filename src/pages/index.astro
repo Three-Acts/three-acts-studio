@@ -1,0 +1,45 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/site/Header.astro";
+import Footer from "../components/site/Footer.astro";
+import EnquiryDialog from "../components/site/EnquiryDialog";
+
+import Hero from "../components/home/Hero.astro";
+import Studio from "../components/home/Studio.astro";
+import Services from "../components/home/Services.astro";
+import Work from "../components/home/Work.astro";
+import Process from "../components/home/Process.astro";
+import Proof from "../components/home/Proof.astro";
+import Faq from "../components/home/Faq.astro";
+import FinalCta from "../components/home/FinalCta.astro";
+
+import { site } from "../data/site";
+import { faqs } from "../data/faq";
+import { enquiryTopics } from "../data/services";
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+---
+
+<BaseLayout schema={[faqSchema]}>
+  <Header />
+  <main id="main">
+    <Hero />
+    <Studio />
+    <Services />
+    <Work />
+    <Process />
+    <Proof />
+    <Faq />
+    <FinalCta />
+  </main>
+  <Footer />
+  <EnquiryDialog client:load email={site.email} endpoint={site.enquiryEndpoint} topics={enquiryTopics} />
+</BaseLayout>

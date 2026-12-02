@@ -1,0 +1,100 @@
+---
+/** Figma Home › Section 4 (301:778): "Work we're proud of." — three case previews. */
+import Section from "../ui/Section.astro";
+import SectionHeader from "../ui/SectionHeader.astro";
+import Showcase from "../ui/Showcase.astro";
+
+import preflightContentPlan from "../../assets/work/preflight-content-plan.png";
+import preflightApproval from "../../assets/work/preflight-approval.png";
+import designingMindsHome from "../../assets/work/designing-minds-home.png";
+import designingMindsLogo from "../../assets/work/designing-minds-logo.png";
+import richardJamesGallery from "../../assets/work/richard-james-gallery.png";
+import richardJamesMobile from "../../assets/work/richard-james-mobile.png";
+// Soft colour fields sampled from the Figma render (the source photos don't export from Figma).
+import p1 from "../../assets/photos/work-preflight-showcase.png";
+import p2 from "../../assets/photos/work-preflight-detail.png";
+import p3 from "../../assets/photos/work-dm-showcase.png";
+import p4 from "../../assets/photos/work-rj-showcase.png";
+import p5 from "../../assets/photos/work-rj-detail.png";
+
+const cases = [
+  {
+    name: "Preflight",
+    summary:
+      "A desktop workspace where persistent AI agents research projects, keep a dated journal and ask for approval before making changes.",
+    showcase: {
+      photo: p1,
+      frame: { x: 20, y: 22, w: 400, h: 400, radius: 8, innerRadius: 5 },
+      shot: { src: preflightContentPlan, alt: "Preflight content plan written by an agent", x: -232, y: -20, w: 720, h: 450 },
+    },
+    detail: {
+      photo: p2,
+      frame: { x: 20, y: 22, w: 400, h: 400, radius: 12, innerRadius: 8 },
+      shot: { src: preflightApproval, alt: "Preflight approval request with approve and reject actions", x: 0, y: 0, w: 728, h: 354 },
+    },
+  },
+  {
+    name: "Designing Minds",
+    summary:
+      "An online store for downloadable CAPS-aligned learning resources, with customer accounts, secure checkout and instant downloads.",
+    showcase: {
+      photo: p3,
+      frame: { x: 24, y: 28, w: 349, h: 400, radius: 8, innerRadius: 5 },
+      shot: { src: designingMindsHome, alt: "Designing Minds store home page", x: 0, y: 0, w: 336.96, h: 1377.792 },
+    },
+    detail: {
+      bg: "#f6f1e7",
+      shot: { src: designingMindsLogo, alt: "Designing Minds logo", center: true, y: -49, w: 563.2, h: 316.8 },
+    },
+  },
+  {
+    name: "Richard James",
+    summary: "A cinematic online portfolio for artist Richard James, run from a custom CMS built for its editors.",
+    showcase: {
+      photo: p4,
+      frame: { x: 20, y: 22, w: 400, h: 400, radius: 8, innerRadius: 5 },
+      shot: { src: richardJamesGallery, alt: "Richard James gallery with year navigation", x: -16, y: 0, w: 576, h: 360 },
+    },
+    detail: {
+      photo: p5,
+      frame: { center: true, y: 18, w: 144, h: 400, radius: 22, innerRadius: 16 },
+      shot: { src: richardJamesMobile, alt: "Richard James portfolio on mobile", x: 0, y: 0, w: 131.82, h: 285.272 },
+    },
+  },
+];
+---
+
+<Section id="work" labelledby="work-title">
+  <SectionHeader
+    id="work-title"
+    title="Work we’re proud of."
+    aside="Recent work across an AI product, an online store and an artist’s portfolio — each designed and built end to end."
+  />
+
+  <div class="flex flex-col pt-12">
+    {
+      cases.map((c) => (
+        <article class="grid grid-cols-1 gap-3 py-8 sm:grid-cols-2 lg:grid-cols-3" aria-label={c.name}>
+          <div class="flex max-w-[440px] flex-col sm:col-span-2 lg:col-span-1">
+            <h3 class="text-h6">{c.name}</h3>
+            <p class="pt-1 text-body-sm text-fg-muted">{c.summary}</p>
+          </div>
+          <Showcase class="work-card h-[214px]" {...c.showcase} />
+          <Showcase class="work-card h-[214px]" {...c.detail} />
+        </article>
+      ))
+    }
+  </div>
+</Section>
+
+<style>
+  /* A slow, small lift on hover — confirms the imagery is alive without moving layout. */
+  :global(.work-card img:not(.tx-photo)) {
+    transition: transform 600ms var(--ease-out-quart);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(.work-card:hover img:not(.tx-photo)) {
+      transform: translateY(-6px);
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+/** Figma "Footer (treated — F2 image alone)" (343:1830). */
+import footerPhoto from "../../assets/photos/footer-photo.webp";
+import { site } from "../../data/site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="relative isolate overflow-clip bg-[#0c1014] px-5 pt-8 pb-12 text-fg-inverse md:px-12">
+  <div aria-hidden="true" class="absolute inset-0 -z-10 overflow-clip">
+    <img src={footerPhoto.src} alt="" class="absolute inset-0 size-full object-cover" decoding="async" loading="lazy" />
+    <div class="absolute inset-0 bg-linear-to-b from-[rgb(12_16_20/0.5)] to-[rgb(12_16_20/0.72)]"></div>
+  </div>
+
+  <div class="mx-auto flex max-w-[1280px] flex-col gap-8 border-t border-line-strong pt-8">
+    <div class="flex flex-wrap items-start gap-6">
+      <div class="min-w-60 flex-1">
+        <a href="/" class="inline-block rounded-sm" aria-label={`${site.name} — home`}>
+          <img src="/brand/logo-inverse.svg" alt="" width="120" height="45" class="h-[45px] w-[120px]" />
+        </a>
+      </div>
+      <nav aria-label="Footer" class="flex flex-col">
+        <a href="/#work" class="inline-flex min-h-11 items-center text-label hover:underline">Work</a>
+        <a
+          href={`mailto:${site.email}`}
+          data-enquiry
+          data-enquiry-source="footer"
+          class="inline-flex min-h-11 items-center text-label hover:underline">Start a project</a
+        >
+        <a href={`mailto:${site.email}`} class="inline-flex min-h-11 items-center text-label hover:underline"
+          >{site.email}</a
+        >
+      </nav>
+    </div>
+    <p class="text-body-sm">© {year} {site.name}</p>
+  </div>
+</footer>
