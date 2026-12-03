@@ -4,12 +4,8 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
 ---
 
 {enabled && (
-  <aside data-analytics-settings data-gtm-id={id} class="mx-auto max-w-[1280px] px-5 pb-6 pt-3 md:px-12" aria-label="Analytics preferences">
-    <button data-analytics-toggle type="button" class="hidden min-h-11 text-sm underline underline-offset-4" aria-expanded="false" aria-controls="analytics-options">
-      Analytics preferences
-    </button>
-    <section id="analytics-options" data-analytics-options hidden aria-labelledby="analytics-heading"
-      class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[80] mx-auto max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-md border border-line bg-surface p-4 text-fg shadow-2xl sm:p-5">
+  <section id="analytics-options" data-analytics-options data-analytics-settings data-gtm-id={id} hidden aria-labelledby="analytics-heading"
+      class="fixed right-5 bottom-[max(1rem,env(safe-area-inset-bottom))] left-5 z-[80] max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-md border border-line bg-surface p-4 text-fg shadow-2xl sm:p-5 md:right-auto md:left-[max(3rem,calc((100%_-_1280px)/2))]">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="min-w-0">
           <p id="analytics-heading" class="text-label">Analytics preferences</p>
@@ -20,8 +16,7 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
           <button data-analytics-choice="granted" type="button" class="min-h-11 rounded-sm border border-line-strong px-3 text-label hover:bg-surface-subtle">Allow analytics</button>
         </div>
       </div>
-    </section>
-  </aside>
+  </section>
 )}
 
 <script>
@@ -30,8 +25,8 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
   const settings = document.querySelector<HTMLElement>("[data-analytics-settings]");
   if (settings) {
     const key = "threeacts.analytics";
-    const toggle = settings.querySelector<HTMLButtonElement>("[data-analytics-toggle]");
-    const options = settings.querySelector<HTMLElement>("[data-analytics-options]");
+    const toggle = document.querySelector<HTMLButtonElement>("[data-analytics-toggle]");
+    const options = settings;
     const id = settings.dataset.gtmId;
     let openedFromSettings = false;
     let saved: string | null = null;
