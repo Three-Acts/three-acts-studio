@@ -5,16 +5,22 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
 
 {enabled && (
   <aside data-analytics-settings data-gtm-id={id} class="mx-auto max-w-[1280px] px-5 pb-6 pt-3 md:px-12" aria-label="Analytics preferences">
-    <button data-analytics-toggle type="button" class="hidden text-sm underline underline-offset-4" aria-expanded="false" aria-controls="analytics-options">
+    <button data-analytics-toggle type="button" class="hidden min-h-11 text-sm underline underline-offset-4" aria-expanded="false" aria-controls="analytics-options">
       Analytics preferences
     </button>
-    <div id="analytics-options" data-analytics-options hidden class="mt-2 max-w-xl rounded-md border border-line bg-surface p-3 text-sm">
-      <p>Optional analytics help us understand how the site is used. Turn them on or keep them off.</p>
-      <div class="mt-2 flex flex-wrap gap-2">
-        <button data-analytics-choice="granted" type="button" class="min-h-11 rounded-sm border border-line px-3">Allow analytics</button>
-        <button data-analytics-choice="denied" type="button" class="min-h-11 rounded-sm border border-line px-3">Keep analytics off</button>
+    <section id="analytics-options" data-analytics-options hidden aria-labelledby="analytics-heading"
+      class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[80] mx-auto max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-md border border-line bg-surface p-4 text-fg shadow-2xl sm:p-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+          <p id="analytics-heading" class="text-label">Analytics preferences</p>
+          <p class="mt-1 text-body-sm text-fg-muted">Optional analytics help us understand how the site is used.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 sm:shrink-0 sm:flex-nowrap">
+          <button data-analytics-choice="denied" type="button" class="min-h-11 rounded-sm border border-line-strong px-3 text-label hover:bg-surface-subtle">Keep analytics off</button>
+          <button data-analytics-choice="granted" type="button" class="min-h-11 rounded-sm border border-line-strong px-3 text-label hover:bg-surface-subtle">Allow analytics</button>
+        </div>
       </div>
-    </div>
+    </section>
   </aside>
 )}
 
@@ -27,6 +33,7 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
     const toggle = settings.querySelector<HTMLButtonElement>("[data-analytics-toggle]");
     const options = settings.querySelector<HTMLElement>("[data-analytics-options]");
     const id = settings.dataset.gtmId;
+    let openedFromSettings = false;
     let saved: string | null = null;
     try { saved = localStorage.getItem(key); } catch { /* storage can be unavailable */ }
 
@@ -56,7 +63,11 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
     }
 
     toggle?.classList.remove("hidden");
-    toggle?.addEventListener("click", () => expand(options?.hasAttribute("hidden") ?? true));
+    toggle?.addEventListener("click", () => {
+      const open = options?.hasAttribute("hidden") ?? true;
+      openedFromSettings = open;
+      expand(open);
+    });
     expand(saved !== "granted" && saved !== "denied");
     if (saved === "granted") activate();
 
@@ -71,7 +82,8 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
           try { if (localStorage.getItem(key) === "denied") location.reload(); } catch { /* consent remains denied */ }
         }
         expand(false);
-        toggle?.focus();
+        if (openedFromSettings) toggle?.focus({ preventScroll: true });
+        openedFromSettings = false;
       });
     });
   }
