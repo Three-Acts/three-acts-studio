@@ -129,7 +129,11 @@ export default function EnquiryDialog({ email, endpoint, topics, inline = false 
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error(String(res.status));
+      if (res.status !== 201) throw new Error(String(res.status));
+      const receipt = await res.json() as { ok?: boolean; id?: string };
+      if (receipt.ok !== true || typeof receipt.id !== "string" || !receipt.id) {
+        throw new Error("Enquiry acceptance not confirmed");
+      }
       trackEnquiry("generate_lead", source.current, "form");
       setStatus("sent");
     } catch {
@@ -180,7 +184,7 @@ export default function EnquiryDialog({ email, endpoint, topics, inline = false 
               <Field.Label className="text-label">
                 Company or current website <span className="font-normal text-fg-muted">(optional)</span>
               </Field.Label>
-              <Field.Control autoComplete="organization" maxLength={200} className={inputClass} />
+              <Field.Control autoComplete="organization" maxLength={160} className={inputClass} />
             </Field.Root>
 
             <div className="flex flex-col gap-2">
