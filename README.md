@@ -35,6 +35,12 @@ The dedicated contact page is `/contact`; the homepage enquiry dialog and `/#sta
 
 The public endpoint must accept the documented JSON, validate input server-side, rate-limit or otherwise defend against spam, and return 2xx **only after** delivery or durable recording is accepted. Configure HTTPS and CORS for the studio origin if it is external. Smoke-test actual inbox receipt independently, endpoint failures, duplicate submits, and the no-endpoint draft path. Cloudflare Email Routing forwards inbound mail only; it does not provide the site's form endpoint.
 
+## Production media CDN
+
+Set `PUBLIC_MEDIA_CDN=1` in production to serve the public, verified images and showreel from Cloudflare R2 at `media.threeacts.dev`. Fonts and application bundles remain first-party. Development and preview use local media; production falls back to the site origin for unlisted or changed assets.
+
+When updating media, build without the flag, upload the new outputs to `three-acts-studio` under versioned keys, verify them over HTTPS (including MP4 range responses), and update `scripts/media-cdn.manifest.json` with the built path, R2 key and SHA-256. Leave the files in the repository and build output for future edits and local fallback. Do not add unpublished originals or client media outside the public site.
+
 ## Design tokens
 
 Figma variables live in `src/styles/global.css` as semantic CSS custom properties, exposed to Tailwind:

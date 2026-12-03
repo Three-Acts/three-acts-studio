@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../../lib/media-url";
 import { useEffect, useRef, type ReactNode } from "react";
 import {
   animate,
@@ -149,18 +150,18 @@ export default function ProductDesignArt({ className }: { className?: string }) 
     <div ref={rootRef} aria-hidden="true" className={`select-none ${className ?? ""}`}>
       <Stage width={W} height={H} minScale={0.6} anchor="center">
         <div className="absolute inset-0 overflow-hidden bg-[#f5f5f4]">
-          <TxPhoto src={photo.src} phase={phase} idle={idle} />
+          <TxPhoto src={mediaUrl(photo.src)} phase={phase} idle={idle} />
 
           <div className={WINDOW} style={at(184, 32, 400, 300)}>
             {/* Low fidelity */}
             <div className="absolute bg-[#fcfcfb]" style={at(-1, -1, 400, 300)}>
-              <img loading="lazy" decoding="async" src={stepLofi.src} alt="" className="absolute" style={at(26, 22, 16, 16)} />
+              <img loading="lazy" decoding="async" src={mediaUrl(stepLofi.src)} alt="" className="absolute" style={at(26, 22, 16, 16)} />
               <LoBar x={48} y={25.2} w={51} h={6.6} />
               <DashLine x={107} y={30} w={22} />
-              <img loading="lazy" decoding="async" src={stepLofi.src} alt="" className="absolute" style={at(137, 22, 16, 16)} />
+              <img loading="lazy" decoding="async" src={mediaUrl(stepLofi.src)} alt="" className="absolute" style={at(137, 22, 16, 16)} />
               <LoBar x={159} y={25.2} w={51} h={6.6} />
               <DashLine x={218} y={30} w={22} />
-              <img loading="lazy" decoding="async" src={stepLofi.src} alt="" className="absolute" style={at(248, 22, 16, 16)} />
+              <img loading="lazy" decoding="async" src={mediaUrl(stepLofi.src)} alt="" className="absolute" style={at(248, 22, 16, 16)} />
               <LoBar x={270} y={25.2} w={57} h={6.6} />
 
               <LoBar x={26} y={57.8} w={120} h={11.4} c="#dcdcd8" />
@@ -179,14 +180,14 @@ export default function ProductDesignArt({ className }: { className?: string }) 
               </Dashed>
 
               <LoBar x={26} y={168.2} w={133} h={6.6} />
-              <img loading="lazy" decoding="async" src={avatarLofi.src} alt="" className="absolute" style={at(26, 180, 24, 24)} />
+              <img loading="lazy" decoding="async" src={mediaUrl(avatarLofi.src)} alt="" className="absolute" style={at(26, 180, 24, 24)} />
               <LoBar x={59} y={183.4} w={63} h={7.2} />
               <LoBar x={59} y={196} w={71} h={6} />
               <Dashed x={318} y={183} w={56} h={19} r={2}>
                 <LoBar x={9} y={6} w={36} h={5} />
               </Dashed>
               <DashLine x={26} y={211} w={348} c="#e2e2df" />
-              <img loading="lazy" decoding="async" src={avatarLofi.src} alt="" className="absolute" style={at(26, 218, 24, 24)} />
+              <img loading="lazy" decoding="async" src={mediaUrl(avatarLofi.src)} alt="" className="absolute" style={at(26, 218, 24, 24)} />
               <LoBar x={59} y={221.4} w={59} h={7.2} />
               <LoBar x={59} y={234} w={69} h={6} />
               <Dashed x={332} y={221} w={42} h={19} r={2}>

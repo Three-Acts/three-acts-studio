@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../../lib/media-url";
 import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { motion, type TargetAndTransition, type Transition, type Variants } from "motion/react";
 import { useCardActive } from "../../motion/useCardActive";
@@ -105,7 +106,7 @@ export function TxPhoto({ src, phase, idle, drift = 0, hover = 0 }: TxPhotoProps
   return (
     <motion.div className="tx-photo" initial={false} animate={m.animate} transition={m.transition}>
       <img loading="lazy" decoding="async" src={src} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
-      <div className="absolute inset-0" style={{ backgroundImage: `url(${grain.src})` }} />
+      <div className="absolute inset-0" style={{ backgroundImage: `url(${mediaUrl(grain.src)})` }} />
     </motion.div>
   );
 }

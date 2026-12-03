@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../../lib/media-url";
 import { useId, useRef } from "react";
 import { motion, type Transition } from "motion/react";
 import { Stage } from "../../motion/Stage";
@@ -86,7 +87,7 @@ export default function WebsitesArt({ className }: { className?: string }) {
           initial={false}
           animate={phase}
         >
-          <TxPhoto src={photo.src} phase={phase} idle={idle} drift={-14} hover={-6} />
+          <TxPhoto src={mediaUrl(photo.src)} phase={phase} idle={idle} drift={-14} hover={-6} />
 
           {/* TX/grid */}
           <motion.svg
@@ -142,7 +143,7 @@ export default function WebsitesArt({ className }: { className?: string }) {
                   </p>
                 </div>
                 <img
-                  src={heroImage.src}
+                  src={mediaUrl(heroImage.src)}
                   alt=""
                   className="absolute max-w-none rounded-[3px] object-cover"
                   style={at(224, 0, 180, 104)}
@@ -169,7 +170,7 @@ export default function WebsitesArt({ className }: { className?: string }) {
                 <Block x={18} y={110} w={62} h={20} />
               </motion.div>
               <img
-                src={heroImage.src}
+                src={mediaUrl(heroImage.src)}
                 alt=""
                 className="absolute max-w-none rounded-[1px] object-cover"
                 style={at(242, 43, 180, 104)}
@@ -187,7 +188,7 @@ export default function WebsitesArt({ className }: { className?: string }) {
             <div className="absolute rounded-[1px] bg-[#111]" style={at(8, 17, 26, 5)} />
             <div className="absolute bg-[#111]" style={at(83, 16, 11, 1.5)} />
             <div className="absolute bg-[#111]" style={at(83, 21, 11, 1.5)} />
-            <img loading="lazy" decoding="async" src={heroImage.src} alt="" className="absolute max-w-none rounded-[3px] object-cover" style={at(8, 35, 86, 56)} />
+            <img loading="lazy" decoding="async" src={mediaUrl(heroImage.src)} alt="" className="absolute max-w-none rounded-[3px] object-cover" style={at(8, 35, 86, 56)} />
             <p className="absolute text-[11px] leading-[13px] font-semibold text-[#111]" style={at(8, 100, 86)}>
               Built to be found, made to convert.
             </p>

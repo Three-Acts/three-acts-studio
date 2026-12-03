@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../../lib/media-url";
 import { useEffect, useRef, useState } from "react";
 import { motion, type Transition } from "motion/react";
 import { Stage } from "../../motion/Stage";
@@ -152,7 +153,7 @@ export default function MigrationArt({ className }: { className?: string }) {
     <div ref={rootRef} aria-hidden="true" className={`select-none ${className ?? ""}`}>
       <Stage width={W} height={H} minScale={0.6} anchor="center">
         <motion.div className="absolute inset-0 overflow-hidden bg-[#f5f5f4]" initial={false} animate={phase}>
-          <TxPhoto src={photo.src} phase={phase} idle={idle} drift={-14} hover={-6} />
+          <TxPhoto src={mediaUrl(photo.src)} phase={phase} idle={idle} drift={-14} hover={-6} />
 
           {/* TX/routes */}
           <svg className="absolute inset-0" width={W} height={H} fill="none">
@@ -190,7 +191,7 @@ export default function MigrationArt({ className }: { className?: string }) {
               <br />
               Faster home.
             </p>
-            <img loading="lazy" decoding="async" src={newSiteImage.src} alt="" className="absolute max-w-none rounded-[2px] object-cover" style={at(10, 83, 154, 44)} />
+            <img loading="lazy" decoding="async" src={mediaUrl(newSiteImage.src)} alt="" className="absolute max-w-none rounded-[2px] object-cover" style={at(10, 83, 154, 44)} />
           </div>
 
           {/* Link line + pulse */}

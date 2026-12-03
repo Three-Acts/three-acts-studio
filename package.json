@@ -7,10 +7,11 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/media-cdn.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check"
+    "check": "astro check",
+    "test:media": "node --test scripts/media-cdn.test.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

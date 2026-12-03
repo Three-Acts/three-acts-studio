@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../../lib/media-url";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   animate,
@@ -341,7 +342,7 @@ export default function CustomDevArt({ className }: { className?: string }) {
     <div ref={rootRef} aria-hidden="true" className={`select-none ${className ?? ""}`}>
       <Stage width={W} height={H} minScale={0.55} anchor="center">
         <div ref={artRef} className="absolute inset-0 overflow-hidden bg-[#f5f5f4]">
-          <TxPhoto src={photo.src} phase={phase} idle={idle} drift={-16} hover={-8} />
+          <TxPhoto src={mediaUrl(photo.src)} phase={phase} idle={idle} drift={-16} hover={-8} />
           <pre className="absolute top-0 left-0 font-mono text-[7px] leading-[9px] text-white/55">{BINARY}</pre>
 
           {/* CMS window */}
@@ -413,7 +414,7 @@ export default function CustomDevArt({ className }: { className?: string }) {
                 <Bar x={105} y={8} w={24} />
               </div>
               <Bar x={16} y={123} w={297} />
-              <img loading="lazy" decoding="async" src={cover.src} alt="" className="absolute max-w-none rounded-[3px] object-cover" style={at(16, 150, 384, 70)} />
+              <img loading="lazy" decoding="async" src={mediaUrl(cover.src)} alt="" className="absolute max-w-none rounded-[3px] object-cover" style={at(16, 150, 384, 70)} />
             </div>
 
             {/* X-ray */}
