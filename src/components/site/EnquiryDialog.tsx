@@ -1,29 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Field } from "@base-ui/react/field";
 import { Form } from "@base-ui/react/form";
 import { CheckboxGroup } from "@base-ui/react/checkbox-group";
 import { Checkbox } from "@base-ui/react/checkbox";
 
+import { getEnquirySource, trackEnquiry } from "../../lib/enquiry-tracking";
+
 type Props = {
+  inline?: boolean;
   email: string;
   endpoint?: string;
   topics: readonly string[];
 };
 
 type Status = "idle" | "submitting" | "sent" | "mailto" | "error";
-
-declare global {
-  interface Window {
-    dataLayer?: Record<string, unknown>[];
-  }
-}
-
-/** Fire a conversion event to GTM (dataLayer) and as a DOM event for any other analytics. */
-function track(event: string, detail: Record<string, unknown> = {}) {
-  window.dataLayer?.push({ event, ...detail });
-  window.dispatchEvent(new CustomEvent(`threeacts:${event}`, { detail }));
-}
 
 const steps = [
   { title: "We read it", body: "A real person reads every enquiry and replies within two working days." },
@@ -35,26 +26,37 @@ const HASH = "#start-project";
 
 /**
  * The "Start a project" dialog. Mounted once per page; any element with `data-enquiry`
- * opens it (those elements are plain mailto: links, so everything still works without JS).
+ * opens it (the links lead to /contact when JS is unavailable).
  * Deep link: /#start-project.
  */
-export default function EnquiryDialog({ email, endpoint, topics }: Props) {
+export default function EnquiryDialog({ email, endpoint, topics, inline = false }: Props) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [selected, setSelected] = useState<string[]>([]);
   const [firstName, setFirstName] = useState("");
   const returnFocus = useRef<HTMLElement | null>(null);
-  const source = useRef("unknown");
+  const source = useRef(inline ? "contact" : "unknown");
+  const topicsId = useId();
+  const submissionPending = useRef(false);
+  const started = useRef(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (inline) source.current = getEnquirySource(new URLSearchParams(location.search).get("from"), "contact");
+    setReady(true);
+  }, [inline]);
 
   const openFrom = useCallback((el: HTMLElement | null, from: string) => {
     returnFocus.current = el;
-    source.current = from;
+    source.current = getEnquirySource(from);
+    started.current = false;
     setStatus((s) => (s === "sent" || s === "mailto" ? "idle" : s));
     setOpen(true);
-    track("enquiry_open", { source: from });
+    trackEnquiry("enquiry_open", source.current);
   }, []);
 
   useEffect(() => {
+    if (inline) return;
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const trigger = (e.target as Element | null)?.closest<HTMLElement>("[data-enquiry]");
@@ -72,7 +74,7 @@ export default function EnquiryDialog({ email, endpoint, topics }: Props) {
       document.removeEventListener("click", onClick);
       window.removeEventListener("hashchange", onHash);
     };
-  }, [openFrom]);
+  }, [openFrom, inline]);
 
   const onOpenChange = (next: boolean) => {
     setOpen(next);
@@ -82,6 +84,7 @@ export default function EnquiryDialog({ email, endpoint, topics }: Props) {
   };
 
   const submit = async (values: Record<string, unknown>) => {
+    if (submissionPending.current) return;
     // Honeypot: bots fill every field.
     if (values.website_url) {
       setStatus("sent");
@@ -95,8 +98,9 @@ export default function EnquiryDialog({ email, endpoint, topics }: Props) {
       topics: selected,
       message: String(values.message ?? "").trim(),
       source: source.current,
-      page: window.location.href,
+      page: window.location.origin + window.location.pathname,
     };
+    if (!payload.name || !payload.email || !payload.message) return;
     setFirstName(name.split(/\s+/)[0] ?? "");
 
     if (!endpoint) {
@@ -111,12 +115,13 @@ export default function EnquiryDialog({ email, endpoint, topics }: Props) {
         .filter((line, i, arr) => line !== "" || arr[i - 1] !== "")
         .join("\n");
       const href = `mailto:${email}?subject=${encodeURIComponent(`New project — ${payload.name}`)}&body=${encodeURIComponent(body)}`;
-      track("enquiry_submit", { source: source.current, topics: selected, method: "mailto" });
+      trackEnquiry("enquiry_email_click", source.current, "draft");
       setStatus("mailto");
       window.location.href = href;
       return;
     }
 
+    submissionPending.current = true;
     setStatus("submitting");
     try {
       const res = await fetch(endpoint, {
@@ -125,14 +130,148 @@ export default function EnquiryDialog({ email, endpoint, topics }: Props) {
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error(String(res.status));
-      track("enquiry_submit", { source: source.current, topics: selected, method: "form" });
+      trackEnquiry("generate_lead", source.current, "form");
       setStatus("sent");
     } catch {
       setStatus("error");
+    } finally {
+      submissionPending.current = false;
     }
   };
 
   const done = status === "sent" || status === "mailto";
+
+  const fields = (
+    <>
+      {done ? (
+        <ol className={inline ? "flex flex-col gap-5" : "flex flex-col gap-5 md:hidden"}>
+          {steps.map((s, i) => (
+            <Step key={s.title} index={i + 1} {...s} />
+          ))}
+        </ol>
+      ) : (
+        <Form method="post" onFormSubmit={(values) => submit(values as Record<string, unknown>)}>
+          <fieldset disabled={!ready} className="flex min-w-0 flex-col gap-5" onFocusCapture={() => {
+            if (started.current) return;
+            started.current = true;
+            trackEnquiry("enquiry_form_start", source.current);
+          }}>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <Field.Root name="name" className="flex flex-col gap-1.5">
+                <Field.Label className="text-label">Your name</Field.Label>
+                <Field.Control required autoComplete="name" maxLength={120} className={inputClass} />
+                <Field.Error match="valueMissing" className={errorClass}>
+                  Please add your name.
+                </Field.Error>
+              </Field.Root>
+              <Field.Root name="email" className="flex flex-col gap-1.5">
+                <Field.Label className="text-label">Email</Field.Label>
+                <Field.Control required type="email" autoComplete="email" maxLength={254} inputMode="email" className={inputClass} />
+                <Field.Error match="valueMissing" className={errorClass}>
+                  We need an email to reply to.
+                </Field.Error>
+                <Field.Error match="typeMismatch" className={errorClass}>
+                  That email doesn’t look quite right.
+                </Field.Error>
+              </Field.Root>
+            </div>
+
+            <Field.Root name="company" className="flex flex-col gap-1.5">
+              <Field.Label className="text-label">
+                Company or current website <span className="font-normal text-fg-muted">(optional)</span>
+              </Field.Label>
+              <Field.Control autoComplete="organization" maxLength={200} className={inputClass} />
+            </Field.Root>
+
+            <div className="flex flex-col gap-2">
+              <p id={topicsId} className="text-label">
+                What can we help with? <span className="font-normal text-fg-muted">(optional)</span>
+              </p>
+              <CheckboxGroup
+                aria-labelledby={topicsId}
+                value={selected}
+                onValueChange={setSelected}
+                className="flex flex-wrap gap-2"
+              >
+                {topics.map((t) => (
+                  <Checkbox.Root
+                    key={t}
+                    value={t}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-body-sm text-fg transition-colors hover:border-line-strong data-[checked]:border-fg data-[checked]:bg-fg data-[checked]:text-canvas"
+                  >
+                    <Checkbox.Indicator className="flex data-[unchecked]:hidden">
+                      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                        <path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </Checkbox.Indicator>
+                    {t}
+                  </Checkbox.Root>
+                ))}
+              </CheckboxGroup>
+            </div>
+
+            <Field.Root name="message" className="flex flex-col gap-1.5">
+              <Field.Label className="text-label">Tell us about it</Field.Label>
+              <Field.Control
+                required
+                render={<textarea rows={4} />}
+                maxLength={4000}
+                placeholder="What are you building, and when would you like it live?"
+                className={`${inputClass} h-auto min-h-28 resize-y py-2.5`}
+              />
+              <Field.Error match="valueMissing" className={errorClass}>
+                A sentence or two is enough.
+              </Field.Error>
+            </Field.Root>
+
+            {/* Honeypot — hidden from people, irresistible to bots. */}
+            <Field.Root name="website_url" className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+              <Field.Label>Leave this empty</Field.Label>
+              <Field.Control tabIndex={-1} autoComplete="off" />
+            </Field.Root>
+
+            {status === "error" && (
+              <p role="alert" className="rounded-md bg-[#fef2f2] px-3 py-2 text-body-sm text-[#991b1b]">
+                Something went wrong sending that. Please try again, or email us at{" "}
+                <a className="underline" href={`mailto:${email}`} data-enquiry-email={source.current}>
+                  {email}
+                </a>
+                .
+              </p>
+        )}
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
+              <button
+                type="submit"
+                disabled={status === "submitting"}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 text-label text-on-accent shadow-button transition-colors hover:bg-accent-hover disabled:opacity-70"
+              >
+                {status === "submitting" ? "Sending…" : endpoint ? "Send enquiry" : "Open email draft"}
+                <span aria-hidden="true">→</span>
+              </button>
+              <p className="text-body-sm text-fg-muted">{endpoint ? "No obligation." : "Your email app opens. Send the draft there."}</p>
+            </div>
+          </fieldset>
+        </Form>
+      )}
+    </>
+  );
+
+  if (inline) {
+    return (
+      <div className="flex flex-col gap-5">
+        <h2 className="text-h3">Start a project</h2>
+        {done && (
+          <p role="status" className="text-body-sm">
+            {status === "sent"
+              ? `${firstName ? `Thanks, ${firstName}. ` : ""}Your enquiry was submitted.`
+              : "Your email draft is ready. Send it from your email app, or use the email address on this page."}
+          </p>
+        )}
+        {fields}
+      </div>
+    );
+  }
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -173,110 +312,7 @@ export default function EnquiryDialog({ email, endpoint, topics }: Props) {
                 </Dialog.Close>
               </div>
 
-              {done ? (
-                <ol className="flex flex-col gap-5 md:hidden">
-                  {steps.map((s, i) => (
-                    <Step key={s.title} index={i + 1} {...s} />
-                  ))}
-                </ol>
-              ) : (
-                <Form className="flex flex-col gap-5" onFormSubmit={(values) => submit(values as Record<string, unknown>)}>
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <Field.Root name="name" className="flex flex-col gap-1.5">
-                      <Field.Label className="text-label">Your name</Field.Label>
-                      <Field.Control required autoComplete="name" className={inputClass} />
-                      <Field.Error match="valueMissing" className={errorClass}>
-                        Please add your name.
-                      </Field.Error>
-                    </Field.Root>
-                    <Field.Root name="email" className="flex flex-col gap-1.5">
-                      <Field.Label className="text-label">Email</Field.Label>
-                      <Field.Control required type="email" autoComplete="email" inputMode="email" className={inputClass} />
-                      <Field.Error match="valueMissing" className={errorClass}>
-                        We need an email to reply to.
-                      </Field.Error>
-                      <Field.Error match="typeMismatch" className={errorClass}>
-                        That email doesn’t look quite right.
-                      </Field.Error>
-                    </Field.Root>
-                  </div>
-
-                  <Field.Root name="company" className="flex flex-col gap-1.5">
-                    <Field.Label className="text-label">
-                      Company or current website <span className="font-normal text-fg-muted">(optional)</span>
-                    </Field.Label>
-                    <Field.Control autoComplete="organization" className={inputClass} />
-                  </Field.Root>
-
-                  <div className="flex flex-col gap-2">
-                    <p id="enquiry-topics" className="text-label">
-                      What can we help with? <span className="font-normal text-fg-muted">(optional)</span>
-                    </p>
-                    <CheckboxGroup
-                      aria-labelledby="enquiry-topics"
-                      value={selected}
-                      onValueChange={setSelected}
-                      className="flex flex-wrap gap-2"
-                    >
-                      {topics.map((t) => (
-                        <Checkbox.Root
-                          key={t}
-                          value={t}
-                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-body-sm text-fg transition-colors hover:border-line-strong data-[checked]:border-fg data-[checked]:bg-fg data-[checked]:text-canvas"
-                        >
-                          <Checkbox.Indicator className="flex data-[unchecked]:hidden">
-                            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-                              <path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          </Checkbox.Indicator>
-                          {t}
-                        </Checkbox.Root>
-                      ))}
-                    </CheckboxGroup>
-                  </div>
-
-                  <Field.Root name="message" className="flex flex-col gap-1.5">
-                    <Field.Label className="text-label">Tell us about it</Field.Label>
-                    <Field.Control
-                      required
-                      render={<textarea rows={4} />}
-                      placeholder="What are you building, and when would you like it live?"
-                      className={`${inputClass} h-auto min-h-28 resize-y py-2.5`}
-                    />
-                    <Field.Error match="valueMissing" className={errorClass}>
-                      A sentence or two is enough.
-                    </Field.Error>
-                  </Field.Root>
-
-                  {/* Honeypot — hidden from people, irresistible to bots. */}
-                  <Field.Root name="website_url" className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
-                    <Field.Label>Leave this empty</Field.Label>
-                    <Field.Control tabIndex={-1} autoComplete="off" />
-                  </Field.Root>
-
-                  {status === "error" && (
-                    <p role="alert" className="rounded-md bg-[#fef2f2] px-3 py-2 text-body-sm text-[#991b1b]">
-                      Something went wrong sending that. Please try again, or email us at{" "}
-                      <a className="underline" href={`mailto:${email}`}>
-                        {email}
-                      </a>
-                      .
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
-                    <button
-                      type="submit"
-                      disabled={status === "submitting"}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 text-label text-on-accent shadow-button transition-colors hover:bg-accent-hover disabled:opacity-70"
-                    >
-                      {status === "submitting" ? "Sending…" : "Send enquiry"}
-                      <span aria-hidden="true">→</span>
-                    </button>
-                    <p className="text-body-sm text-fg-muted">No obligation. We never share your details.</p>
-                  </div>
-                </Form>
-              )}
+              {fields}
             </div>
 
             <aside

@@ -18,9 +18,22 @@ pnpm check      # type-check .astro + .ts/.tsx
 | Where "Start a project" submissions go | `PUBLIC_ENQUIRY_ENDPOINT` in `.env` (see `.env.example`). The form POSTs JSON `{ name, email, company, topics[], message, source, page }`. Without it, the form opens the visitor's email app with the message pre-filled. |
 | Production domain (canonical, sitemap, OG) | `site` in `astro.config.mjs` |
 
-Conversion events are pushed to `window.dataLayer` (GTM) and dispatched as DOM events:
-`enquiry_open` (with `source`: header / hero / final-cta / footer / deep-link) and `enquiry_submit`.
-`/#start-project` deep-links straight into the form — use it in emails and ads.
+The dedicated contact page is `/contact`; the homepage enquiry dialog and `/#start-project` remain supported. With no form endpoint, the site clearly switches to a prefilled email draft. This is not a submitted lead.
+
+## Google Tag Manager and enquiry measurement
+
+- Add the studio web container's public `GTM-…` ID as `PUBLIC_GTM_ID` in the desired Vercel environment, then rebuild. Leave it unset until the container and privacy copy have been reviewed. This ID is public; never put an API secret into a `PUBLIC_` variable. The site loads Tag Manager only after the visitor allows analytics. Advertising consent stays denied; don't enable ad tags without a separate approved consent setup.
+- Add the studio's GA4 Google tag to that container. Set GA4 event triggers on the exact custom events below and send `enquiry_source` and `enquiry_method` through Data Layer Variables if useful. Review GA4 enhanced-measurement form interactions and remove duplicate key events. Do not collect field values, mailto URLs, or contact-query strings as tracking data. Use a privacy-reviewed page URL/referrer configuration and disable user-provided data collection unless specifically approved.
+- GA4 key event: `generate_lead` only. The other events are diagnostics, not leads. Verify in Tag Assistant and GA4 DebugView before publishing the workspace or using it in ad optimisation.
+
+| Data-layer event | When |
+| --- | --- |
+| `enquiry_open` | Enquiry dialog opens or a tagged link opens the contact section |
+| `enquiry_form_start` | First form focus per visit/open |
+| `enquiry_email_click` | Email link clicked or a draft opens, never a lead |
+| `generate_lead` | Configured form endpoint accepts a valid submission, once per submission |
+
+The public endpoint must accept the documented JSON, validate input server-side, rate-limit or otherwise defend against spam, and return 2xx **only after** delivery or durable recording is accepted. Configure HTTPS and CORS for the studio origin if it is external. Smoke-test actual inbox receipt independently, endpoint failures, duplicate submits, and the no-endpoint draft path. Cloudflare Email Routing forwards inbound mail only; it does not provide the site's form endpoint.
 
 ## Design tokens
 

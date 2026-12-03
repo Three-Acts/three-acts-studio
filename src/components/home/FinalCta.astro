@@ -27,10 +27,10 @@ import { site } from "../../data/site";
           Tell us what you’re imagining. We’ll reply within two working days with honest next steps.
         </p>
         <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Button href={`mailto:${site.email}`} data-enquiry data-enquiry-source="final-cta" class="h-9">
+          <Button href="/contact?from=final-cta" data-enquiry data-enquiry-source="final-cta" class="h-9">
             Start a project <span aria-hidden="true">→</span>
           </Button>
-          <a href={`mailto:${site.email}`} class="inline-flex min-h-11 items-center text-label text-fg-inverse hover:underline underline-offset-4">
+          <a href={`mailto:${site.email}`} data-enquiry-email="final-cta" class="inline-flex min-h-11 items-center text-label text-fg-inverse hover:underline underline-offset-4">
             or email {site.email}
           </a>
         </div>

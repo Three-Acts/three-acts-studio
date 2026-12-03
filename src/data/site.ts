@@ -2,8 +2,8 @@
 export const site = {
   name: "Three Acts",
   shortName: "3Acts",
-  url: "https://threeacts.studio",
-  email: "hello@threeacts.studio",
+  url: "https://www.threeacts.dev",
+  email: "hello@threeacts.dev",
   tagline: "Beautifully designed. Completely built.",
   description:
     "Three Acts designs and builds websites, online stores and custom web applications — from first sketch to launch, and improving them long after.",

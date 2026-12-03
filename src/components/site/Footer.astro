@@ -3,6 +3,7 @@
 import footerPhoto from "../../assets/photos/footer-photo.webp";
 import { site } from "../../data/site";
 
+const onContact = Astro.url.pathname.startsWith("/contact");
 const year = new Date().getFullYear();
 ---
 
@@ -22,12 +23,11 @@ const year = new Date().getFullYear();
       <nav aria-label="Footer" class="flex flex-col">
         <a href="/#work" class="inline-flex min-h-11 items-center text-label hover:underline">Work</a>
         <a
-          href={`mailto:${site.email}`}
-          data-enquiry
-          data-enquiry-source="footer"
+          href={onContact ? "#enquiry" : "/contact?from=footer"}
+          data-enquiry-link="footer"
           class="inline-flex min-h-11 items-center text-label hover:underline">Start a project</a
         >
-        <a href={`mailto:${site.email}`} class="inline-flex min-h-11 items-center text-label hover:underline"
+        <a href={`mailto:${site.email}`} data-enquiry-email="footer" class="inline-flex min-h-11 items-center text-label hover:underline"
           >{site.email}</a
         >
       </nav>

@@ -28,7 +28,7 @@ const current = Astro.url.pathname;
           </a>
         ))
       }
-      <Button href={`mailto:${site.email}`} size="sm" data-enquiry data-enquiry-source="header">
+      <Button href={current.startsWith("/contact") ? "#enquiry" : "/contact?from=header"} size="sm" data-enquiry-link="header">
         Start a project
       </Button>
     </nav>

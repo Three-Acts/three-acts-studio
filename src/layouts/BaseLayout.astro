@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Analytics from "../components/site/Analytics.astro";
 import { site } from "../data/site";
 import interWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 
@@ -73,5 +74,6 @@ const organization = {
       >Skip to content</a
     >
     <slot />
+    <Analytics noindex={noindex} />
   </body>
 </html>

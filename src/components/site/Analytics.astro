@@ -1,0 +1,87 @@
+---
+const id = import.meta.env.PUBLIC_GTM_ID?.trim() ?? "";
+const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
+---
+
+{enabled && (
+  <aside data-analytics-settings data-gtm-id={id} class="mx-auto max-w-[1280px] px-5 pb-6 pt-3 md:px-12" aria-label="Analytics preferences">
+    <button data-analytics-toggle type="button" class="hidden text-sm underline underline-offset-4" aria-expanded="false" aria-controls="analytics-options">
+      Analytics preferences
+    </button>
+    <div id="analytics-options" data-analytics-options hidden class="mt-2 max-w-xl rounded-md border border-line bg-surface p-3 text-sm">
+      <p>Optional analytics help us understand how the site is used. Turn them on or keep them off.</p>
+      <div class="mt-2 flex flex-wrap gap-2">
+        <button data-analytics-choice="granted" type="button" class="min-h-11 rounded-sm border border-line px-3">Allow analytics</button>
+        <button data-analytics-choice="denied" type="button" class="min-h-11 rounded-sm border border-line px-3">Keep analytics off</button>
+      </div>
+    </div>
+  </aside>
+)}
+
+<script>
+  import { trackEnquiry } from "../../lib/enquiry-tracking";
+
+  const settings = document.querySelector<HTMLElement>("[data-analytics-settings]");
+  if (settings) {
+    const key = "threeacts.analytics";
+    const toggle = settings.querySelector<HTMLButtonElement>("[data-analytics-toggle]");
+    const options = settings.querySelector<HTMLElement>("[data-analytics-options]");
+    const id = settings.dataset.gtmId;
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(key); } catch { /* storage can be unavailable */ }
+
+    function gtag(..._args: unknown[]) {
+      // Google's consent command queue uses the arguments object.
+      (window.dataLayer ??= []).push(arguments);
+    }
+
+    function activate() {
+      if (!id || document.querySelector("script[data-threeacts-gtm]")) return;
+      document.documentElement.dataset.analyticsConsent = "granted";
+      gtag("consent", "default", {
+        analytics_storage: "granted", ad_storage: "denied",
+        ad_personalization: "denied", ad_user_data: "denied",
+      });
+      (window.dataLayer ??= []).push({ "gtm.start": Date.now(), event: "gtm.js" });
+      const script = document.createElement("script");
+      script.dataset.threeactsGtm = "";
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(id);
+      document.head.append(script);
+    }
+
+    function expand(open: boolean) {
+      if (options) options.hidden = !open;
+      toggle?.setAttribute("aria-expanded", String(open));
+    }
+
+    toggle?.classList.remove("hidden");
+    toggle?.addEventListener("click", () => expand(options?.hasAttribute("hidden") ?? true));
+    expand(saved !== "granted" && saved !== "denied");
+    if (saved === "granted") activate();
+
+    settings.querySelectorAll<HTMLButtonElement>("[data-analytics-choice]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const choice = button.dataset.analyticsChoice;
+        try { if (choice) localStorage.setItem(key, choice); } catch { /* current-page choice still applies */ }
+        if (choice === "granted") activate();
+        else if (document.documentElement.dataset.analyticsConsent === "granted") {
+          document.documentElement.dataset.analyticsConsent = "denied";
+          gtag("consent", "update", { analytics_storage: "denied" });
+          try { if (localStorage.getItem(key) === "denied") location.reload(); } catch { /* consent remains denied */ }
+        }
+        expand(false);
+        toggle?.focus();
+      });
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element | null)?.closest?.<HTMLElement>(
+      "[data-enquiry-link], [data-enquiry-email]",
+    );
+    if (!link || event.defaultPrevented) return;
+    if (link.dataset.enquiryLink) trackEnquiry("enquiry_open", link.dataset.enquiryLink);
+    if (link.dataset.enquiryEmail) trackEnquiry("enquiry_email_click", link.dataset.enquiryEmail, "direct");
+  });
+</script>

@@ -29,7 +29,7 @@ function devPreviews() {
 // https://astro.build/config
 export default defineConfig({
   // Production origin — used for canonical URLs, OG images and the sitemap.
-  site: "https://threeacts.studio",
+  site: "https://www.threeacts.dev",
   integrations: [
     react(),
     sitemap(),
