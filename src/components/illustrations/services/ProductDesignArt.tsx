@@ -240,14 +240,10 @@ export default function ProductDesignArt({ className }: { className?: string }) 
 
               <div className="absolute rounded-[3px] border border-[#e1e1de]" style={at(26, 117, 254, 34)}>
                 <div className="absolute rounded-[2px] bg-[#f1f4ff]" style={at(6, 7.5, 88.2, 17)}>
-                  <Text x={7} y={3} className="text-[9px] font-medium text-[#1d4ed8]">
-                    lebo@studio.co
-                  </Text>
+                  <div className="absolute rounded-full bg-[#9fb4ee]" style={at(7, 7, 56, 3)} />
                 </div>
                 <div className="absolute rounded-[2px] bg-[#f1f4ff]" style={at(99.2, 7.5, 82.9, 17)}>
-                  <Text x={7} y={3} className="text-[9px] font-medium text-[#1d4ed8]">
-                    sam@studio.co
-                  </Text>
+                  <div className="absolute rounded-full bg-[#9fb4ee]" style={at(7, 7, 56, 3)} />
                 </div>
                 <div className="absolute" style={{ ...at(188.1, 9.5, 1.5, 13), background: BLUE }} />
               </div>

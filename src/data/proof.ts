@@ -7,7 +7,7 @@
  * to hide the section until real proof is ready.
  */
 export const proof = {
-  enabled: true,
+  enabled: false,
   quote: {
     text: "[Client quote — what it was like to work together and what changed for the business. Real, approved words only.]",
     name: "[Client name]",

@@ -374,9 +374,7 @@ export default function CustomDevArt({ className }: { className?: string }) {
                 </p>
               </div>
               <div className="absolute rounded-[2px] bg-[#f4f4f2]" style={at(10, 40, 170, 42)}>
-                <p className="absolute text-[10px] leading-[normal] font-medium text-[#111]" style={at(8, 7, 154)}>
-                  Launch notes: our new site
-                </p>
+                <Bar x={8} y={9} w={106} h={4} color={INK} />
                 <Bar x={8} y={28} w={23} h={4} color={MUTED} />
                 <div className="absolute rounded-[3px] bg-[#f1f1ef]" style={at(136, 24, 26, 13)}>
                   <p className="absolute text-[8px] leading-[normal] font-medium whitespace-nowrap text-[#5f5f5c]" style={at(5, 1.5)}>
@@ -397,12 +395,7 @@ export default function CustomDevArt({ className }: { className?: string }) {
                   Publish
                 </p>
               </div>
-              <p
-                className="absolute text-[17px] leading-[normal] font-semibold tracking-[-0.34px] whitespace-nowrap text-[#111]"
-                style={at(16, 46)}
-              >
-                Launch notes: our new site
-              </p>
+              <Bar x={16} y={50} w={220} h={11} color={INK} />
               <motion.div className="absolute" style={{ ...at(240, 47, 1.5, 19), background: BLUE }} initial={false} {...caret} />
               <div className="absolute rounded-[3px] border border-[#efefed]" style={at(16, 76, 186, 24)}>
                 <div className="absolute rounded-[2px] bg-[#f1f1ef]" style={at(3, 3, 16, 16)} />
