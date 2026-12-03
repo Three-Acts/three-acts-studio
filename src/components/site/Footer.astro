@@ -32,6 +32,13 @@ const year = new Date().getFullYear();
         >
       </nav>
     </div>
-    <p class="text-body-sm">© {year} {site.name}</p>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <p class="text-body-sm">© {year} {site.name}</p>
+      <button data-analytics-toggle type="button"
+        class="hidden min-h-11 text-body-sm text-fg-inverse underline underline-offset-4"
+        aria-expanded="false" aria-controls="analytics-options">
+        Analytics preferences
+      </button>
+    </div>
   </div>
 </footer>
