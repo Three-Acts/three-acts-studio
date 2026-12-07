@@ -1,0 +1,149 @@
+---
+interface Props { slug: string }
+const { slug } = Astro.props;
+const artwork = {
+  "design-development": { tag: "01 / BUILD", caption: "The customer-facing site and the editor behind it.", bg: "#d4e4e8", shade: "#9fb5d2", ink: "#25384a", accent: "#325ad5" },
+  "platform-migrations": { tag: "02 / MOVE", caption: "Map what moves before you switch over.", bg: "#e3deef", shade: "#bbb5d4", ink: "#373253", accent: "#674fc4" },
+  "site-care": { tag: "03 / CARE", caption: "A request, a fix and a check before it goes back to you.", bg: "#daebe2", shade: "#a8c7bf", ink: "#24473f", accent: "#1a6f5a" },
+  "search-visibility": { tag: "04 / FIND", caption: "Connect a buyer’s question to the page that answers it.", bg: "#161c30", shade: "#283d79", ink: "#e7eeff", accent: "#aec4ff" },
+}[slug];
+---
+
+{artwork && (
+  <figure data-service-artwork={slug} class="service-art" style={{"--art-bg": artwork.bg, "--art-shade": artwork.shade, "--art-ink": artwork.ink}}>
+    <div class="service-art__board" aria-hidden="true">
+      <span class="service-art__tag">{artwork.tag}</span>
+      <svg viewBox="0 0 640 326" width="640" height="326" fill="none" xmlns="http://www.w3.org/2000/svg" class="service-art__svg" focusable="false">
+        <defs>
+          <linearGradient id="build-picture" x1="85" y1="101" x2="360" y2="215" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#bcccf7"/><stop offset="1" stop-color="#6c9bb0"/>
+          </linearGradient>
+        </defs>
+
+        {slug === "design-development" && (
+          <>
+            <rect x="48" y="35" width="351" height="244" rx="12" fill="#243a61" opacity=".12" transform="translate(4 9)"/>
+            <rect x="48" y="35" width="351" height="244" rx="12" fill="#f7fbfc" stroke="#aebfd0"/>
+            <path d="M48 68h351" stroke="#d1dce6"/>
+            <circle cx="65" cy="52" r="2.6" fill="#8293a7"/><circle cx="75" cy="52" r="2.6" fill="#8293a7"/><circle cx="85" cy="52" r="2.6" fill="#8293a7"/>
+            <text x="106" y="56" class="art-mono" fill="#435b71">LIVE SITE</text>
+            <rect x="69" y="87" width="309" height="126" rx="5" fill="url(#build-picture)"/>
+            <path d="M69 205l109-87 60 43 53-65 87 94v23H69v-8Z" fill="#26486b" opacity=".6"/>
+            <circle cx="230" cy="128" r="24" fill="#eff5ff" opacity=".6"/>
+            <rect x="69" y="231" width="126" height="7" rx="3.5" fill="#63788b"/>
+            <rect x="69" y="248" width="203" height="5" rx="2.5" fill="#c3cdd8"/>
+            <path d="M366 44h200M388 285h187" stroke="#5a729a" stroke-dasharray="3 5" opacity=".55"/>
+            <rect x="360" y="110" width="231" height="177" rx="11" fill="#182750" opacity=".15" transform="translate(5 8)"/>
+            <rect x="360" y="110" width="231" height="177" rx="11" fill="#fff" stroke="#9fb1ce"/>
+            <path d="M360 151h231" stroke="#dce3ec"/>
+            <text x="378" y="136" class="art-mono" fill="#364a67">CONTENT EDITOR</text>
+            <text x="379" y="175" class="art-small" fill="#536781">Project title</text>
+            <rect x="377" y="184" width="198" height="33" rx="5" fill="#edf2fc" stroke="#d1dcef"/>
+            <text x="389" y="205" class="art-label" fill="#20365b">New project</text>
+            <rect x="377" y="233" width="87" height="31" rx="5" stroke="#c2cde0" fill="#fff"/>
+            <text x="397" y="253" class="art-small" fill="#263d64">Preview</text>
+            <rect x="471" y="233" width="104" height="31" rx="5" fill="#325ad5"/>
+            <text x="500" y="253" class="art-small" fill="#fff">Publish</text>
+          </>
+        )}
+
+        {slug === "platform-migrations" && (
+          <>
+            <path d="M250 115C330 115 323 218 396 218M250 167C320 167 324 115 396 115M250 218C320 218 325 167 396 167" stroke="#674fc4" stroke-width="2.5"/>
+            <path d="M250 115C330 115 323 218 396 218M250 218C320 218 325 167 396 167" stroke="#fff" stroke-width="1" stroke-dasharray="3 7" opacity=".9"/>
+            {[
+              {x:44, title:"CURRENT SITE", labels:["Pages","Product URLs","Enquiry forms"]},
+              {x:391, title:"NEW PLATFORM", labels:["Redirect map","Tested forms","Moved content"]},
+            ].map(({x,title,labels}) => (
+              <g transform={`translate(${x} 49)`}>
+                <rect x="4" y="8" width="205" height="212" rx="12" fill="#31285b" opacity=".12"/>
+                <rect width="205" height="212" rx="12" fill="#fbf9ff" stroke="#aaa1ca"/>
+                <text x="16" y="29" class="art-mono" fill="#4c426b">{title}</text>
+                {labels.map((label,i) => (
+                  <g transform={`translate(14 ${47+i*51})`}>
+                    <rect width="177" height="37" rx="6" fill={i===0?"#e9e3fa":"#f1eef8"} stroke="#ded7ed"/>
+                    <circle cx="13" cy="18.5" r="3" fill="#674fc4"/>
+                    <text x="25" y="23" class="art-label" fill="#3f345e">{label}</text>
+                  </g>
+                ))}
+              </g>
+            ))}
+            <rect x="246" y="272" width="148" height="29" rx="14" fill="#514188"/>
+            <text x="320" y="291" text-anchor="middle" class="art-mono" fill="#fff">MAP BEFORE MOVE</text>
+          </>
+        )}
+
+        {slug === "site-care" && (
+          <>
+            <g transform="rotate(-6 224 150)">
+              <rect x="89" y="57" width="284" height="190" rx="12" fill="#b7d0c6" stroke="#83ad9e"/>
+              <path d="M105 91h251M105 107h153M105 121h223" stroke="#769c8f" opacity=".6"/>
+            </g>
+            <rect x="132" y="56" width="376" height="223" rx="12" fill="#204c41" opacity=".13" transform="translate(6 9)"/>
+            <rect x="132" y="56" width="376" height="223" rx="12" fill="#f5fcf8" stroke="#95baad"/>
+            <text x="154" y="86" class="art-mono" fill="#3c665b">SUPPORT REQUEST</text>
+            <text x="154" y="116" class="art-large" fill="#24473f">Enquiry form delivery</text>
+            <path d="M132 135h376" stroke="#c8ded6"/>
+            {["Check where enquiries go","Update the recipient","Send a test enquiry"].map((label,i) => (
+              <g transform={`translate(154 ${153+i*36})`}>
+                <rect width="21" height="21" rx="5" fill={i===2?"#1a6f5a":"#d8ece3"}/>
+                <path d="m5 10 4 4 7-7" stroke={i===2?"#fff":"#24614f"} stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="33" y="15" class="art-label" fill="#2c5147">{label}</text>
+              </g>
+            ))}
+            <rect x="445" y="232" width="115" height="34" rx="17" fill="#1a6f5a"/>
+            <text x="502" y="253" text-anchor="middle" class="art-mono" fill="#fff">FIX VERIFIED</text>
+          </>
+        )}
+
+        {slug === "search-visibility" && (
+          <>
+            <circle cx="405" cy="176" r="127" stroke="#9db4fa" opacity=".22"/>
+            <circle cx="405" cy="176" r="147" stroke="#9db4fa" opacity=".14"/>
+            <rect x="66" y="49" width="452" height="51" rx="25" fill="#f0f4ff"/>
+            <circle cx="92" cy="74" r="7" stroke="#2d4788" stroke-width="2"/>
+            <path d="m97 79 6 6" stroke="#2d4788" stroke-width="2" stroke-linecap="round"/>
+            <text x="117" y="81" class="art-label" fill="#233761">Which parts fit this model?</text>
+            <path d="M102 101v41c0 9 7 14 15 14h17" stroke="#aec4ff" stroke-width="1.5" stroke-dasharray="3 5"/>
+            <rect x="134" y="132" width="413" height="140" rx="12" fill="#253861" stroke="#788fc8"/>
+            <rect x="153" y="148" width="109" height="26" rx="13" fill="#b9ceff"/>
+            <text x="207" y="165" text-anchor="middle" class="art-mono" fill="#223962">PRODUCT PAGE</text>
+            <text x="153" y="207" class="art-large" fill="#f2f6ff">Compatible replacement parts</text>
+            <path d="M153 227h278m-278 14h191" stroke="#a5b7e6" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+            <g transform="translate(522 250)">
+              <circle r="28" fill="#aec4ff"/><path d="M-9 0h18m-9-9v18" stroke="#23396e" stroke-width="2"/>
+            </g>
+          </>
+        )}
+      </svg>
+    </div>
+    <figcaption class="service-art__caption"><span>Illustration</span>{artwork.caption}</figcaption>
+  </figure>
+)}
+
+<style>
+  .service-art { margin: 0; min-width: 0; }
+  .service-art__board {
+    position: relative; display: grid; place-items: center; overflow: hidden; isolation: isolate;
+    border-radius: 8px; color: var(--art-ink); min-height: 0;
+    background:
+      radial-gradient(circle at 1px 1px, color-mix(in srgb,var(--art-ink) 22%,transparent) 0.7px, transparent 0.9px) 0 0 / 15px 15px,
+      radial-gradient(ellipse at 64% 43%, var(--art-bg), var(--art-shade));
+  }
+  .service-art__board::before, .service-art__board::after {
+    content: ""; position: absolute; z-index: -1; inset: 9% 18%;
+    border-inline: 1px solid currentColor; opacity: .11; transform: skewX(-16deg);
+  }
+  .service-art__board::after { inset: 19% 7%; border-inline: 0; border-block: 1px solid currentColor; transform: none; }
+  .service-art__tag {
+    position: absolute; top: clamp(10px,2vw,24px); left: clamp(10px,2vw,24px);
+    font: 500 clamp(9px,1.1vw,12px) / 1.3 var(--font-mono); letter-spacing: .09em;
+  }
+  .service-art__svg { display: block; width: min(94%, 795px); height: auto; margin: clamp(22px,4.7vw,72px) auto clamp(11px,2vw,30px); }
+  .art-mono { font: 500 11px var(--font-mono); letter-spacing: .09em; }
+  .art-small { font: 500 12px var(--font-sans); }
+  .art-label { font: 500 15px var(--font-sans); }
+  .art-large { font: 500 23px var(--font-sans); letter-spacing: -.5px; }
+  .service-art__caption { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; padding-top: 10px; font-size: 13px; color: var(--text-secondary); }
+  .service-art__caption span { font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: .09em; }
+</style>
