@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Analytics from "../components/site/Analytics.astro";
 import { site } from "../data/site";
+import { services } from "../data/services";
 import interWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 
 interface Props {
@@ -34,7 +35,7 @@ const organization = {
   email: site.email,
   description: site.description,
   logo: new URL("/brand/logo.svg", site.url).toString(),
-  serviceType: ["Website design", "Web development", "Website migration", "Product design"],
+  serviceType: services.map(({ title }) => title),
 };
 ---
 

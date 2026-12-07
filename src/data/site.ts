@@ -6,7 +6,7 @@ export const site = {
   email: "hello@threeacts.dev",
   tagline: "Beautifully designed. Completely built.",
   description:
-    "Three Acts designs and builds websites, online stores and custom web applications — from first sketch to launch, and improving them long after.",
+    "Three Acts designs and builds websites and online stores, helps teams move platforms, and looks after site updates and search visibility.",
   /** Promise used in CTAs and the enquiry form. Keep in sync with what the team can actually deliver. */
   replyPromise: "We reply within two working days.",
   /**

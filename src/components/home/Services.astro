@@ -4,22 +4,22 @@ import Section from "../ui/Section.astro";
 import SectionHeader from "../ui/SectionHeader.astro";
 import { services } from "../../data/services";
 
-import CustomDevArt from "../illustrations/services/CustomDevArt";
+import ServiceSignals from "../illustrations/services/ServiceSignals.astro";
 import WebsitesArt from "../illustrations/services/WebsitesArt";
 import MigrationArt from "../illustrations/services/MigrationArt";
-import ProductDesignArt from "../illustrations/services/ProductDesignArt";
 
-const bySlug = Object.fromEntries(services.map((s) => [s.slug, s]));
+
+const [design, migrations, care, search] = services;
 
 // Bento rows exactly as drawn: 768 + 440, then 440 + 768 (8px gutters).
 const rows = [
   [
-    { service: bySlug["custom-development"], wide: true },
-    { service: bySlug["websites"], wide: false },
+    { service: design, wide: true },
+    { service: migrations, wide: false },
   ],
   [
-    { service: bySlug["website-migration"], wide: false },
-    { service: bySlug["product-design"], wide: true },
+    { service: care, wide: false },
+    { service: search, wide: true },
   ],
 ];
 ---
@@ -27,8 +27,8 @@ const rows = [
 <Section id="services" labelledby="services-title">
   <SectionHeader
     id="services-title"
-    title="From your first website to your next big thing."
-    aside="Four ways we help — from a first launch to a full product, with design and engineering in one team."
+    title="Build it. Move it. Keep it working."
+    aside="Four ways we help, from building a new site to making the one you have easier to run and find."
   />
 
   <div class="flex flex-col gap-2 pt-12">
@@ -45,14 +45,16 @@ const rows = [
               ]}
             >
               <div class="relative">
-                {service.slug === "custom-development" && <CustomDevArt client:visible />}
-                {service.slug === "websites" && <WebsitesArt client:visible />}
-                {service.slug === "website-migration" && <MigrationArt client:visible />}
-                {service.slug === "product-design" && <ProductDesignArt client:visible />}
+                {service.slug === "design-development" && <WebsitesArt client:visible />}
+                {service.slug === "platform-migrations" && <MigrationArt client:visible />}
+                {service.slug === "site-care" && <ServiceSignals kind="care" />}
+                {service.slug === "search-visibility" && <ServiceSignals kind="search" />}
               </div>
-              <div class="flex flex-col gap-1 px-[18px] pt-1 pb-[18px]">
+              <div class="flex flex-col flex-1 gap-1 px-[18px] pt-1 pb-[18px]">
                 <h3 id={`service-${service.slug}`} class="text-h5">
-                  {service.title}
+                  <a href={`/services/${service.slug}`} class="inline-flex min-h-11 items-center gap-2 rounded-sm underline-offset-4 hover:underline">
+                    {service.title} <span aria-hidden="true" class="text-base text-fg-muted">↗</span>
+                  </a>
                 </h3>
                 <p class:list={["text-body-sm text-fg-muted", wide ? "max-w-[480px]" : "max-w-[404px]"]}>
                   {service.summary}

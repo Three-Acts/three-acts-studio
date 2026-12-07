@@ -12,6 +12,7 @@ type Props = {
   email: string;
   endpoint?: string;
   topics: readonly string[];
+  serviceTopics?: { slug: string; title: string }[];
 };
 
 type Status = "idle" | "submitting" | "sent" | "mailto" | "error";
@@ -29,7 +30,7 @@ const HASH = "#start-project";
  * opens it (the links lead to /contact when JS is unavailable).
  * Deep link: /#start-project.
  */
-export default function EnquiryDialog({ email, endpoint, topics, inline = false }: Props) {
+export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, inline = false }: Props) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [selected, setSelected] = useState<string[]>([]);
@@ -42,9 +43,14 @@ export default function EnquiryDialog({ email, endpoint, topics, inline = false 
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (inline) source.current = getEnquirySource(new URLSearchParams(location.search).get("from"), "contact");
+    if (inline) {
+      const query = new URLSearchParams(location.search);
+      source.current = getEnquirySource(query.get("from"), "contact");
+      const service = serviceTopics?.find(({ slug }) => slug === query.get("service"));
+      if (service && topics.includes(service.title)) setSelected([service.title]);
+    }
     setReady(true);
-  }, [inline]);
+  }, [inline, serviceTopics, topics]);
 
   const openFrom = useCallback((el: HTMLElement | null, from: string) => {
     returnFocus.current = el;

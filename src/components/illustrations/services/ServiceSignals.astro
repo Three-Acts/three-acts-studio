@@ -1,0 +1,43 @@
+---
+interface Props { kind: "care" | "search" }
+const { kind } = Astro.props;
+---
+<div aria-hidden="true" class:list={["service-signal relative isolate grid h-[240px] place-items-center overflow-hidden px-5", kind === "search" && "service-signal--blue"]}>
+  <div class="signal-board w-full max-w-[278px] rounded-md border p-4 shadow-xs">
+    <div class="mb-4 flex items-center gap-2 border-b pb-3 font-mono text-[11px] uppercase tracking-wider">
+      {kind === "care" ? (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16v12H4zm0 4h16m-9 4 2 2 4-4"/></svg>
+      ) : (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+      )}
+      {kind === "care" ? "Care checklist" : "Search checklist"}
+    </div>
+    <ul class="grid gap-2">
+      {(kind === "care" ? ["Update content", "Test key forms", "Keep tools current"] : ["Check indexing", "Answer buyer questions", "Track enquiries"]).map((label, i) => (
+        <li class="flex items-center justify-between gap-2 rounded-sm border px-2.5 py-1.5 text-[11px]">
+          {label}<span class="font-mono opacity-70">{String(i + 1).padStart(2, "0")}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+<style>
+  .service-signal {
+    background-color: #eff1f2;
+    background-image: radial-gradient(#9aa4ad 0.7px, transparent 0.7px);
+    background-size: 12px 12px;
+    color: #222a32;
+  }
+  .service-signal--blue {
+    background-color: #dce7fa;
+    background-image: radial-gradient(#7993c8 0.7px, transparent 0.7px);
+    color: #1e3d76;
+  }
+  .signal-board { border-color: #ffffff; background: rgb(255 255 255 / 0.93); }
+  .signal-board :is(div, li) { border-color: rgb(30 53 84 / 0.15); }
+  .signal-board { transition: transform 200ms ease-out; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-hover-group]:hover) .signal-board,
+    :global([data-hover-group]:focus-within) .signal-board { transform: translateY(-3px); }
+  }
+</style>

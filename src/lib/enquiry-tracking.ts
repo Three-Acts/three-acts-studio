@@ -1,4 +1,4 @@
-const sources = ["header", "hero", "final-cta", "footer", "deep-link", "contact", "faq", "unknown"] as const;
+const sources = ["header", "hero", "final-cta", "footer", "deep-link", "contact", "service", "faq", "unknown"] as const;
 
 export function getEnquirySource(value: string | null, fallback = "unknown") {
   return (sources as readonly string[]).includes(value ?? "") ? value! : fallback;
