@@ -4,12 +4,12 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
 ---
 
 {enabled && (
-  <section id="analytics-options" data-analytics-options data-analytics-settings data-gtm-id={id} hidden aria-labelledby="analytics-heading"
+  <section id="analytics-options" data-analytics-options data-analytics-settings data-gtm-id={id} hidden tabindex="-1" aria-labelledby="analytics-heading"
       class="fixed right-5 bottom-[max(1rem,env(safe-area-inset-bottom))] left-5 z-[80] max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-md border border-line bg-surface p-4 text-fg shadow-2xl sm:p-5 md:right-auto md:left-[max(3rem,calc((100%_-_1280px)/2))]">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="min-w-0">
           <p id="analytics-heading" class="text-label">Analytics preferences</p>
-          <p class="mt-1 text-body-sm text-fg-muted">Optional analytics help us understand how the site is used.</p>
+          <p class="mt-1 text-body-sm text-fg-muted">Optional analytics help us understand how the site is used. <a href="/cookies" class="underline underline-offset-2">Cookies &amp; analytics</a>.</p>
         </div>
         <div class="flex flex-wrap gap-2 sm:shrink-0 sm:flex-nowrap">
           <button data-analytics-choice="denied" type="button" class="min-h-11 rounded-sm border border-line-strong px-3 text-label hover:bg-surface-subtle">Keep analytics off</button>
@@ -25,10 +25,10 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
   const settings = document.querySelector<HTMLElement>("[data-analytics-settings]");
   if (settings) {
     const key = "threeacts.analytics";
-    const toggle = document.querySelector<HTMLButtonElement>("[data-analytics-toggle]");
+    const toggles = document.querySelectorAll<HTMLButtonElement>("[data-analytics-toggle]");
     const options = settings;
     const id = settings.dataset.gtmId;
-    let openedFromSettings = false;
+    let opener: HTMLButtonElement | null = null;
     let saved: string | null = null;
     try { saved = localStorage.getItem(key); } catch { /* storage can be unavailable */ }
 
@@ -54,14 +54,28 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
 
     function expand(open: boolean) {
       if (options) options.hidden = !open;
-      toggle?.setAttribute("aria-expanded", String(open));
+      toggles.forEach((toggle) => toggle.setAttribute("aria-expanded", String(open)));
     }
 
-    toggle?.classList.remove("hidden");
-    toggle?.addEventListener("click", () => {
-      const open = options?.hasAttribute("hidden") ?? true;
-      openedFromSettings = open;
-      expand(open);
+    toggles.forEach((toggle) => {
+      toggle.classList.remove("hidden");
+      toggle.classList.add("inline-flex");
+      toggle.addEventListener("click", () => {
+        if (options.hidden || opener !== toggle) {
+          opener = toggle;
+          expand(true);
+          options.focus({ preventScroll: true });
+        } else {
+          expand(false);
+          opener = null;
+        }
+      });
+    });
+    options.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !opener) return;
+      expand(false);
+      opener.focus({ preventScroll: true });
+      opener = null;
     });
     expand(saved !== "granted" && saved !== "denied");
     if (saved === "granted") activate();
@@ -77,8 +91,8 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
           try { if (localStorage.getItem(key) === "denied") location.reload(); } catch { /* consent remains denied */ }
         }
         expand(false);
-        if (openedFromSettings) toggle?.focus({ preventScroll: true });
-        openedFromSettings = false;
+        opener?.focus({ preventScroll: true });
+        opener = null;
       });
     });
   }

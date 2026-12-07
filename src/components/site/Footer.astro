@@ -5,6 +5,12 @@ import { services } from "../../data/services";
 
 const onContact = Astro.url.pathname.startsWith("/contact");
 const year = new Date().getFullYear();
+const policyLinks = [
+  { title: "Privacy", href: "/privacy" },
+  { title: "Terms", href: "/terms" },
+  { title: "Accessibility", href: "/accessibility" },
+  { title: "Cookies", href: "/cookies" },
+];
 const studioLinks = [
   { title: "About", href: "/about" },
   { title: "Work", href: "/work" },
@@ -48,6 +54,9 @@ const studioLinks = [
     </div>
     <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/25 pt-3">
       <p class="text-body-sm text-white/80">© {year} {site.name}</p>
+      <nav aria-label="Site policies" class="flex flex-wrap gap-x-4">
+        {policyLinks.map(({href,title}) => <a href={href} class="inline-flex min-h-11 items-center text-body-sm underline-offset-4 hover:underline">{title}</a>)}
+      </nav>
       <button data-analytics-toggle type="button"
         class="hidden min-h-11 text-body-sm text-fg-inverse underline underline-offset-4"
         aria-expanded="false" aria-controls="analytics-options">

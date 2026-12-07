@@ -261,6 +261,9 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
               </button>
               <p className="text-body-sm text-fg-muted">{endpoint ? "No obligation." : "Your email app opens. Send the draft there."}</p>
             </div>
+            <p className="text-body-sm text-fg-muted">We use your details to respond to your enquiry. See our{" "}
+              <a href="/privacy" className="underline underline-offset-4">Privacy notice</a>.
+            </p>
           </fieldset>
         </Form>
       )}
