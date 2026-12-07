@@ -1,0 +1,25 @@
+---
+import ArrowIcon from "../ui/ArrowIcon.astro";
+import { type services } from "../../data/services";
+import ServiceArtwork from "./ServiceArtwork.astro";
+interface Props {
+  service: (typeof services)[number];
+  illustrated?: boolean;
+}
+const { service, illustrated = false } = Astro.props;
+const Heading = illustrated ? "h2" : "h3";
+const titleId = `card-${service.slug}`;
+---
+
+<article class="min-w-0">
+  <a href={`/services/${service.slug}`} aria-labelledby={titleId}
+    class="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface-subtle hover:border-line-strong">
+    {illustrated && <ServiceArtwork slug={service.slug} compact />}
+    <div class:list={["flex flex-col gap-2",illustrated ? "p-5 md:p-6" : "p-4"]}>
+      <Heading id={titleId} class:list={["flex items-start justify-between gap-3 underline-offset-4 group-hover:underline",illustrated ? "text-h5 md:text-h3" : "text-label"]}>
+        {service.title}<ArrowIcon class="mt-1 text-fg-muted group-hover:text-fg" />
+      </Heading>
+      <p class:list={["text-pretty text-fg-muted",illustrated ? "max-w-[45ch] text-body" : "text-body-sm"]}>{service.summary}</p>
+    </div>
+  </a>
+</article>

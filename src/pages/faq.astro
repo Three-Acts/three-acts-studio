@@ -1,4 +1,5 @@
 ---
+import PageLead from "../components/ui/PageLead.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
@@ -67,12 +68,7 @@ const groups = [
   <main id="main">
     <Section labelledby="faq-title" class="border-b border-line" containerClass="space-y-6 md:space-y-9">
       <p class="border-b border-line pb-3 text-eyebrow uppercase text-fg-muted">Info / FAQ</p>
-      <div class="grid items-end gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:gap-12">
-        <h1 id="faq-title" class="text-balance text-[clamp(2.5rem,5.3vw,4.75rem)] leading-[1.04] font-medium tracking-[-0.05em]">A few things you might want to know.</h1>
-        <p class="max-w-[29rem] text-pretty text-[clamp(1.25rem,2.6vw,2rem)] leading-tight tracking-[-0.035em] text-fg-muted">
-          From the first enquiry to what happens once the site is live.
-        </p>
-      </div>
+      <PageLead id="faq-title" title="A few things you might want to know." intro="From the first enquiry to what happens once the site is live." variant="editorial" />
     </Section>
     <Section containerClass="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-12">
       <nav aria-label="On this page" class="self-start border-t border-line pt-4 lg:sticky lg:top-24">

@@ -1,6 +1,6 @@
 ---
-interface Props { slug: string }
-const { slug } = Astro.props;
+interface Props { slug: string; compact?: boolean }
+const { slug, compact = false } = Astro.props;
 const artwork = {
   "design-development": { tag: "01 / BUILD", caption: "The customer-facing site and the editor behind it.", bg: "#d4e4e8", shade: "#9fb5d2", ink: "#25384a", accent: "#325ad5" },
   "platform-migrations": { tag: "02 / MOVE", caption: "Map what moves before you switch over.", bg: "#e3deef", shade: "#bbb5d4", ink: "#373253", accent: "#674fc4" },
@@ -10,15 +10,15 @@ const artwork = {
 ---
 
 {artwork && (
-  <figure data-service-artwork={slug} class="service-art" style={{"--art-bg": artwork.bg, "--art-shade": artwork.shade, "--art-ink": artwork.ink}}>
+  <figure data-service-artwork={slug} class:list={["service-art", compact && "service-art--compact"]} style={{"--art-bg": artwork.bg, "--art-shade": artwork.shade, "--art-ink": artwork.ink}}>
     <div class="service-art__board" aria-hidden="true">
       <span class="service-art__tag">{artwork.tag}</span>
       <svg viewBox="0 0 640 326" width="640" height="326" fill="none" xmlns="http://www.w3.org/2000/svg" class="service-art__svg" focusable="false">
-        <defs>
+        {slug === "design-development" && <defs>
           <linearGradient id="build-picture" x1="85" y1="101" x2="360" y2="215" gradientUnits="userSpaceOnUse">
             <stop stop-color="#bcccf7"/><stop offset="1" stop-color="#6c9bb0"/>
           </linearGradient>
-        </defs>
+        </defs>}
 
         {slug === "design-development" && (
           <>
@@ -117,7 +117,7 @@ const artwork = {
         )}
       </svg>
     </div>
-    <figcaption class="service-art__caption"><span>Illustration</span>{artwork.caption}</figcaption>
+    {!compact && <figcaption class="service-art__caption"><span>Illustration</span>{artwork.caption}</figcaption>}
   </figure>
 )}
 
@@ -140,6 +140,8 @@ const artwork = {
     font: 500 clamp(9px,1.1vw,12px) / 1.3 var(--font-mono); letter-spacing: .09em;
   }
   .service-art__svg { display: block; width: min(94%, 795px); height: auto; margin: clamp(22px,4.7vw,72px) auto clamp(11px,2vw,30px); }
+  .service-art--compact .service-art__board { border-radius: 0; }
+  .service-art--compact .service-art__svg { width: min(94%, 450px); margin-block: 25px 10px; }
   .art-mono { font: 500 11px var(--font-mono); letter-spacing: .09em; }
   .art-small { font: 500 12px var(--font-sans); }
   .art-label { font: 500 15px var(--font-sans); }

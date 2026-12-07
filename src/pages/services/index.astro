@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/site/Header.astro";
+import Footer from "../../components/site/Footer.astro";
+import Button from "../../components/ui/Button.astro";
+import PageLead from "../../components/ui/PageLead.astro";
+import Section from "../../components/ui/Section.astro";
+import ServiceCard from "../../components/services/ServiceCard.astro";
+import { services } from "../../data/services";
+---
+
+<BaseLayout title="Services" description="Compare Three Acts services: Design & Development, Platform Migrations, Site Care and Search Visibility.">
+  <Header />
+  <main id="main">
+    <Section labelledby="services-title" containerClass="space-y-6 md:space-y-9">
+      <p class="border-b border-line pb-3 text-eyebrow uppercase text-fg-muted">Three Acts / What we do</p>
+      <PageLead id="services-title" title="Services" intro="Build something new, move platforms, keep your site working or help the right people find it." variant="index" />
+      <div class="grid gap-3 md:grid-cols-2 md:gap-4">
+        {services.map((service) => <ServiceCard service={service} illustrated />)}
+      </div>
+    </Section>
+    <Section theme="surface" labelledby="services-next" containerClass="grid items-end gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:gap-12">
+      <div>
+        <h2 id="services-next" class="text-balance text-h3 md:text-h2">Not sure where to start?</h2>
+        <p class="mt-3 max-w-[42rem] text-body-lg text-fg-muted">Tell us what isn’t working today. If one focused fix will do, we’ll say so.</p>
+      </div>
+      <div><Button href="/contact?from=service#enquiry" class="min-h-11">Talk about your project</Button></div>
+    </Section>
+  </main>
+  <Footer />
+</BaseLayout>

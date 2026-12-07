@@ -35,6 +35,7 @@ const studioLinks = [
       <nav aria-labelledby="footer-services">
         <h2 id="footer-services" class="text-eyebrow text-white/75">Services</h2>
         <ul class="mt-2">
+          <li><a href="/services" class="inline-flex min-h-11 items-center rounded-sm text-label underline-offset-4 hover:underline">All services</a></li>
           {services.map(({slug,title}) => <li><a href={`/services/${slug}`} class="inline-flex min-h-11 items-center rounded-sm text-label underline-offset-4 hover:underline">{title}</a></li>)}
         </ul>
       </nav>

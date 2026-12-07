@@ -1,4 +1,5 @@
 ---
+import ArrowIcon from "../ui/ArrowIcon.astro";
 /** Figma Home › Section 3 (301:777): services bento with animated illustrations. */
 import Section from "../ui/Section.astro";
 import SectionHeader from "../ui/SectionHeader.astro";
@@ -53,7 +54,7 @@ const rows = [
               <div class="flex flex-col flex-1 gap-1 px-[18px] pt-1 pb-[18px]">
                 <h3 id={`service-${service.slug}`} class="text-h5">
                   <a href={`/services/${service.slug}`} class="inline-flex min-h-11 items-center gap-2 rounded-sm underline-offset-4 hover:underline">
-                    {service.title} <span aria-hidden="true" class="text-base text-fg-muted">↗</span>
+                    {service.title} <ArrowIcon class="text-fg-muted" />
                   </a>
                 </h3>
                 <p class:list={["text-body-sm text-fg-muted", wide ? "max-w-[480px]" : "max-w-[404px]"]}>
@@ -66,4 +67,5 @@ const rows = [
       ))
     }
   </div>
+  <a href="/services" class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm text-label underline underline-offset-4">View all services <ArrowIcon /></a>
 </Section>

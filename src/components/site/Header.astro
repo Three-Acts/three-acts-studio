@@ -1,7 +1,6 @@
 ---
 /**
- * Figma "Navigation" (29:43). With only two destinations the menu fits at every width,
- * so the primary action stays visible on mobile instead of hiding behind a menu button.
+ * Compact navigation keeps the main destinations visible on mobile.
  */
 import Button from "../ui/Button.astro";
 import { nav, site } from "../../data/site";
@@ -14,9 +13,9 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 >
   <div class="mx-auto flex h-17 max-w-[1280px] items-center justify-between">
     <a href="/" class="-m-1 flex items-center rounded-sm p-1" aria-label={`${site.name} — home`}>
-      <img src="/brand/logo.svg" alt="" width="85" height="32" class="h-8 w-auto" />
+      <img src="/brand/logo.svg" alt="" width="85" height="32" class="h-6 w-auto min-[360px]:h-8" />
     </a>
-    <nav aria-label="Primary" class="flex items-center gap-5 sm:gap-6">
+    <nav aria-label="Primary" class="flex items-center gap-2 min-[360px]:gap-4 sm:gap-6">
       {
         nav.map((item) => (
           <a
