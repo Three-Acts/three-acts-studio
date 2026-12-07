@@ -3,6 +3,7 @@
 import Section from "../ui/Section.astro";
 import SectionHeader from "../ui/SectionHeader.astro";
 import Showcase from "../ui/Showcase.astro";
+import { caseHref } from "../../data/work";
 
 import preflightContentPlan from "../../assets/work/preflight-content-plan.png";
 import preflightApproval from "../../assets/work/preflight-approval.png";
@@ -20,6 +21,7 @@ import p5 from "../../assets/photos/work-rj-detail.png";
 const cases = [
   {
     name: "Preflight",
+    slug: "preflight",
     summary:
       "A desktop workspace where persistent AI agents research projects, keep a dated journal and ask for approval before making changes.",
     showcase: {
@@ -35,6 +37,7 @@ const cases = [
   },
   {
     name: "Designing Minds",
+    slug: "designing-minds",
     summary:
       "An online store for downloadable CAPS-aligned learning resources, with customer accounts, secure checkout and instant downloads.",
     showcase: {
@@ -49,6 +52,7 @@ const cases = [
   },
   {
     name: "Richard James",
+    slug: "richard-james",
     summary: "A cinematic online portfolio for artist Richard James, run from a custom CMS built for its editors.",
     showcase: {
       photo: p4,
@@ -76,7 +80,7 @@ const cases = [
       cases.map((c) => (
         <article class="grid grid-cols-1 gap-3 py-8 sm:grid-cols-2 lg:grid-cols-3" aria-label={c.name}>
           <div class="flex max-w-[440px] flex-col sm:col-span-2 lg:col-span-1">
-            <h3 class="text-h6">{c.name}</h3>
+            <h3 class="text-h6"><a href={caseHref(c.slug)} class="inline-flex min-h-11 items-center gap-2 rounded-sm underline-offset-4 hover:underline">{c.name} <span aria-hidden="true" class="text-body-sm text-fg-muted">↗</span></a></h3>
             <p class="pt-1 text-body-sm text-fg-muted">{c.summary}</p>
           </div>
           <Showcase class="work-card h-[214px]" {...c.showcase} />
@@ -85,6 +89,7 @@ const cases = [
       ))
     }
   </div>
+  <a href="/work" class="inline-flex min-h-11 items-center gap-2 rounded-sm text-label underline underline-offset-4">View all work <span aria-hidden="true">↗</span></a>
 </Section>
 
 <style>

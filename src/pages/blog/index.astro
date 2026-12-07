@@ -1,0 +1,48 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/site/Header.astro";
+import Footer from "../../components/site/Footer.astro";
+import Section from "../../components/ui/Section.astro";
+import ArticleArtwork from "../../components/blog/ArticleArtwork.astro";
+import { articles } from "../../data/blog";
+
+const description = "Practical writing from Three Acts on building, moving and looking after websites.";
+---
+<BaseLayout title="Blog" description={description}>
+  <Header />
+  <main id="main">
+    <Section labelledby="blog-title" class="border-b border-line" containerClass="space-y-6 md:space-y-9">
+      <div class="border-b border-line pb-3">
+        <p class="text-eyebrow text-fg-muted">From the studio</p>
+      </div>
+      <div class="grid items-end gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:gap-12">
+        <h1 id="blog-title" class="text-balance text-[clamp(2.6rem,7vw,5.5rem)] leading-[1.04] font-medium tracking-[-0.05em]">Blog</h1>
+        <p class="max-w-[30rem] text-pretty text-[clamp(1.25rem,2.6vw,2rem)] leading-tight tracking-[-0.035em] text-fg-muted">
+          Practical ideas for making your site easier to use and easier to run.
+        </p>
+      </div>
+    </Section>
+
+    <Section labelledby="articles-title">
+      <h2 id="articles-title" class="sr-only">Articles</h2>
+      <ul class="grid gap-8 md:grid-cols-2 lg:gap-10">
+        {articles.map((article) => (
+          <li class="min-w-0">
+            <article class="h-full">
+              <a href={`/blog/${article.slug}`} class="group block h-full rounded-lg border border-line bg-canvas p-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:p-4" aria-labelledby={`title-${article.slug}`}>
+                <ArticleArtwork variant={article.artwork} />
+                <div class="space-y-3 px-2 pt-5 pb-3 md:px-3">
+                  <p class="text-eyebrow text-fg-muted">{article.topic}</p>
+                  <h3 id={`title-${article.slug}`} class="text-balance text-h5 underline-offset-4 group-hover:underline md:text-h3">{article.title}</h3>
+                  <p class="max-w-[43ch] text-pretty text-body text-fg-muted">{article.summary}</p>
+                  <p class="pt-1 text-label" aria-hidden="true">Read article <span class="text-fg-muted">↗</span></p>
+                </div>
+              </a>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  </main>
+  <Footer />
+</BaseLayout>

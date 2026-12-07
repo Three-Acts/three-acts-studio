@@ -1,0 +1,77 @@
+---
+import { Image } from "astro:assets";
+import { type caseStudies } from "../../data/work";
+interface Props { study: (typeof caseStudies)[number]; detail?: boolean }
+const { study, detail = false } = Astro.props;
+const imageWidth = detail ? 1360 : 860;
+---
+<div class:list={["case-visual", detail && "case-visual--detail", !study.cover && "case-visual--ink"]} style={{"--case-color":study.color}} data-case-visual={study.slug}>
+  {study.cover ? (
+    <div class="case-screen">
+      <div class="case-chrome" aria-hidden="true"><span></span><span></span><span></span><b>{study.title}</b></div>
+      <Image
+        src={study.cover.image}
+        alt={study.cover.alt}
+        width={imageWidth}
+        height={Math.round(imageWidth / 2.24)}
+        fit="cover"
+        position={study.cover.position ?? "centre"}
+        fetchpriority={detail ? "high" : "auto"}
+        loading={detail ? "eager" : "lazy"}
+        decoding="async"
+        class="case-shot"
+        style={{"object-position":study.cover.position ?? "center"}}
+      />
+    </div>
+  ) : (
+    <div class="agent-sample" aria-hidden="true">
+      <div class="agent-label"><span></span> PREVIEW <b>Approval workflow</b></div>
+      <div class="agent-sheet">
+        <span>REVIEW REQUIRED</span>
+        <p>Update a product page</p>
+        <div class="agent-fields"><span>01 / Page title</span><span>02 / Search description</span></div>
+        <div class="agent-actions"><b>Approve</b><b>Send back</b></div>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .case-visual {
+    position: relative; overflow: hidden; display:grid; place-items: center; min-width:0; aspect-ratio: 1.6;
+    padding: 9% 12%; border-radius: 8px; isolation:isolate;
+    background: radial-gradient(ellipse at 74% 22%, #f5f2f0, transparent 64%), linear-gradient(145deg, var(--case-color) 38%, color-mix(in srgb,var(--case-color),#34415b 20%));
+  }
+  .case-visual--detail { aspect-ratio: 2.25; padding: 4% 11%; }
+  .case-visual::before {
+    content:"";position:absolute;inset:0;z-index:-1;opacity:.2;
+    background:radial-gradient(circle at 1px 1px, #303b55 0.7px, transparent 0.9px) 0 0 / 13px 13px;
+  }
+  .case-visual--ink { background: radial-gradient(ellipse at 64% 20%, #425581, #11192b 72%); }
+  .case-visual--ink::before { opacity:.33; background-image:radial-gradient(circle at 1px 1px, var(--case-color) .65px, transparent .9px); }
+  .case-screen { min-width:0; width:100%; overflow:hidden; border:1px solid #fff8; border-radius:8px; background:#181c25; box-shadow:0 16px 38px #15234035; }
+  .case-chrome {
+    display:flex; gap:4px;align-items:center;justify-content:flex-start;color:#e8ecf5;
+    padding:6px 9px;background:#1d2230;font: 500 clamp(7px,1vw,10px)/1.4 var(--font-mono);
+  }
+  .case-chrome span { width:4px;height:4px;border-radius:50%;background:#a6b0c9; }
+  .case-chrome b { margin-inline: 5px; font-weight:500; }
+  .case-shot { display:block;width:100%;height:auto;aspect-ratio:2.24;object-fit:cover; }
+  .agent-sample {
+    justify-self:center;width:min(100%,32rem); padding:clamp(9px,2vw,19px); border:1px solid #8d9bb889;
+    border-radius:10px; background:#202a42; box-shadow:0 20px 45px #050b1c80;color:#e8edfc;
+  }
+  .agent-label {display:flex;align-items:center;gap:7px;color:#c4d1f4;font:500 clamp(8px,1.2vw,12px)/1.3 var(--font-mono);}
+  .agent-label b {margin-left:auto;color:#e8edfc;font-weight:500;}
+  .agent-label span {width:6px;height:6px;border-radius:50%;background:#a9c1ff;}
+  .agent-sheet {padding:clamp(8px,2vw,22px); margin-top:clamp(8px,2vw,16px); border:1px solid #6e80a861;border-radius:7px;background:#151e32;}
+  .agent-sheet > span {font:500 clamp(7px,1.1vw,10px)/1.4 var(--font-mono);color:#a9c1ff;letter-spacing:.08em;}
+  .agent-sheet p {font-size:clamp(14px,2.1vw,28px);font-weight:500;line-height:1.2;margin:4px 0 8px;}
+  .agent-fields {display:flex;flex-wrap:wrap;gap:4px 12px;border-top:1px solid #7184a666;padding-top:7px;font-size:clamp(8px,1vw,12px);color:#becbf0;}
+  .agent-actions {display:flex;gap:6px;margin-top:10px;}
+  .agent-actions b {padding:4px 8px;border-radius:4px;font-size:clamp(8px,1vw,12px);font-weight:500;background:#b9caff;color:#182744;}
+  .agent-actions b+b {background:#2a3958;color:#dfe6fc;}
+  @media (max-width: 640px) {
+    .case-visual, .case-visual--detail { aspect-ratio: 1.55; padding: 9% 8%; }
+  }
+</style>

@@ -6,7 +6,7 @@
 import Button from "../ui/Button.astro";
 import { nav, site } from "../../data/site";
 
-const current = Astro.url.pathname;
+const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
 <header
@@ -22,7 +22,7 @@ const current = Astro.url.pathname;
           <a
             href={item.href}
             class="inline-flex min-h-11 items-center text-label text-fg underline-offset-4 hover:underline"
-            aria-current={current === item.href ? "page" : undefined}
+            aria-current={current === item.href ? "page" : current.startsWith(item.href + "/") ? "location" : undefined}
           >
             {item.label}
           </a>

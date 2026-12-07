@@ -16,4 +16,4 @@ export const site = {
   enquiryEndpoint: import.meta.env.PUBLIC_ENQUIRY_ENDPOINT as string | undefined,
 } as const;
 
-export const nav = [{ label: "Work", href: "/#work" }] as const;
+export const nav = [{ label: "Work", href: "/work" }] as const;
