@@ -1,21 +1,29 @@
 ---
 import PolicyLayout from "../components/legal/PolicyLayout.astro";
+import PolicySection from "../components/legal/PolicySection.astro";
+import Button from "../components/ui/Button.astro";
 ---
-<PolicyLayout title="Cookies & analytics" intro="Analytics is optional. You can use the site and send an enquiry without allowing it.">
-  <section>
-    <h2>Change your analytics choice</h2>
+<PolicyLayout title="Cookies & analytics." intro="Analytics is optional. You can use the site and send an enquiry without allowing it.">
+  <PolicySection id="change-your-choice" title="Change your analytics choice.">
     <p>Open Analytics preferences and choose <strong>Keep analytics off</strong> or <strong>Allow analytics</strong>. Your choices apply to this browser.</p>
-    <button type="button" data-analytics-toggle aria-expanded="false" aria-controls="analytics-options"
-      class="mt-4 hidden min-h-11 items-center rounded-md border border-line-strong px-4 text-label text-fg hover:bg-surface-subtle">Manage analytics preferences</button>
+    {/* Shown and bound by site/Analytics.astro (it removes `hidden`) when analytics is configured. */}
+    <Button variant="secondary" size="md" class="hidden self-start" data-analytics-toggle aria-expanded="false" aria-controls="analytics-options">
+      Manage analytics preferences
+    </Button>
     <noscript><p>JavaScript is off, so optional analytics cannot load. You can clear any stored site data in your browser settings.</p></noscript>
-  </section>
-  <section>
-    <h2>How we remember your choice</h2>
+  </PolicySection>
+  <PolicySection id="remembering-your-choice" title="How we remember your choice.">
     <p>The site saves your allow or deny choice in your browser’s local storage under <code>threeacts.analytics</code>. This is not an analytics cookie. The site does not set an expiry for this preference. Clearing your site data or using another browser can cause the prompt to appear again.</p>
-  </section>
-  <section>
-    <h2>Optional Google analytics</h2>
+  </PolicySection>
+  <PolicySection id="google-analytics" title="Optional Google analytics.">
     <p>Only when you allow analytics does the site load Google Tag Manager for analytics. Google tags may use cookies or similar identifiers to measure visits and interactions, such as using the enquiry form. The analytics setup denies Google advertising and personalisation consent.</p>
     <p>Turning analytics off stops optional tracking on future page loads. It does not remove cookies already set or undo data already collected. You can clear existing cookies through your browser settings. For more about how we handle information, read our <a href="/privacy">Privacy notice</a>.</p>
-  </section>
+  </PolicySection>
 </PolicyLayout>
+
+<style is:global>
+  /* Button's own `inline-flex` would otherwise beat `hidden` until Analytics.astro shows it. */
+  [data-analytics-toggle].hidden {
+    display: none;
+  }
+</style>

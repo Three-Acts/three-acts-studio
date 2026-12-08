@@ -1,51 +1,36 @@
 ---
+/**
+ * Figma "Policy — /privacy" (433:1946), shared by Privacy, Terms, Cookies and
+ * Accessibility. No hero surface: a Stacked Section/Heading (H2 title as the page
+ * h1, Body-lg intro) with the title at y 164, then the policy rows 96px below.
+ * Each row is a <PolicySection>: title in columns 1–2, copy in columns 3–5 under a
+ * hairline, 64px between rows.
+ *
+ * `title` keeps its designed full stop on the page; the document <title> drops it.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../site/Header.astro";
 import Footer from "../site/Footer.astro";
 import Section from "../ui/Section.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
 
-interface Props { title: string; intro: string }
+interface Props {
+  title: string;
+  intro: string;
+}
+
 const { title, intro } = Astro.props;
-const links = [
-  { label: "Privacy notice", href: "/privacy" },
-  { label: "Cookies & analytics", href: "/cookies" },
-  { label: "Terms of use", href: "/terms" },
-  { label: "Accessibility", href: "/accessibility" },
-];
-const current = Astro.url.pathname.replace(/\/$/, "");
 ---
-<BaseLayout title={title} description={intro}>
+
+<BaseLayout title={title.replace(/\.$/, "")} description={intro}>
   <Header />
   <main id="main">
-    <Section labelledby="policy-title" class="border-b border-line">
-      <p class="mb-4 border-b border-line pb-3 text-eyebrow uppercase text-fg-muted">Three Acts / Site information</p>
-      <h1 id="policy-title" class="text-balance text-[clamp(2.6rem,6vw,5rem)] leading-[1.05] font-medium tracking-[-0.055em]">{title}</h1>
-      <p class="mt-4 max-w-[42rem] text-pretty text-body-lg text-fg-muted">{intro}</p>
-    </Section>
-    <Section containerClass="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-14">
-      <nav aria-label="Site policies" class="order-last self-start border-t border-line pt-4 lg:sticky lg:top-24 lg:order-first">
-        <p class="text-eyebrow text-fg-muted">Site information</p>
-        <ul class="mt-2">
-          {links.map(({label,href}) => (
-            <li><a href={href} aria-current={current === href ? "page" : undefined}
-              class="inline-flex min-h-11 items-center rounded-sm text-label underline-offset-4 hover:underline aria-[current=page]:text-accent">{label}</a></li>
-          ))}
-        </ul>
-      </nav>
-      <article class="policy-prose max-w-[720px] space-y-6 text-body text-fg-muted">
+    <Section labelledby="policy-title" containerClass="flex flex-col gap-(--section-relaxed)">
+      <SectionHeading id="policy-title" level={1} title={title} intro={intro} introSize="body-lg" />
+      <div class="flex flex-col gap-12 xl:gap-16">
         <slot />
-      </article>
+      </div>
     </Section>
   </main>
   <Footer />
 </BaseLayout>
-<style>
-  .policy-prose :global(h2) {
-    font-size: 1.25rem; line-height: 1.4; font-weight: 500;
-    color: var(--text-primary); margin-bottom: .45rem;
-  }
-  .policy-prose :global(section + section) { border-top: 1px solid var(--border-subtle); padding-top: 1.25rem; }
-  .policy-prose :global(p + p) { margin-top: .75rem; }
-  .policy-prose :global(a) { text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
-  .policy-prose :global(strong) { color: var(--text-primary); font-weight: 500; }
-</style>

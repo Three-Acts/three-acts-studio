@@ -1,0 +1,24 @@
+---
+/**
+ * Figma Home › surface statement band (559:13373): Section/Wrapper (Surface)
+ * with a centred H2 (≤ 640, one sentence per line) and a Body-sm paragraph
+ * (≤ 576, text/secondary), 16px apart. On desktop the block is centred in a
+ * 395px-tall frame, as drawn, which gives the statement its extra air.
+ */
+import Section from "../ui/Section.astro";
+---
+
+<Section theme="surface" labelledby="statement-title">
+  <div class="flex flex-col items-center gap-4 text-center xl:min-h-[395px] xl:justify-center">
+    <h2 id="statement-title" class="max-w-(--container-text) text-h2 text-fg">
+      <span class="block">Your organization moved on.</span>{" "}
+      <span class="block">Your website didn’t.</span>
+    </h2>
+    <p class="max-w-[576px] text-body-sm text-pretty text-fg-muted">
+      The site launched and everyone was proud of it. Then the real work took over. The person who knew how to update it
+      left, the new service never made it onto the page, the team photo is two hires behind. Meanwhile a prospective
+      client is comparing you with two competitors, and more of them every month are asking ChatGPT who to call. Every
+      week it stays that way costs you inquiries you never hear about.
+    </p>
+  </div>
+</Section>

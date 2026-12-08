@@ -1,7 +1,7 @@
 # Three Acts Studio — website
 
 Astro 7 + React islands + Tailwind CSS 4 + Base UI + Motion. Built from the Three Acts Figma file
-(Home, Services/Process motion storyboards, Showreel).
+(Home, Services, Portfolio, Resources, About, FAQ, Contact, policies and the Components page).
 
 ```sh
 pnpm install
@@ -14,8 +14,8 @@ pnpm check      # type-check .astro + .ts/.tsx
 
 | What | Where |
 | --- | --- |
-| Site name, email, URL, reply promise | `src/data/site.ts` |
-| Where "Start a project" submissions go | `PUBLIC_ENQUIRY_ENDPOINT` in `.env` (see `.env.example`). The form POSTs JSON `{ name, email, company, topics[], message, source, page }`. Without it, the form opens the visitor's email app with the message pre-filled. |
+| Site name, email, URL | `src/data/site.ts` |
+| Where "Start a project" submissions go | `PUBLIC_ENQUIRY_ENDPOINT` in `.env` (see `.env.example`). The form POSTs JSON `{ name, email, company, topics[], message, source, page }` (`company` is always empty now that the form no longer asks for it; it stays for compatibility). Without it, the form opens the visitor's email app with the message pre-filled. |
 | Production domain (canonical, sitemap, OG) | `site` in `astro.config.mjs` |
 
 The dedicated contact page is `/contact`; the homepage enquiry dialog and `/#start-project` remain supported. With no form endpoint, the site clearly switches to a prefilled email draft. This is not a submitted lead.
@@ -37,9 +37,9 @@ The public endpoint must accept the documented JSON, validate input server-side,
 
 ## Production media CDN
 
-Set `PUBLIC_MEDIA_CDN=1` in production to serve the public, verified images and showreel from Cloudflare R2 at `media.threeacts.dev`. Fonts and application bundles remain first-party. Development and preview use local media; production falls back to the site origin for unlisted or changed assets.
+Set `PUBLIC_MEDIA_CDN=1` in production to serve the public, verified images from Cloudflare R2 at `media.threeacts.dev`. Fonts and application bundles remain first-party. Development and preview use local media; production falls back to the site origin for unlisted or changed assets.
 
-When updating media, build without the flag, upload the new outputs to `three-acts-studio` under versioned keys, verify them over HTTPS (including MP4 range responses), and update `scripts/media-cdn.manifest.json` with the built path, R2 key and SHA-256. Leave the files in the repository and build output for future edits and local fallback. Do not add unpublished originals or client media outside the public site.
+When updating media, build without the flag, upload the new outputs to `three-acts-studio` under versioned keys, verify them over HTTPS, and update `scripts/media-cdn.manifest.json` with the built path, R2 key and SHA-256. Leave the files in the repository and build output for future edits and local fallback. Do not add unpublished originals or client media outside the public site.
 
 ## Design tokens
 
@@ -47,13 +47,13 @@ Figma variables live in `src/styles/global.css` as semantic CSS custom propertie
 
 | Figma | Tailwind |
 | --- | --- |
-| text/primary · secondary · inverse | `text-fg` · `text-fg-muted` · `text-fg-inverse` |
+| text/primary · secondary · muted · inverse | `text-fg` · `text-fg-muted` · `text-fg-subtle` · `text-fg-inverse` |
 | background/default, surface/default · subtle · strong | `bg-canvas`, `bg-surface` · `bg-surface-subtle` · `bg-surface-strong` |
 | border/subtle · strong | `border-line` · `border-line-strong` |
 | accent/default · on-accent | `bg-accent` · `text-on-accent` |
 | spacing/2xs → 3xl (4 → 64) | Tailwind's 4px scale: `1 2 3 4 6 8 12 16` |
-| radius/sm · md | `rounded-sm` (4) · `rounded-md` (8) |
-| H1 · H2 · H3 · H5 · H6 · Body-lg · Body · Body-sm · Label · Eyebrow | `text-h1` … `text-eyebrow` |
+| radius/xs → 2xl | `rounded-xs` (2) … `rounded-2xl` (24) |
+| Display · H1–H6 · Body-lg · Body · Body-sm · Label · Eyebrow | `text-display`, `text-h1` … `text-eyebrow` (responsive: Mobile < 768, Tablet 768–1279, Desktop ≥ 1280) |
 | Elevation/button-primary · xs | `shadow-button` · `shadow-xs` |
 
 Section themes (`<Section theme="surface" | "dark">`) remap the semantic colours, so components never
@@ -64,22 +64,32 @@ hard-code light/dark values.
 ```text
 src/
   components/
-    ui/              Button, Section, SectionHeader, Showcase (the "TX" photo + glass device treatment)
-    site/            Header, Footer, EnquiryDialog (Base UI Dialog + Form + Field + CheckboxGroup)
-    home/            One component per homepage section
-    showreel/        "One studio" showreel (Motion)
-    illustrations/   services/* and process/* animated illustrations (hover on desktop, auto-play on touch)
+    ui/              Shared design-system components, one per Figma role:
+                     Button, Section, HeroSurface, SectionHeading, CtaPanel, FaqList/FaqItem,
+                     ServiceArt, ServiceCard, ServiceRow, TextCard, Artwork, PortfolioCard, LongForm
+    site/            Header, Footer (with analytics preferences), EnquiryDialog, Analytics
+    home/            One component per homepage section (Hero, Statement, Services, Process, Work, Proof)
+    services/        ServiceHero (service detail heading + artwork)
+    blog/            ArticleArtwork
+    legal/           PolicyLayout, PolicySection
+    illustrations/   process/* animated process illustrations
     motion/          useCardActive (hover / in-view / reduced-motion), Stage (pixel-exact scaling)
-  data/              site, services, faq, proof — page copy lives here, not in markup
-  pages/
-    index.astro
-    dev/             Isolated previews of each animation (noindex, excluded from sitemap & robots)
+  data/              site, services, work, blog, faq, proof — shared content; one-off section copy sits in its page
+  pages/             Home, services/, work/, blog/, about, faq, contact, policies, 404
+  dev-pages/         Isolated previews at /dev, /dev/process and /dev/components (dev only)
 ```
 
-## Building the next pages
+## Adding content
 
-- Service pages: `src/data/services.ts` already has slugs; add `src/pages/services/[slug].astro` and reuse
-  `Section`, `SectionHeader`, the matching illustration and `FinalCta`. Then make the homepage cards link to them.
-- Work / case studies: `Showcase` renders the same device treatment at any size; move `cases` from
-  `components/home/Work.astro` into a content collection when case-study pages arrive.
-- Articles: add a content collection and a simple `Section`-based layout; the type scale is ready.
+- Case study or article: add an entry to `src/data/work.ts` or `blog.ts`; the index page, detail route and
+  long-form body (`ui/LongForm`) pick it up. Home's work cards are a hand-picked list with their own one-line
+  copy in `components/home/Work.astro`, and an article's header art is chosen in `blog/ArticleArtwork.astro`.
+- Service: add it to `src/data/services.ts` (detail route, footer and enquiry topics follow), then place it
+  in the Services page `order`, the Home bento in `components/home/Services.astro`, and give it art in
+  `ui/ServiceArt.astro`.
+- New sections: compose `Section` + `SectionHeading` + the matching card component; use layout variants
+  and props rather than new near-duplicate components. `/dev/components` shows every variant.
+- Enquiry links go to `/contact?from=<source>` (CTA panels add `#enquiry`). Plain links carry
+  `data-enquiry-link="<source>"`; a button that should open the dialog on Home carries `data-enquiry` with
+  `data-enquiry-source="<source>"`; "Email us" links carry `data-enquiry-email="<source>"`. Add any new
+  source to `src/lib/enquiry-tracking.ts`.

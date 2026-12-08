@@ -1,0 +1,49 @@
+---
+/**
+ * Figma "Card/Service" (559:12458). surface/subtle, radius 4, a 320 cover
+ * (slot — usually <ServiceArt>), then title (H5) and one line (Body-sm,
+ * text/secondary, ≤ 480) inset 18px, 18px bottom padding, 4px gaps.
+ * The art is centred in the cover and clipped at its edges.
+ *
+ * With `href` the whole card is one link (the title carries the accessible name).
+ */
+interface Props {
+  title: string;
+  description: string;
+  href?: string;
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+}
+
+const { title, description, href, headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
+---
+
+<article
+  class:list={[
+    "group relative flex min-w-0 flex-col gap-1 overflow-clip rounded-sm bg-surface-subtle pb-4.5",
+    href && "has-focus-visible:shadow-focus",
+    className,
+  ]}
+>
+  <div class="flex justify-center overflow-clip md:h-80">
+    <slot />
+  </div>
+  <div class="flex flex-col gap-1 px-4.5">
+    <Heading class="text-h5 text-fg">
+      {
+        href ? (
+          <a
+            href={href}
+            class="underline-offset-4 decoration-1 outline-hidden group-hover:underline after:absolute after:inset-0 after:content-['']"
+          >
+            {title}
+          </a>
+        ) : (
+          title
+        )
+      }
+    </Heading>
+    <p class="max-w-[480px] text-body-sm text-fg-muted">{description}</p>
+  </div>
+</article>

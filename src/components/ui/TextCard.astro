@@ -1,0 +1,20 @@
+---
+/**
+ * Figma "Card/Text" (581:3748). surface/subtle, radius 4, 24px padding,
+ * title (H5) and body (Body, text/secondary, ≤ 480) 12px apart.
+ */
+interface Props {
+  title: string;
+  body: string;
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+}
+
+const { title, body, headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
+---
+
+<article class:list={["flex h-full min-w-0 flex-col gap-3 rounded-sm bg-surface-subtle p-6", className]}>
+  <Heading class="text-h5 text-fg">{title}</Heading>
+  <p class="max-w-[480px] text-body text-fg-muted">{body}</p>
+</article>

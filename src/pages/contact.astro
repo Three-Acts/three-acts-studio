@@ -4,8 +4,12 @@ import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
 import EnquiryDialog from "../components/site/EnquiryDialog";
 import Section from "../components/ui/Section.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
 import { site } from "../data/site";
 import { enquiryTopics, services } from "../data/services";
+
+// Topic chips = enquiryTopics (the four service titles); `?service=<slug>` preselects one.
+const serviceTopics = services.map(({ slug, title }) => ({ slug, title }));
 ---
 
 <BaseLayout
@@ -14,27 +18,37 @@ import { enquiryTopics, services } from "../data/services";
 >
   <Header />
   <main id="main">
+    {/*
+      One row on the 5-column grid: heading in columns 1–2, the form in columns 3–5,
+      top-aligned with the title (y 164 at 1440). `#enquiry` is the CTA-panel target.
+    */}
     <Section
+      id="enquiry"
       labelledby="contact-title"
-      containerClass="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,680px)] lg:items-start lg:gap-16"
+      containerClass="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-10 lg:grid-cols-5"
     >
-      <div class="flex max-w-[480px] flex-col gap-5">
-        <p class="text-eyebrow text-fg-muted">Contact</p>
-        <h1 id="contact-title" class="text-balance text-[40px] leading-[46px] font-medium tracking-[-0.8px] sm:text-[48px] sm:leading-[56px] lg:text-h1">
-          Tell us about <span class="text-fg-muted">your project.</span>
-        </h1>
-        <p class="text-body-lg">A few lines about what you’re trying to do are plenty. We’ll ask if we need more detail.</p>
-        <div class="flex flex-col items-start border-t border-line pt-4">
-          <p class="text-body-sm text-fg-muted">Prefer email?</p>
-          <a href={`mailto:${site.email}`} data-enquiry-email="contact" class="inline-flex min-h-11 items-center text-label underline underline-offset-4">
-            {site.email}
-          </a>
-          <p class="text-body-sm text-fg-muted">{site.replyPromise}</p>
-        </div>
-      </div>
-      <div id="enquiry" class="min-w-0 scroll-mt-24 rounded-md border border-line bg-surface px-5 py-6 sm:p-8">
-        <EnquiryDialog client:load inline email={site.email} endpoint={site.enquiryEndpoint} topics={enquiryTopics} serviceTopics={services.map(({ slug, title }) => ({ slug, title }))} />
-        <noscript><p class="text-body-sm text-fg-muted">JavaScript is off. Please use the email link above to get in touch.</p></noscript>
+      <SectionHeading
+        id="contact-title"
+        level={1}
+        title="Start a project."
+        intro="Whether it’s a new site, a move to a better platform or ongoing care, a short note is enough to get started."
+        introSize="body-sm"
+        class="lg:col-span-2 lg:pr-12"
+      />
+      <div class="min-w-0 lg:col-span-3 lg:pt-1">
+        <noscript>
+          <p class="mb-6 text-body text-fg">
+            JavaScript is off, so this form can’t send. Email us at <a href={`mailto:${site.email}`} data-enquiry-email="contact" class="underline underline-offset-4">{site.email}</a> instead.
+          </p>
+        </noscript>
+        <EnquiryDialog
+          client:load
+          inline
+          email={site.email}
+          endpoint={site.enquiryEndpoint}
+          topics={enquiryTopics}
+          serviceTopics={serviceTopics}
+        />
       </div>
     </Section>
   </main>

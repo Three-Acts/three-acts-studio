@@ -1,63 +1,19 @@
 ---
-import PageLead from "../components/ui/PageLead.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
+import HeroSurface from "../components/ui/HeroSurface.astro";
 import Section from "../components/ui/Section.astro";
-import Button from "../components/ui/Button.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
+import FaqGroup from "../components/ui/FaqGroup.astro";
+import CtaPanel from "../components/ui/CtaPanel.astro";
+import { faqGroups } from "../data/faq";
 
-const groups = [
-  {
-    id: "getting-started",
-    title: "Getting started",
-    questions: [
-      {
-        question: "What kinds of projects do you take on?",
-        answer: "We design and build sites and online stores, move existing sites to a platform that better suits the team, and help with ongoing care and search visibility. If the right answer is one focused improvement rather than a rebuild, we’ll tell you.",
-      },
-      {
-        question: "What should we send in our first enquiry?",
-        answer: "Send your current site if you have one, what visitors need to do more easily, and what your team needs to update. If there’s a deadline or constraint we should know about, include that too. A few lines are enough to start.",
-      },
-      {
-        question: "How do you work out the cost and timeline?",
-        answer: "We look at what needs to be designed, built or moved, what already works, and what depends on your team or an existing provider. We then agree a scope, quote and timeline before work begins.",
-      },
-    ],
-  },
-  {
-    id: "building-and-moving",
-    title: "Building and moving",
-    questions: [
-      {
-        question: "Can you build from designs we already have?",
-        answer: "Yes. If your team or an agency has already designed the site, share the designs and tell us what needs to be editable. We’ll check what’s ready to build and flag anything that still needs a decision.",
-      },
-      {
-        question: "Does moving platforms mean redesigning everything?",
-        answer: "Not necessarily. We first identify what should stay, what needs to change and what can move. Where URLs have to change, we map redirects and check the important journeys before and after the switch.",
-      },
-      {
-        question: "Will we be able to update it ourselves?",
-        answer: "We plan around what your team edits regularly, such as projects, products or pages. At handover we walk you through how to make those changes and explain what still needs technical help.",
-      },
-    ],
-  },
-  {
-    id: "after-launch",
-    title: "After launch",
-    questions: [
-      {
-        question: "Can you look after a site someone else built?",
-        answer: "Yes, if we can support the setup and get the right access. We review the platform, hosting and existing issues before agreeing what ongoing care should cover. Major redesigns and new features are scoped separately.",
-      },
-      {
-        question: "Can you help people find us in search and AI tools?",
-        answer: "We can improve the technical foundations, clarify the pages customers need and measure visits or enquiries where the data allows. Search rankings and appearances in AI answers aren’t guaranteed.",
-      },
-    ],
-  },
-];
+const slug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 ---
 
 <BaseLayout
@@ -66,48 +22,33 @@ const groups = [
 >
   <Header />
   <main id="main">
-    <Section labelledby="faq-title" class="border-b border-line" containerClass="space-y-6 md:space-y-9">
-      <p class="border-b border-line pb-3 text-eyebrow uppercase text-fg-muted">Info / FAQ</p>
-      <PageLead id="faq-title" title="A few things you might want to know." intro="From the first enquiry to what happens once the site is live." variant="editorial" />
+    <HeroSurface labelledby="faq-title">
+      <SectionHeading
+        id="faq-title"
+        level={1}
+        title="Common questions. Straight answers."
+        intro="From the first enquiry to what happens once the site is live."
+      />
+    </HeroSurface>
+
+    {/* Figma 588:4565 / 588:4600 / 588:4638: one group per row, 72px apart. Only the very first answer starts open. */}
+    <Section containerClass="flex flex-col gap-12 xl:gap-18">
+      {
+        faqGroups.map((group, i) => (
+          <div id={slug(group.title)}>
+            <FaqGroup as="section" size="h4" id={`${slug(group.title)}-title`} title={group.title} items={group.items} open={i === 0 ? [0] : []} />
+          </div>
+        ))
+      }
     </Section>
-    <Section containerClass="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-12">
-      <nav aria-label="On this page" class="self-start border-t border-line pt-4 lg:sticky lg:top-24">
-        <p class="text-eyebrow uppercase text-fg-muted">On this page</p>
-        <ul class="mt-2 flex flex-wrap gap-x-5 lg:flex-col">
-          {groups.map(({ id, title }) => (
-            <li><a href={`#${id}`} class="inline-flex min-h-11 items-center text-label underline-offset-4 hover:underline">{title}</a></li>
-          ))}
-        </ul>
-      </nav>
-      <div class="max-w-[780px] space-y-10 md:space-y-12">
-        {groups.map(({ id, title, questions }) => (
-          <section id={id} class="scroll-mt-24" aria-labelledby={`${id}-title`}>
-            <h2 id={`${id}-title`} class="mb-4 text-h5 md:text-h3">{title}</h2>
-            <div class="divide-y divide-line border-y border-line">
-              {questions.map(({ question, answer }) => (
-                <details class="group">
-                  <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-4 text-left font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-                    {question}
-                    <span aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-full border border-line font-mono text-label">
-                      <span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span>
-                    </span>
-                  </summary>
-                  <p class="max-w-[65ch] pb-5 text-pretty text-body text-fg-muted">{answer}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
-    </Section>
-    <Section theme="surface" labelledby="faq-contact-title"
-      containerClass="grid items-end gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:gap-12">
-      <div>
-        <h2 id="faq-contact-title" class="text-balance text-h3 md:text-h2">Is there anything we missed?</h2>
-        <p class="mt-3 text-body-lg text-fg-muted">Tell us what you’re trying to do and what you’re unsure about.</p>
-      </div>
-      <div><Button href="/contact?from=faq#enquiry" class="min-h-11">Ask us a question</Button></div>
-    </Section>
+
+    <CtaPanel
+      id="faq-cta-title"
+      title={"Is there anything\nwe missed?"}
+      lead="Tell us what you’re trying to do and what you’re unsure about."
+      primary={{ label: "Ask us a question", href: "/contact?from=faq#enquiry", source: "faq" }}
+      email={{ source: "faq" }}
+    />
   </main>
   <Footer />
 </BaseLayout>

@@ -1,0 +1,348 @@
+---
+// Dev-only component workbench: every shared component and variant, mirroring the
+// Figma Components page (427:4298). Only routed by `astro dev` (see devPreviews()
+// in astro.config.mjs) — never built for production.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/site/Header.astro";
+import Footer from "../components/site/Footer.astro";
+import Button from "../components/ui/Button.astro";
+import Section from "../components/ui/Section.astro";
+import HeroSurface from "../components/ui/HeroSurface.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
+import FaqGroup from "../components/ui/FaqGroup.astro";
+import CtaPanel from "../components/ui/CtaPanel.astro";
+import ServiceCard from "../components/ui/ServiceCard.astro";
+import ServiceArt from "../components/ui/ServiceArt.astro";
+import ServiceRow from "../components/ui/ServiceRow.astro";
+import TextCard from "../components/ui/TextCard.astro";
+import Artwork from "../components/ui/Artwork.astro";
+import PortfolioCard from "../components/ui/PortfolioCard.astro";
+import Process from "../components/home/Process.astro";
+import ArticleArtwork from "../components/blog/ArticleArtwork.astro";
+import { homeFaqs, faqGroups } from "../data/faq";
+import dotBoard from "../assets/graphics/404-dot-board.svg";
+import designingMinds from "../assets/work/designing-minds-hero.png";
+import richardJames from "../assets/work/richard-james-gallery.png";
+import preflightAgents from "../assets/work/preflight-agents.png";
+import preflightApproval from "../assets/work/preflight-approval-framed.png";
+import preflightPlan from "../assets/work/preflight-content-plan.png";
+
+const swatches = [
+  ["canvas", "bg-canvas"],
+  ["canvas-subtle", "bg-canvas-subtle"],
+  ["surface", "bg-surface"],
+  ["surface-subtle", "bg-surface-subtle"],
+  ["surface-strong", "bg-surface-strong"],
+  ["surface-inverse", "bg-surface-inverse"],
+  ["surface-field", "bg-surface-field"],
+  ["accent", "bg-accent"],
+  ["accent-hover", "bg-accent-hover"],
+  ["accent-pressed", "bg-accent-pressed"],
+  ["accent-subtle", "bg-accent-subtle"],
+  ["success", "bg-success"],
+  ["success-subtle", "bg-success-subtle"],
+  ["warning", "bg-warning"],
+  ["warning-subtle", "bg-warning-subtle"],
+  ["danger", "bg-danger"],
+  ["danger-subtle", "bg-danger-subtle"],
+  ["info", "bg-info"],
+  ["info-subtle", "bg-info-subtle"],
+] as const;
+
+const textColours = [
+  ["fg", "text-fg"],
+  ["fg-muted", "text-fg-muted"],
+  ["fg-subtle", "text-fg-subtle"],
+  ["accent", "text-accent"],
+] as const;
+
+const typeScale = [
+  ["Display", "text-display"],
+  ["H1", "text-h1"],
+  ["H2", "text-h2"],
+  ["H3", "text-h3"],
+  ["H4", "text-h4"],
+  ["H5", "text-h5"],
+  ["H6", "text-h6"],
+  ["Body-lg", "text-body-lg"],
+  ["Body", "text-body"],
+  ["Body-sm", "text-body-sm"],
+  ["Label", "text-label"],
+  ["Eyebrow", "text-eyebrow uppercase"],
+  ["Mono", "text-mono"],
+] as const;
+
+const ratios = ["16/9", "9/10", "3/1", "3/2", "8/5"] as const;
+const label = "text-mono text-fg-muted";
+---
+
+<BaseLayout title="Components (dev)" noindex>
+  <Header />
+  <main id="main">
+    <HeroSurface labelledby="wb-title">
+      <SectionHeading
+        id="wb-title"
+        level={1}
+        title="Component workbench."
+        intro="Every shared component and variant, built from the Figma library (Components page 427:4298). Dev only."
+      >
+        <Button slot="actions" href="#buttons">Buttons</Button>
+        <Button slot="actions" href="#cards" variant="secondary">Cards</Button>
+      </SectionHeading>
+    </HeroSurface>
+
+    <Section labelledby="tokens-title" containerClass="flex flex-col gap-12">
+      <SectionHeading layout="intro-right" id="tokens-title" title="Tokens." intro="Theme colours, the text-style scale (resize to see the Tablet and Mobile modes) and radii." />
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+        {
+          swatches.map(([name, cls]) => (
+            <div class="flex flex-col gap-2">
+              <div class:list={["h-16 rounded-sm border border-line", cls]} />
+              <span class={label}>{name}</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="flex flex-wrap gap-6">
+        {textColours.map(([name, cls]) => <span class:list={["text-h5", cls]}>{name}</span>)}
+        <span class="rounded-sm bg-surface-inverse px-2 text-h5 text-fg-inverse">fg-inverse</span>
+      </div>
+      <div class="flex flex-col divide-y divide-line border-y border-line">
+        {
+          typeScale.map(([name, cls]) => (
+            <div class="flex flex-col gap-1 py-3 md:flex-row md:items-baseline md:gap-6">
+              <span class:list={[label, "w-24 shrink-0"]}>{name}</span>
+              <span class:list={[cls, "min-w-0 truncate"]}>Beautifully designed. Completely built.</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="flex flex-wrap gap-4">
+        {
+          ["rounded-xs", "rounded-sm", "rounded-md", "rounded-lg", "rounded-xl", "rounded-2xl", "rounded-full"].map((r) => (
+            <div class="flex flex-col items-center gap-2">
+              <div class:list={["size-16 bg-surface-strong", r]} />
+              <span class={label}>{r.replace("rounded-", "")}</span>
+            </div>
+          ))
+        }
+      </div>
+    </Section>
+
+    <Section id="buttons" theme="surface" labelledby="buttons-title" containerClass="flex flex-col gap-10">
+      <SectionHeading layout="intro-right" id="buttons-title" title="Button." intro="Standard (sm 32 / md 36) and Large primary (lg 44). Hover, press and Tab through for the live states." />
+      {
+        (["primary", "secondary"] as const).map((variant) => (
+          <div class="flex flex-col gap-4">
+            <span class={label}>{variant}</span>
+            <div class="flex flex-wrap items-center gap-4">
+              <Button variant={variant} size="sm">Start a project</Button>
+              <Button variant={variant} size="md">Start a project</Button>
+              <Button variant={variant} size="lg">Start a project</Button>
+              <Button variant={variant} href="#buttons">As a link</Button>
+              <Button variant={variant} disabled>Disabled</Button>
+              <Button variant={variant} href="#buttons" disabled>Disabled link</Button>
+            </div>
+          </div>
+        ))
+      }
+    </Section>
+
+    <Section labelledby="sections-title" containerClass="flex flex-col gap-6">
+      <SectionHeading layout="intro-right" id="sections-title" title="Section/Wrapper." intro="Default, Surface and Dark themes. The next two bands are Surface and Dark." />
+    </Section>
+    <Section theme="surface" labelledby="surface-title">
+      <SectionHeading layout="action-right" id="surface-title" title="Surface theme." intro="background/subtle under the same semantic tokens.">
+        <Button slot="actions" variant="secondary">Action right</Button>
+      </SectionHeading>
+    </Section>
+    <Section theme="dark" labelledby="dark-title" containerClass="flex flex-col gap-6">
+      <SectionHeading layout="action-right" id="dark-title" title="Dark theme." intro="Colours remap for everything inside.">
+        <Button slot="actions">Primary</Button>
+        <Button slot="actions" variant="secondary">Secondary</Button>
+      </SectionHeading>
+      <div class="grid gap-2 md:grid-cols-2">
+        <TextCard title="Card/Text on dark" body="surface/subtle and text/secondary follow the Dark mode values." />
+        <div class="rounded-sm border border-line p-6 text-body-sm text-fg-muted">border/subtle hairline, text/secondary body.</div>
+      </div>
+    </Section>
+
+    <Section labelledby="headings-title" containerClass="flex flex-col gap-16">
+      <SectionHeading layout="intro-right" id="headings-title" title="Section/Heading." intro="Stacked, Action right (H2 and H4) and Intro right." />
+      <div class="flex flex-col gap-3">
+        <span class={label}>Stacked · Body-lg intro</span>
+        <SectionHeading title="That page isn’t here." intro="The page may have moved, or the link might be out of date." introSize="body-lg">
+          <Button slot="actions" href="/">Go to the homepage</Button>
+        </SectionHeading>
+      </div>
+      <div class="flex flex-col gap-3">
+        <span class={label}>Stacked · Body-sm intro</span>
+        <SectionHeading title="Designing Minds" intro="An online shop for printable CAPS-aligned learning resources, with a catalogue, checkout and digital delivery." introSize="body-sm">
+          <Button slot="actions" href="#headings-title">Visit the shop</Button>
+        </SectionHeading>
+      </div>
+      <div class="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-8 lg:grid-cols-5">
+        <div class="lg:col-span-2">
+          <span class={label}>Action right · H4</span>
+          <SectionHeading layout="action-right" size="h4" title="Getting started." class="mt-3" />
+        </div>
+        <div class="lg:col-span-3">
+          <span class={label}>Action right · H2</span>
+          <SectionHeading layout="action-right" title="Before we begin." class="mt-3" />
+        </div>
+      </div>
+    </Section>
+
+    <Section theme="surface" labelledby="faq-title">
+      <FaqGroup id="faq-title" title="Before we begin." items={homeFaqs} open={[0]} />
+    </Section>
+    <Section labelledby="faq-groups-title" containerClass="flex flex-col gap-16">
+      <span id="faq-groups-title" class={label}>FAQ page groups · H4 headings · none open</span>
+      {
+        faqGroups.map((group, i) => (
+          <FaqGroup as="section" size="h4" id={`faq-group-${i}`} title={group.title} items={group.items} />
+        ))
+      }
+    </Section>
+
+    <section aria-label="CTA panel">
+      <CtaPanel
+        id="cta-home"
+        title={"Got an idea?\nLet’s make it real."}
+        lead="Tell us what you’re imagining. We’ll reply within two working days with honest next steps."
+        primary={{ label: "Start a project", href: "/contact?from=final-cta#enquiry", source: "final-cta" }}
+        email={{ source: "final-cta" }}
+      />
+      <CtaPanel
+        id="cta-case"
+        paddingBottom="normal"
+        title={"Working through\na similar problem?"}
+        lead="Tell us what you’re imagining. We’ll reply within two working days with honest next steps."
+        primary={{ label: "Start a project", href: "/contact?from=work#enquiry", source: "work" }}
+        email={{ source: "work" }}
+      />
+    </section>
+
+    <Section id="cards" labelledby="cards-title" containerClass="flex flex-col gap-12">
+      <SectionHeading layout="intro-right" id="cards-title" title="Build it. Move it. Keep it working." intro="Card/Service bento as on Home: wide (798) beside narrow (458), swapping sides on the next row, 8px gaps." />
+      <div class="flex flex-col gap-2">
+        <div class="grid grid-cols-1 gap-2 lg:grid-cols-[798fr_458fr]">
+          <ServiceCard href="/services/design-development" title="Design & Development" description="Design and build a site that helps customers take the next step and lets your team make everyday updates.">
+            <ServiceArt service="design-development" />
+          </ServiceCard>
+          <ServiceCard href="/services/search-visibility" title="Search Visibility" description="Help buyers find the pages that matter in search and AI tools, and track the visits and enquiries that follow.">
+            <ServiceArt service="search-visibility" variant="narrow" />
+          </ServiceCard>
+        </div>
+        <div class="grid grid-cols-1 gap-2 lg:grid-cols-[458fr_798fr]">
+          <ServiceCard href="/services/platform-migrations" title="Platform Migrations" description="Move to a better-fit platform with a plan for your content, important links and day-to-day workflows.">
+            <ServiceArt service="platform-migrations" variant="narrow" />
+          </ServiceCard>
+          <ServiceCard href="/services/site-care" title="Site Care" description="Ongoing help with updates, fixes and small improvements, even if someone else built your site.">
+            <ServiceArt service="site-care" />
+          </ServiceCard>
+        </div>
+      </div>
+
+      <span class={label}>Section/Service Row · wide art</span>
+      <div class="flex flex-col gap-2">
+        <ServiceRow title="Search Visibility" summary="Help buyers find the pages that matter in search and AI tools. Track visits and enquiries where the data allows." href="/services/search-visibility">
+          <ServiceArt service="search-visibility" />
+        </ServiceRow>
+        <ServiceRow title="Platform Migrations" summary="Move to a better-fit platform with a plan for your content, important links and day-to-day workflows." href="/services/platform-migrations">
+          <ServiceArt service="platform-migrations" />
+        </ServiceRow>
+      </div>
+
+      <span class={label}>Card/Text</span>
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
+        <TextCard title="Card/Text" body="surface/subtle, radius 4, 24px padding." />
+        <TextCard title="Title is H5" body="Body text/secondary, 12px under the title, up to 480 wide." />
+        <TextCard title="Equal heights" body="Cards in a row stretch to the tallest." />
+        <TextCard title="Four in a row" body="About uses four at 310 wide with 8px gaps at 1440." />
+      </div>
+    </Section>
+
+    <Section theme="surface" labelledby="media-title" containerClass="flex flex-col gap-12">
+      <SectionHeading layout="intro-right" id="media-title" title="Media/Artwork." intro="Ratios 16/9, 9/10, 3/1, 3/2 and 8/5 — a real image or slotted content, never a placeholder." />
+      <div class="grid grid-cols-2 gap-2 md:grid-cols-5">
+        {
+          ratios.map((ratio) => (
+            <div class="flex flex-col gap-2">
+              <Artwork ratio={ratio} image={designingMinds} alt="Designing Minds storefront" position="top" sizes="20vw" />
+              <span class={label}>{ratio}</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+        <div class="flex flex-col gap-2">
+          <Artwork ratio="3/2"><ArticleArtwork variant="editing" /></Artwork>
+          <span class={label}>3/2 · slotted illustration</span>
+        </div>
+        <div class="flex flex-col gap-2">
+          <Artwork ratio="3/1"><ArticleArtwork variant="decision" /></Artwork>
+          <span class={label}>3/1 · slotted illustration</span>
+        </div>
+      </div>
+    </Section>
+
+    <Section labelledby="portfolio-title" containerClass="flex flex-col gap-12">
+      <SectionHeading layout="intro-right" id="portfolio-title" title="Work we’re proud of." intro="Card/Portfolio Default (2-up) and Variant2, the Work index strip." />
+      <div class="grid grid-cols-1 gap-x-2 gap-y-8 md:grid-cols-2">
+        <PortfolioCard
+          href="/work/designing-minds"
+          title="Designing Minds"
+          summary="An online shop for printable CAPS-aligned learning resources, with a catalogue, checkout and digital delivery."
+          media={[{ image: designingMinds, alt: "Designing Minds storefront", position: "top" }]}
+        />
+        <PortfolioCard
+          href="/work/richard-james"
+          title="Richard James"
+          summary="A cinematic artist portfolio with a chronological gallery and a custom CMS for the people who update it."
+          media={[{ image: richardJames, alt: "Richard James gallery" }]}
+        />
+        <PortfolioCard href="/blog" title="Slotted artwork" summary="Blog cards place an illustration in the same 3/2 frame.">
+          <ArticleArtwork variant="editing" />
+        </PortfolioCard>
+      </div>
+      <PortfolioCard
+        variant="strip"
+        href="/work/preflight"
+        title="Preflight"
+        summary="A desktop workspace where agents research projects, keep a dated journal and request approval before making changes."
+        media={[
+          { image: preflightAgents, alt: "Preflight agents view" },
+          { image: preflightApproval, alt: "Preflight approval request" },
+          { image: preflightPlan, alt: "Preflight content plan" },
+        ]}
+      />
+    </Section>
+
+    <Process
+      id="wb-process"
+      title="Three acts. One shared ambition."
+      intro="A simple shape, not a rigid process — strategy, design and development as one team, mostly async."
+      steps={[
+        { title: "Strategy", body: "We turn your goals into clear projects with scope, timeline, and plan.", art: "strategy" },
+        { title: "Design & Build", body: "Your idea forms in shared previews. Design and development happen together.", art: "design-build" },
+        { title: "Launch & Evolve", body: "We test, launch and hand over with care — then keep improving where it counts.", art: "launch-evolve" },
+      ]}
+    />
+
+    <div class="pt-(--section-relaxed)">
+      <HeroSurface height="full" labelledby="wb-404-title" containerClass="flex flex-col gap-10">
+        <img src={dotBoard.src} width={dotBoard.width} height={dotBoard.height} alt="" aria-hidden="true" class="h-auto w-full max-w-[571px]" />
+        <SectionHeading
+          id="wb-404-title"
+          title="Hero surface · Full (404 graphic)."
+          intro="Fills the viewport below the header; content sits 48px above the panel edge."
+          introSize="body-lg"
+        >
+          <Button slot="actions" href="/">Go to the homepage</Button>
+        </SectionHeading>
+      </HeroSurface>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

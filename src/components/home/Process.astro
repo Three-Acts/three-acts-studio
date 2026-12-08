@@ -1,67 +1,62 @@
 ---
-/** Figma Home › Section 5 (301:779): "Three acts. One shared ambition." */
+/**
+ * The "Three acts" process section, shared by Home (Figma 559:13289) and
+ * About (588:4291). Dark Section/Wrapper; Section/Heading (Intro right); then
+ * three stages 48px below with equal content widths, divided by border/subtle
+ * hairlines in the middle of the 48px gutters (side by side from 768, stacked below): art (389×209, radius 4), then title
+ * (H6) and body (Body-sm, text/secondary) 4px apart, 24px under the art.
+ *
+ * The art is the animated Process illustration for each act; each stage is its
+ * hover group (data-hover-group).
+ */
 import Section from "../ui/Section.astro";
-import SectionHeader from "../ui/SectionHeader.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
 
 import StrategyArt from "../illustrations/process/StrategyArt";
 import DesignBuildArt from "../illustrations/process/DesignBuildArt";
 import LaunchEvolveArt from "../illustrations/process/LaunchEvolveArt";
 
-const acts = [
-  {
-    act: "Act I",
-    title: "Strategy",
-    body: "We turn your goals into clear projects with scope, timeline, and plan.",
-    art: "strategy",
-  },
-  {
-    act: "Act II",
-    title: "Design & Build",
-    body: "Your idea forms in shared previews. Design and development happen together.",
-    art: "design-build",
-  },
-  {
-    act: "Act III",
-    title: "Launch & Evolve",
-    body: "We test, launch and hand over with care — then keep improving where it counts.",
-    art: "launch-evolve",
-  },
-] as const;
+export interface ProcessStep {
+  title: string;
+  body: string;
+  art: "strategy" | "design-build" | "launch-evolve";
+}
+
+interface Props {
+  title: string;
+  intro: string;
+  steps: readonly [ProcessStep, ProcessStep, ProcessStep];
+  id?: string;
+}
+
+const { title, intro, steps, id = "process" } = Astro.props;
+const titleId = `${id}-title`;
 ---
 
-<Section id="process" theme="dark" labelledby="process-title">
-  <SectionHeader
-    id="process-title"
-    title="Three acts. One shared ambition."
-    aside="A simple shape, not a rigid process — strategy, design and development as one team, mostly async."
-  />
+<Section id={id} theme="dark" labelledby={titleId}>
+  <SectionHeading layout="intro-right" id={titleId} title={title} intro={intro} />
 
   <ol class="grid grid-cols-1 pt-12 md:grid-cols-3 md:gap-x-12">
     {
-      acts.map((a, i) => (
+      steps.map((step, i) => (
         <li
           data-hover-group
           class:list={[
-            // Equal content widths (Figma: 3 × 373 with 48px gutters); the divider sits mid-gutter
-            // so every illustration scales identically.
-            "relative flex flex-col py-6",
+            // Equal content widths (389 at 1440, as in Figma); the hairline sits mid-gutter.
+            "relative flex min-w-0 flex-col gap-6 py-6",
             i > 0 &&
-              "border-t border-white/8 md:border-t-0 md:before:absolute md:before:inset-y-0 md:before:-left-6 md:before:w-px md:before:bg-white/8",
+              "border-t border-line md:border-t-0 md:before:absolute md:before:inset-y-0 md:before:-left-6 md:before:w-px md:before:bg-line",
           ]}
         >
-          <p class="text-eyebrow uppercase text-fg-muted" aria-hidden="true">
-            {a.act}
-          </p>
-          <div class="mt-6">
-            {a.art === "strategy" && <StrategyArt client:visible />}
-            {a.art === "design-build" && <DesignBuildArt client:visible />}
-            {a.art === "launch-evolve" && <LaunchEvolveArt client:visible />}
+          <div class="overflow-clip rounded-sm">
+            {step.art === "strategy" && <StrategyArt client:visible />}
+            {step.art === "design-build" && <DesignBuildArt client:visible />}
+            {step.art === "launch-evolve" && <LaunchEvolveArt client:visible />}
           </div>
-          <h3 class="mt-6 text-h6">
-            <span class="sr-only">{a.act}: </span>
-            {a.title}
-          </h3>
-          <p class="mt-1 max-w-[373px] text-body-sm text-fg-muted">{a.body}</p>
+          <div class="flex flex-col gap-1">
+            <h3 class="text-h6 text-fg">{step.title}</h3>
+            <p class="text-body-sm text-fg-muted">{step.body}</p>
+          </div>
         </li>
       ))
     }

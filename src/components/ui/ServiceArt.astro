@@ -1,0 +1,49 @@
+---
+/**
+ * Figma "Media/Service art" (574:3933 …) and the "— Wide" variants (598:3686, 598:3766),
+ * exported as SVG to src/assets/services/art/. Wide art is 768×320, narrow 440×320.
+ * Design & Development and Site Care exist only as wide art; asking for their
+ * narrow variant returns the wide one.
+ *
+ * Decorative (aria-hidden, empty alt). From 768 up the art keeps its natural
+ * 320 height and is centred/clipped by its container (Card/Service cover,
+ * Service Row art cell); below 768 it scales to the available width.
+ */
+import designDevelopment from "../../assets/services/art/design-development.svg";
+import searchVisibility from "../../assets/services/art/search-visibility.svg";
+import searchVisibilityWide from "../../assets/services/art/search-visibility-wide.svg";
+import platformMigrations from "../../assets/services/art/platform-migrations.svg";
+import platformMigrationsWide from "../../assets/services/art/platform-migrations-wide.svg";
+import siteCare from "../../assets/services/art/site-care.svg";
+
+export type ServiceArtName = "design-development" | "search-visibility" | "platform-migrations" | "site-care";
+
+interface Props {
+  service: ServiceArtName;
+  variant?: "wide" | "narrow";
+  eager?: boolean;
+  class?: string;
+}
+
+const { service, variant = "wide", eager = false, class: className } = Astro.props;
+
+const art = {
+  "design-development": { wide: designDevelopment, narrow: designDevelopment },
+  "search-visibility": { wide: searchVisibilityWide, narrow: searchVisibility },
+  "platform-migrations": { wide: platformMigrationsWide, narrow: platformMigrations },
+  "site-care": { wide: siteCare, narrow: siteCare },
+}[service][variant];
+---
+
+<img
+  src={art.src}
+  width={art.width}
+  height={art.height}
+  alt=""
+  aria-hidden="true"
+  loading={eager ? "eager" : "lazy"}
+  fetchpriority={eager ? "high" : undefined}
+  decoding="async"
+  class:list={["block h-auto w-full max-w-(--art-w) shrink-0 md:h-80 md:w-auto md:max-w-none", className]}
+  style={`--art-w: ${art.width}px`}
+/>

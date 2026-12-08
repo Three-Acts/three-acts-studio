@@ -1,71 +1,80 @@
 ---
-import ArrowIcon from "../ui/ArrowIcon.astro";
-/** Figma Home › Section 3 (301:777): services bento with animated illustrations. */
+/**
+ * Figma Home › "Build it. Move it. Keep it working." (559:13522).
+ * Section/Heading (Intro right), then the Card/Service bento 48px below:
+ * a wide card (798) beside a narrow one (458), swapping sides on the second
+ * row, 8px gaps. Each card is one link to its service page.
+ *
+ * The bento is the Desktop (≥ 1280) layout: there the art sits at its natural
+ * 768 / 440 width. On Tablet the cards stack full width and the two narrow
+ * cards switch to their wide art (narrower bento columns would clip it); on
+ * Mobile they keep the narrow art, which scales to the card and stays legible.
+ *
+ * Order, titles and lines are the Figma frame's.
+ */
 import Section from "../ui/Section.astro";
-import SectionHeader from "../ui/SectionHeader.astro";
-import { services } from "../../data/services";
+import SectionHeading from "../ui/SectionHeading.astro";
+import ServiceCard from "../ui/ServiceCard.astro";
+import ServiceArt from "../ui/ServiceArt.astro";
 
-import ServiceSignals from "../illustrations/services/ServiceSignals.astro";
-import WebsitesArt from "../illustrations/services/WebsitesArt";
-import MigrationArt from "../illustrations/services/MigrationArt";
-
-
-const [design, migrations, care, search] = services;
-
-// Bento rows exactly as drawn: 768 + 440, then 440 + 768 (8px gutters).
 const rows = [
   [
-    { service: design, wide: true },
-    { service: migrations, wide: false },
+    {
+      service: "design-development",
+      title: "Design & Development",
+      description: "Design and build a site that helps customers take the next step and lets your team make everyday updates.",
+      wide: true,
+    },
+    {
+      service: "search-visibility",
+      title: "Search Visibility",
+      description: "Help buyers find the pages that matter in search and AI tools, and track the visits and enquiries that follow.",
+      wide: false,
+    },
   ],
   [
-    { service: care, wide: false },
-    { service: search, wide: true },
+    {
+      service: "platform-migrations",
+      title: "Platform Migrations",
+      description: "Move to a better-fit platform with a plan for your content, important links and day-to-day workflows.",
+      wide: false,
+    },
+    {
+      service: "site-care",
+      title: "Site Care",
+      description: "Ongoing help with updates, fixes and small improvements, even if someone else built your site.",
+      wide: true,
+    },
   ],
-];
+] as const;
 ---
 
 <Section id="services" labelledby="services-title">
-  <SectionHeader
+  <SectionHeading
+    layout="intro-right"
     id="services-title"
     title="Build it. Move it. Keep it working."
-    aside="Four ways we help, from building a new site to making the one you have easier to run and find."
+    intro="Four ways we help, from building a new site to making the one you have easier to run and find."
   />
 
   <div class="flex flex-col gap-2 pt-12">
     {
-      rows.map((row) => (
-        <div class="flex flex-col gap-2 lg:flex-row">
-          {row.map(({ service, wide }) => (
-            <article
-              data-hover-group
-              aria-labelledby={`service-${service.slug}`}
-              class:list={[
-                "group flex min-w-0 flex-col overflow-clip rounded-sm bg-surface-subtle",
-                wide ? "lg:flex-[768]" : "lg:flex-[440]",
-              ]}
-            >
-              <div class="relative">
-                {service.slug === "design-development" && <WebsitesArt client:visible />}
-                {service.slug === "platform-migrations" && <MigrationArt client:visible />}
-                {service.slug === "site-care" && <ServiceSignals kind="care" />}
-                {service.slug === "search-visibility" && <ServiceSignals kind="search" />}
-              </div>
-              <div class="flex flex-col flex-1 gap-1 px-[18px] pt-1 pb-[18px]">
-                <h3 id={`service-${service.slug}`} class="text-h5">
-                  <a href={`/services/${service.slug}`} class="inline-flex min-h-11 items-center gap-2 rounded-sm underline-offset-4 hover:underline">
-                    {service.title} <ArrowIcon class="text-fg-muted" />
-                  </a>
-                </h3>
-                <p class:list={["text-body-sm text-fg-muted", wide ? "max-w-[480px]" : "max-w-[404px]"]}>
-                  {service.summary}
-                </p>
-              </div>
-            </article>
-          ))}
+      rows.map((row, i) => (
+        <div class:list={["grid grid-cols-1 gap-2", i === 0 ? "xl:grid-cols-[798fr_458fr]" : "xl:grid-cols-[458fr_798fr]"]}>
+          {row.map((card) =>
+            card.wide ? (
+              <ServiceCard href={`/services/${card.service}`} title={card.title} description={card.description}>
+                <ServiceArt service={card.service} />
+              </ServiceCard>
+            ) : (
+              <ServiceCard href={`/services/${card.service}`} title={card.title} description={card.description}>
+                <ServiceArt service={card.service} variant="narrow" class="md:max-xl:hidden" />
+                <ServiceArt service={card.service} class="max-md:hidden xl:hidden" />
+              </ServiceCard>
+            ),
+          )}
         </div>
       ))
     }
   </div>
-  <a href="/services" class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm text-label underline underline-offset-4">View all services <ArrowIcon /></a>
 </Section>

@@ -1,26 +1,34 @@
 ---
+/**
+ * Home — Figma frame 433:1336. Sections in Figma order: hero surface (Full),
+ * services bento, statement band, work, process (Dark), proof (Dark), FAQ,
+ * CTA panel.
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
 import EnquiryDialog from "../components/site/EnquiryDialog";
 
+import Section from "../components/ui/Section.astro";
+import FaqGroup from "../components/ui/FaqGroup.astro";
+import CtaPanel from "../components/ui/CtaPanel.astro";
+
 import Hero from "../components/home/Hero.astro";
-import Studio from "../components/home/Studio.astro";
 import Services from "../components/home/Services.astro";
+import Statement from "../components/home/Statement.astro";
 import Work from "../components/home/Work.astro";
 import Process from "../components/home/Process.astro";
 import Proof from "../components/home/Proof.astro";
-import Faq from "../components/home/Faq.astro";
-import FinalCta from "../components/home/FinalCta.astro";
 
 import { site } from "../data/site";
-import { faqs } from "../data/faq";
+import { homeFaqs } from "../data/faq";
 import { enquiryTopics } from "../data/services";
 
+// Lists exactly the questions shown in the FAQ section below.
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: faqs.map((f) => ({
+  mainEntity: homeFaqs.map((f) => ({
     "@type": "Question",
     name: f.q,
     acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -32,13 +40,35 @@ const faqSchema = {
   <Header />
   <main id="main">
     <Hero />
-    <Studio />
     <Services />
+    <Statement />
     <Work />
-    <Process />
+    <Process
+      title="Three acts. One shared ambition."
+      intro="A simple shape, not a rigid process — strategy, design and development as one team, mostly async."
+      steps={[
+        { title: "Strategy", body: "We turn your goals into clear projects with scope, timeline, and plan.", art: "strategy" },
+        { title: "Design & Build", body: "Your idea forms in shared previews. Design and development happen together.", art: "design-build" },
+        { title: "Launch & Evolve", body: "We test, launch and hand over with care — then keep improving where it counts.", art: "launch-evolve" },
+      ]}
+    />
     <Proof />
-    <Faq />
-    <FinalCta />
+
+    <Section id="faq" labelledby="faq-title">
+      <FaqGroup id="faq-title" title="Before we begin." items={homeFaqs} open={[0]} />
+    </Section>
+
+    <CtaPanel
+      title={"Got an idea?\nLet’s make it real."}
+      lead="Tell us what you’re imagining. We’ll reply within two working days with honest next steps."
+      primary={{
+        label: "Start a project",
+        href: "/contact?from=final-cta#enquiry",
+        source: "final-cta",
+        attrs: { "data-enquiry": true },
+      }}
+      email={{ source: "final-cta" }}
+    />
   </main>
   <Footer />
   <EnquiryDialog client:load email={site.email} endpoint={site.enquiryEndpoint} topics={enquiryTopics} />

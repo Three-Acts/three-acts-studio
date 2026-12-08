@@ -1,0 +1,45 @@
+---
+/**
+ * Figma "Section/Service Row" (577:3790). surface/subtle, radius 4, 352 tall at
+ * desktop, on the 5-column grid: art cell in columns 1–3 (bottom-aligned,
+ * centred, clipped), content in columns 4–5 (32px top/right/bottom padding):
+ * title (H3) and summary (Body, text/secondary, ≤ 480) 10px apart, then 24px
+ * to a Standard secondary "View service" button. Stacks below 1024. Below 1280
+ * the art cell is narrower than the 768 wide art, so the art scales to fit it
+ * instead of being clipped.
+ */
+import Button from "./Button.astro";
+
+interface Props {
+  title: string;
+  summary: string;
+  href: string;
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+
+const { title, summary, href, headingLevel = 2, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+---
+
+<article
+  class:list={[
+    "flex flex-col overflow-clip rounded-sm bg-surface-subtle lg:grid lg:min-h-[352px] lg:grid-cols-5 lg:gap-x-(--grid-gutter)",
+    className,
+  ]}
+>
+  <div
+    class="flex min-w-0 items-end justify-center overflow-clip pt-4 lg:col-span-3 max-xl:[&>img]:h-auto max-xl:[&>img]:w-full max-xl:[&>img]:max-w-(--art-w)"
+  >
+    <slot />
+  </div>
+  <div class="flex min-w-0 flex-col gap-6 p-6 lg:col-span-2 lg:py-8 lg:pr-8 lg:pl-0">
+    <div class="flex flex-col gap-2.5">
+      <Heading class="text-h3 text-fg">{title}</Heading>
+      <p class="max-w-[480px] text-body text-fg-muted">{summary}</p>
+    </div>
+    <div>
+      <Button href={href} variant="secondary" aria-label={`View service: ${title}`}>View service</Button>
+    </div>
+  </div>
+</article>

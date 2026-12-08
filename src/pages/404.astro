@@ -2,22 +2,39 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
-import Section from "../components/ui/Section.astro";
+import HeroSurface from "../components/ui/HeroSurface.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
 import Button from "../components/ui/Button.astro";
-import PageLead from "../components/ui/PageLead.astro";
+import dotBoard from "../assets/graphics/404-dot-board.svg";
 ---
+
 <BaseLayout title="Page not found" description="This page may have moved or the link may be wrong." noindex>
   <Header />
   <main id="main">
-    <Section theme="dark" labelledby="not-found-title" containerClass="space-y-6 md:space-y-9">
-      <p class="border-b border-line-strong pb-3 text-eyebrow uppercase text-fg-muted">404 / Page not found</p>
-      <PageLead id="not-found-title" title="That page isn’t here." intro="The page may have moved, or the link might be out of date. Here’s where to pick up from." />
-      <div class="flex flex-wrap gap-3">
-        <Button href="/" class="min-h-11">Back to homepage</Button>
-        <Button href="/services" variant="secondary" class="min-h-11">Explore services</Button>
-        <Button href="/work" variant="secondary" class="min-h-11">See our work</Button>
-      </div>
-    </Section>
+    {/* Figma 404 (655:15389): Hero surface Full, the dot-matrix "404" board sitting on the heading. */}
+    <HeroSurface height="full" labelledby="not-found-title" containerClass="flex flex-col items-start">
+      <img
+        src={dotBoard.src}
+        width={dotBoard.width}
+        height={dotBoard.height}
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        class="h-auto w-full max-w-[571px]"
+      />
+      <SectionHeading
+        id="not-found-title"
+        level={1}
+        title="That page isn’t here."
+        intro="The page may have moved, or the link might be out of date."
+        introSize="body-lg"
+        class="w-full"
+      >
+        <Fragment slot="actions">
+          <Button href="/">Go to the homepage</Button>
+        </Fragment>
+      </SectionHeading>
+    </HeroSurface>
   </main>
   <Footer />
 </BaseLayout>

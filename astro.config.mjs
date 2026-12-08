@@ -7,7 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 
 /**
- * Isolated previews of each illustration at /dev, /dev/services and /dev/process.
+ * Isolated previews at /dev, /dev/process and /dev/components.
  * They live in src/dev-pages and are only routed by `astro dev`, so they never
  * reach the production build.
  * @returns {import("astro").AstroIntegration}
@@ -19,8 +19,8 @@ function devPreviews() {
       "astro:config:setup": ({ command, injectRoute }) => {
         if (command !== "dev") return;
         injectRoute({ pattern: "/dev", entrypoint: "./src/dev-pages/index.astro" });
-        injectRoute({ pattern: "/dev/services", entrypoint: "./src/dev-pages/services.astro" });
         injectRoute({ pattern: "/dev/process", entrypoint: "./src/dev-pages/process.astro" });
+        injectRoute({ pattern: "/dev/components", entrypoint: "./src/dev-pages/components.astro" });
       },
     },
   };

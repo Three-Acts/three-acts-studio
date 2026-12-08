@@ -1,16 +1,15 @@
 ---
 import PolicyLayout from "../components/legal/PolicyLayout.astro";
+import PolicySection from "../components/legal/PolicySection.astro";
 import { site } from "../data/site";
 ---
-<PolicyLayout title="Accessibility" intro="We want threeacts.dev to be usable with a keyboard, assistive technology and different screen sizes.">
-  <section>
-    <h2>Our approach</h2>
+<PolicyLayout title="Accessibility." intro="We want threeacts.dev to be usable with a keyboard, assistive technology and different screen sizes.">
+  <PolicySection id="our-approach" title="Our approach.">
     <p>We use <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2 Level AA</a> as a design target. The site has not had a full conformance assessment, so this is not a claim that every page meets that standard.</p>
     <p>The site includes a skip link, labelled enquiry fields and FAQ answers that can be opened with a keyboard. The FAQ works without JavaScript. These notes cover the Three Acts site, not external sites linked from it.</p>
-  </section>
-  <section>
-    <h2>Tell us if something gets in the way</h2>
+  </PolicySection>
+  <PolicySection id="tell-us" title="Tell us if something gets in the way.">
     <p>Email <a href={`mailto:${site.email}`}>{site.email}</a> with the page you were on and what you were trying to do. Information about your browser or assistive technology can help, but is optional.</p>
     <p>If the project form is difficult to use, send your enquiry to the same email address. You can also ask for information in another format.</p>
-  </section>
+  </PolicySection>
 </PolicyLayout>

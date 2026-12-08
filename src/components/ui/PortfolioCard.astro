@@ -1,0 +1,134 @@
+---
+/**
+ * Figma "Card/Portfolio" (670:19371).
+ *
+ * default  one 3/2 Media/Artwork, then the body: title (H6) and a short line
+ *          (Body-sm, text/secondary, ≤ 480) with 8px top / 4px side inset.
+ *          With `href` the whole card is one link. Home work grid, blog index.
+ * strip    (Variant2, Work index) a row of 3/2 covers, 640 wide with 8px gaps,
+ *          that runs past the right edge of the page and scrolls sideways;
+ *          the body sits under the first cover. The row is a focusable,
+ *          labelled region so it scrolls from the keyboard too; covers link to
+ *          the case study for pointer users (tabindex -1 — the title is the
+ *          keyboard stop).
+ *
+ * Media come from real project images (`media`), or — default variant only —
+ * from slotted content placed in the 3/2 frame (blog illustrations).
+ */
+import type { ImageMetadata } from "astro";
+import Artwork from "./Artwork.astro";
+
+interface Media {
+  image: ImageMetadata;
+  alt: string;
+  position?: string;
+}
+
+interface Props {
+  title: string;
+  summary: string;
+  href?: string;
+  variant?: "default" | "strip";
+  media?: readonly Media[];
+  headingLevel?: 2 | 3;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const {
+  title,
+  summary,
+  href,
+  variant = "default",
+  media = [],
+  headingLevel = 3,
+  sizes,
+  eager = false,
+  class: className,
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const first = media[0];
+---
+
+{
+  variant === "default" ? (
+    <article class:list={["group relative flex min-w-0 flex-col", href && "has-focus-visible:rounded-sm has-focus-visible:shadow-focus", className]}>
+      {first ? (
+        <Artwork
+          ratio="3/2"
+          image={first.image}
+          alt={first.alt}
+          position={first.position}
+          sizes={sizes ?? "(min-width: 1376px) 628px, (min-width: 768px) 50vw, 100vw"}
+          eager={eager}
+        />
+      ) : (
+        <Artwork ratio="3/2">
+          <slot />
+        </Artwork>
+      )}
+      <div class="flex flex-col px-1 pt-2">
+        <Heading class="text-h6 max-xl:text-balance text-fg">
+          {href ? (
+            <a
+              href={href}
+              class="underline-offset-4 decoration-1 outline-hidden group-hover:underline after:absolute after:inset-0 after:content-['']"
+            >
+              {title}
+            </a>
+          ) : (
+            title
+          )}
+        </Heading>
+        <p class="max-w-[480px] text-body-sm text-fg-muted">{summary}</p>
+      </div>
+    </article>
+  ) : (
+    <article class:list={["portfolio-strip flex min-w-0 flex-col", className]}>
+      <div
+        role="region"
+        aria-label={`${title}: project images`}
+        tabindex="0"
+        class="portfolio-strip__scroller flex snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain rounded-sm focus-visible:outline-hidden focus-visible:shadow-focus"
+      >
+        {media.map((item, i) => (
+          <a href={href} tabindex="-1" class="w-[min(40rem,80vw)] shrink-0 snap-start">
+            <Artwork
+              ratio="3/2"
+              image={item.image}
+              alt={item.alt}
+              position={item.position}
+              sizes={sizes ?? "(min-width: 768px) 640px, 80vw"}
+              eager={eager && i === 0}
+            />
+          </a>
+        ))}
+      </div>
+      <div class="group flex max-w-[min(40rem,80vw)] flex-col px-1 pt-2">
+        <Heading class="text-h6 max-xl:text-balance text-fg">
+          {href ? (
+            <a href={href} class="underline-offset-4 decoration-1 hover:underline">
+              {title}
+            </a>
+          ) : (
+            title
+          )}
+        </Heading>
+        <p class="max-w-[480px] text-body-sm text-fg-muted">{summary}</p>
+      </div>
+    </article>
+  )
+}
+
+<style>
+  /* Bleed the strip to the right edge of the viewport; the last cover can still
+     scroll fully into view. Body has overflow-x: clip, so no page scrollbar. */
+  .portfolio-strip__scroller {
+    margin-inline-end: calc(50% - 50vw);
+    padding-inline-end: calc(50vw - 50%);
+    scroll-padding-inline: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-subtle) transparent;
+  }
+</style>

@@ -1,15 +1,23 @@
 ---
+/**
+ * Figma "Navigation/Footer" (29:136). Always dark: the footer photo under a
+ * near-black veil, 64 top / 36 bottom padding, 1312 wide (x 64 at 1440).
+ * Brand + tagline, then Services / Studio / Contact columns on a
+ * 640 / 192 / 192 / 192 grid, then the legal row under a hairline:
+ * © year, policies, and the Analytics preferences toggle (shown and bound by
+ * Analytics.astro). Enquiry links keep their analytics data attributes.
+ */
 import footerPhoto from "../../assets/photos/footer-photo.webp";
 import { site } from "../../data/site";
 import { services } from "../../data/services";
 
 const onContact = Astro.url.pathname.startsWith("/contact");
 const year = new Date().getFullYear();
-const policyLinks = [
-  { title: "Privacy", href: "/privacy" },
-  { title: "Terms", href: "/terms" },
-  { title: "Accessibility", href: "/accessibility" },
-  { title: "Cookies", href: "/cookies" },
+const [taglineFirst, ...taglineRest] = site.tagline.split(/(?<=\.)\s+/);
+
+const serviceLinks = [
+  { title: "All services", href: "/services" },
+  ...services.map(({ slug, title }) => ({ title, href: `/services/${slug}` })),
 ];
 const studioLinks = [
   { title: "About", href: "/about" },
@@ -17,52 +25,94 @@ const studioLinks = [
   { title: "Blog", href: "/blog" },
   { title: "FAQ", href: "/faq" },
 ];
+const policyLinks = [
+  { title: "Privacy", href: "/privacy" },
+  { title: "Terms", href: "/terms" },
+  { title: "Accessibility", href: "/accessibility" },
+  { title: "Cookies", href: "/cookies" },
+];
+
+const link = "inline-flex min-h-11 items-center text-label text-fg decoration-1 underline-offset-4 hover:underline";
+const heading = "pb-2 text-eyebrow text-white/75";
 ---
-<footer class="relative isolate overflow-clip bg-[#0c1014] px-5 pt-10 pb-9 text-fg-inverse md:px-12">
+
+<footer data-theme="dark" class="footer relative isolate overflow-clip pt-16 pb-9">
   <div aria-hidden="true" class="absolute inset-0 -z-10 overflow-clip">
     <img src={footerPhoto.src} alt="" class="absolute inset-0 size-full object-cover" decoding="async" loading="lazy" />
-    <div class="absolute inset-0 bg-linear-to-b from-[rgb(12_16_20/0.86)] to-[rgb(12_16_20/0.91)]"></div>
+    <div class="footer__veil absolute inset-0"></div>
   </div>
 
-  <div class="mx-auto max-w-[1280px] border-t border-white/25 pt-8">
-    <div class="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
-      <div class="col-span-2 sm:col-span-3 lg:col-span-1">
-        <a href="/" class="inline-block rounded-sm" aria-label={`${site.name} home`}>
-          <img src="/brand/logo-inverse.svg" alt="" width="120" height="45" class="h-[45px] w-[120px]" />
+  <div class="container-wide flex flex-col gap-7">
+    <div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 xl:grid-cols-[640fr_192fr_192fr_192fr]">
+      <div class="col-span-2 flex min-w-60 flex-col gap-4.5 md:col-span-3 xl:col-span-1">
+        <a href="/" class="-m-1 self-start rounded-sm p-1" aria-label={`${site.name} — home`}>
+          <img src="/brand/logo-inverse.svg" alt="" width="108" height="32" class="h-[32.4px] w-auto" />
         </a>
-        <p class="mt-3 max-w-[15rem] text-body-sm text-white/80">{site.tagline}</p>
+        <p class="w-60 text-body-sm text-white/80">
+          {taglineFirst}
+          {taglineRest.length > 0 && <br />}
+          {taglineRest.join(" ")}
+        </p>
       </div>
       <nav aria-labelledby="footer-services">
-        <h2 id="footer-services" class="text-eyebrow text-white/75">Services</h2>
-        <ul class="mt-2">
-          <li><a href="/services" class="inline-flex min-h-11 items-center rounded-sm text-label underline-offset-4 hover:underline">All services</a></li>
-          {services.map(({slug,title}) => <li><a href={`/services/${slug}`} class="inline-flex min-h-11 items-center rounded-sm text-label underline-offset-4 hover:underline">{title}</a></li>)}
+        <h2 id="footer-services" class={heading}>Services</h2>
+        <ul>
+          {serviceLinks.map(({ href, title }) => <li><a href={href} class={link}>{title}</a></li>)}
         </ul>
       </nav>
       <nav aria-labelledby="footer-studio">
-        <h2 id="footer-studio" class="text-eyebrow text-white/75">Studio</h2>
-        <ul class="mt-2">
-          {studioLinks.map(({href,title}) => <li><a href={href} class="inline-flex min-h-11 items-center rounded-sm text-label underline-offset-4 hover:underline">{title}</a></li>)}
+        <h2 id="footer-studio" class={heading}>Studio</h2>
+        <ul>
+          {studioLinks.map(({ href, title }) => <li><a href={href} class={link}>{title}</a></li>)}
         </ul>
       </nav>
-      <nav aria-labelledby="footer-contact" class="col-span-2 sm:col-span-1">
-        <h2 id="footer-contact" class="text-eyebrow text-white/75">Contact</h2>
-        <ul class="mt-2">
-          <li><a href={onContact ? "#enquiry" : "/contact?from=footer"} data-enquiry-link="footer" class="inline-flex min-h-11 items-center rounded-sm text-label underline-offset-4 hover:underline">Start a project</a></li>
-          <li><a href={`mailto:${site.email}`} data-enquiry-email="footer" class="inline-flex min-h-11 items-center rounded-sm text-label underline-offset-4 hover:underline">{site.email}</a></li>
+      <nav aria-labelledby="footer-contact" class="col-span-2 md:col-span-1">
+        <h2 id="footer-contact" class={heading}>Contact</h2>
+        <ul>
+          <li>
+            <a href={onContact ? "#enquiry" : "/contact?from=footer"} data-enquiry-link="footer" class={link}>Start a project</a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`} data-enquiry-email="footer" class={link}>{site.email}</a>
+          </li>
         </ul>
       </nav>
     </div>
-    <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/25 pt-3">
+
+    <div class="flex flex-wrap items-center gap-x-5 border-t border-white/25 pt-3">
       <p class="text-body-sm text-white/80">© {year} {site.name}</p>
-      <nav aria-label="Site policies" class="flex flex-wrap gap-x-4">
-        {policyLinks.map(({href,title}) => <a href={href} class="inline-flex min-h-11 items-center text-body-sm underline-offset-4 hover:underline">{title}</a>)}
+      <nav aria-label="Site policies">
+        <ul class="flex flex-wrap gap-x-4">
+          {
+            policyLinks.map(({ href, title }) => (
+              <li>
+                <a href={href} class="inline-flex min-h-11 items-center text-body-sm text-fg decoration-1 underline-offset-4 hover:underline">
+                  {title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </nav>
-      <button data-analytics-toggle type="button"
-        class="hidden min-h-11 text-body-sm text-fg-inverse underline underline-offset-4"
-        aria-expanded="false" aria-controls="analytics-options">
+      <button
+        data-analytics-toggle
+        type="button"
+        class="hidden min-h-11 cursor-pointer items-center text-body-sm text-fg decoration-1 underline-offset-4 hover:underline"
+        aria-expanded="false"
+        aria-controls="analytics-options"
+      >
         Analytics preferences
       </button>
     </div>
   </div>
 </footer>
+
+<style>
+  /* Figma footer fill: near-black base, photo, then a 0.86 → 0.91 veil */
+  .footer {
+    background-color: #0c1014;
+  }
+  .footer__veil {
+    background: linear-gradient(to bottom, rgb(12 16 20 / 0.86), rgb(12 16 20 / 0.91));
+  }
+</style>

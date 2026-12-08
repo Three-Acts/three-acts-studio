@@ -1,22 +1,87 @@
 /**
- * FAQ content. The first answer is from the Figma file; the other three are draft
- * copy written to match the rest of the site — review before launch.
+ * Every FAQ in the Figma file (Section/FAQ item instances on the Home, Services
+ * and FAQ frames), copied verbatim. Questions that appear on more than one page
+ * are one entry, so an answer only ever changes in one place.
  */
-export const faqs = [
-  {
+export interface Faq {
+  q: string;
+  a: string;
+}
+
+const entries = {
+  timeline: {
     q: "How long does a project take?",
     a: "It depends on scope. A focused marketing website typically takes 3–6 weeks; larger applications are planned in phases. You get a realistic timeline before we start.",
   },
-  {
+  pricing: {
     q: "How do you price projects?",
-    a: "Every project gets a fixed quote based on an agreed scope, so you know the cost before any work begins. Larger products are split into phases, each priced on its own, so you can decide as you go.",
+    a: "Every project gets a fixed quote before we start, based on an agreed scope. If the scope changes, we agree it in writing first.",
   },
-  {
+  workingTogether: {
     q: "How will we work together?",
-    a: "Mostly async, with short calls when they help. You talk directly to the people designing and building, see shared previews from the first week, and always know what’s next.",
+    a: "You work directly with the people designing and building your site, through shared previews and short, regular check-ins.",
+  },
+  afterLaunch: {
+    q: "What happens after launch?",
+    a: "We hand over with training and notes, then stay on for care, fixes and improvements if you want us to.",
+  },
+  projectTypes: {
+    q: "What kinds of projects do you take on?",
+    a: "We design and build sites and online stores, move existing sites to a platform that better suits the team, and help with ongoing care and search visibility. If one focused improvement beats a rebuild, we’ll tell you.",
+  },
+  costAndTimeline: {
+    q: "How do you work out the cost and timeline?",
+    a: "We look at what needs to be designed, built or moved, what already works, and what depends on your team or an existing provider. We then agree a scope, quote and timeline before work begins.",
+  },
+  someoneElsesSite: {
+    q: "Can you look after a site someone else built?",
+    a: "Yes, if we can support the setup and get the right access. We review the platform, hosting and existing issues before agreeing what ongoing care should cover. Major redesigns and new features are scoped separately.",
+  },
+  searchAndAi: {
+    q: "Can you help people find us in search and AI tools?",
+    a: "We can improve the technical foundations, clarify the pages customers need and measure visits or enquiries where the data allows. Search rankings and appearances in AI answers aren’t guaranteed.",
+  },
+  firstEnquiry: {
+    q: "What should we send in our first enquiry?",
+    a: "Send your current site if you have one, what visitors need to do more easily, and what your team needs to update. If there’s a deadline or constraint we should know about, include that too. A few lines are enough to start.",
+  },
+  existingDesigns: {
+    q: "Can you build from designs we already have?",
+    a: "Yes. If your team or an agency has already designed the site, share the designs and tell us what needs to be editable. We’ll check what’s ready to build and flag anything that still needs a decision.",
+  },
+  movingPlatforms: {
+    q: "Does moving platforms mean redesigning everything?",
+    a: "Not necessarily. We first identify what should stay, what needs to change and what can move. Where URLs have to change, we map redirects and check the important journeys before and after the switch.",
+  },
+  selfUpdates: {
+    q: "Will we be able to update it ourselves?",
+    a: "We plan around what your team edits regularly, such as projects, products or pages. At handover we walk you through how to make those changes and explain what still needs technical help.",
+  },
+} satisfies Record<string, Faq>;
+
+/** Home › "Before we begin." */
+export const homeFaqs: Faq[] = [entries.timeline, entries.pricing, entries.workingTogether, entries.afterLaunch];
+
+/** Services › "Before we begin." */
+export const servicesFaqs: Faq[] = [
+  entries.projectTypes,
+  entries.costAndTimeline,
+  entries.someoneElsesSite,
+  entries.searchAndAi,
+];
+
+/** FAQ page groups, in Figma order. */
+export const faqGroups: { title: string; items: Faq[] }[] = [
+  {
+    title: "Getting started.",
+    items: [entries.projectTypes, entries.firstEnquiry, entries.costAndTimeline],
   },
   {
-    q: "What happens after launch?",
-    a: "We hand over with care — training, documentation and access to everything we built. If you want us to stay on, we keep things fast, secure and up to date, and keep improving what the numbers say matters.",
+    title: "Building and moving.",
+    items: [entries.existingDesigns, entries.movingPlatforms, entries.selfUpdates],
+  },
+  {
+    title: "After launch.",
+    items: [entries.someoneElsesSite, entries.searchAndAi],
   },
 ];

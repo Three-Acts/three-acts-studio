@@ -1,22 +1,19 @@
 ---
 import PolicyLayout from "../components/legal/PolicyLayout.astro";
+import PolicySection from "../components/legal/PolicySection.astro";
 import { site } from "../data/site";
 ---
-<PolicyLayout title="Terms of use" intro="These terms cover browsing threeacts.dev and contacting Three Acts through the site. They are not a client project agreement.">
-  <section>
-    <h2>Enquiries and project agreements</h2>
+<PolicyLayout title="Terms of use." intro="These terms cover browsing threeacts.dev and contacting Three Acts through the site. They are not a client project agreement.">
+  <PolicySection id="enquiries-and-agreements" title="Enquiries and project agreements.">
     <p>This site describes our services and lets you contact us. Sending an enquiry does not place an order, accept a quote or start work. If we work together, the scope, fees, timeline and project terms are agreed separately.</p>
-  </section>
-  <section>
-    <h2>Using the site</h2>
+  </PolicySection>
+  <PolicySection id="using-the-site" title="Using the site.">
     <p>Please use the site lawfully. Don’t interfere with its operation, send spam or share information you aren’t authorised to send. Our <a href="/privacy">Privacy notice</a> explains what happens when you contact us.</p>
-  </section>
-  <section>
-    <h2>Site content and links</h2>
+  </PolicySection>
+  <PolicySection id="content-and-links" title="Site content and links.">
     <p>Portfolio visuals, client names, trademarks and other material may belong to Three Acts, clients or their respective owners. Ask the relevant owner before reusing material unless the law or its licence permits that use. External sites have their own terms and privacy practices.</p>
-  </section>
-  <section>
-    <h2>Questions</h2>
+  </PolicySection>
+  <PolicySection id="questions" title="Questions.">
     <p>Nothing here limits rights that cannot be limited by law. If you have a question about these terms, email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
-  </section>
+  </PolicySection>
 </PolicyLayout>
