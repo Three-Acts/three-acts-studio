@@ -1,0 +1,51 @@
+---
+/**
+ * One row of the Figma policy template (593:4032): a Section/Heading (Action right,
+ * H4) in columns 1–2 and the copy in columns 3–5 of the 5-column grid, with a
+ * hairline (border/subtle) on top of the copy. Title and copy both sit 24px under
+ * the hairline. Copy is Body, text/primary, up to 640 wide, paragraphs 16px apart.
+ * Below 1024 the row stacks and the hairline moves above the title.
+ */
+import SectionHeading from "../ui/SectionHeading.astro";
+
+interface Props {
+  title: string;
+  id: string;
+}
+
+const { title, id } = Astro.props;
+---
+
+<section
+  aria-labelledby={id}
+  class="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-3 border-t border-line pt-6 lg:grid-cols-5 lg:border-t-0 lg:pt-0"
+>
+  <SectionHeading layout="action-right" size="h4" id={id} title={title} class="lg:col-span-2 lg:pt-6" />
+  <div class="lg:col-span-3 lg:border-t lg:border-line lg:pt-6">
+    <div class="policy-copy flex max-w-(--container-text) flex-col gap-4 text-body text-pretty text-fg">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .policy-copy :global(a) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-position: from-font;
+    overflow-wrap: anywhere;
+  }
+  .policy-copy :global(a:hover) {
+    text-decoration-thickness: 2px;
+  }
+  .policy-copy :global(strong) {
+    font-weight: 500;
+  }
+  .policy-copy :global(code) {
+    border-radius: var(--radius-xs);
+    background-color: var(--surface-subtle);
+    padding-inline: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+</style>

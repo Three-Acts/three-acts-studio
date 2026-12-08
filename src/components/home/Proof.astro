@@ -1,102 +1,67 @@
 ---
-/** Figma Home › Section 6 (301:780): "Results and kind words." — proof bento. */
+/**
+ * Figma Home › "Results and kind words." (559:13217), Dark Section/Wrapper.
+ *
+ * Only real proof is shown (src/data/proof.ts). The Figma bento pairs one real
+ * quote with placeholder Result and Video tiles; with those hidden, the section
+ * uses the site's two-column row instead of a bento with holes: the Section/
+ * Heading (Action right) in columns 1–2 and the tiles in columns 3–5, like the
+ * FAQ row below it. Quote tiles fill the track; Result tiles, once there are
+ * real ones, sit two-up beneath the quote, as in the Figma bento.
+ *
+ * Card/Proof tile (56:64): surface/subtle, border/subtle hairline, radius 8,
+ * 24px padding and gap. Quote: “ (H2) and the quote (H3), 16px apart, then
+ * name (Label) and role (Body-sm, text/secondary). The grey avatar circle is a
+ * placeholder and is left out. Result: figure (H1) and detail (Body-sm), then
+ * an Eyebrow link to the case study that evidences it.
+ */
 import Section from "../ui/Section.astro";
-import TestimonialVideo from "./TestimonialVideo";
-import { proof } from "../../data/proof";
+import SectionHeading from "../ui/SectionHeading.astro";
+import { quotes, results } from "../../data/proof";
 
-import videoPhoto from "../../assets/photos/photo-b051b.webp";
-import digitMaskA from "../../assets/textures/digit-mask-a.svg";
-import digitMaskB from "../../assets/textures/digit-mask-b.svg";
-
-const digitsA = [
-  "1 1 1 1 1 1 1 1 1 1 1 1",
-  "1 1 1 1 1 1 1 1 1 1 1 1",
-  "1 1 1 1 1 1 1 1 1 1 1 1",
-  "1 1 0 1 1 1 1 1 1 1 1 1",
-  "1 1 0 0 1 1 1 1 0 0 1 1",
-  "0 0 0 1 0 0 0 0 0 1 1 0",
-];
-const digitsB = digitsA.slice(1);
+const hasProof = quotes.length > 0 || results.length > 0;
+const tile = "flex flex-col gap-6 rounded-md border border-line bg-surface-subtle p-6";
 ---
 
 {
-  proof.enabled && (
+  hasProof && (
     <Section id="proof" theme="dark" labelledby="proof-title">
-      <h2 id="proof-title" class="text-[32px] leading-10 font-medium tracking-[-0.5px] md:text-h2">
-        Results and kind words.
-      </h2>
+      <div class="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-8 lg:grid-cols-5 lg:gap-y-0">
+        <!-- Balanced so the two-line title in columns 1–2 doesn't strand "words." -->
+        <SectionHeading layout="action-right" id="proof-title" title="Results and kind words." class="lg:col-span-2" />
 
-      <div class="grid grid-cols-1 gap-2 pt-12 md:grid-cols-2 lg:grid-cols-3">
-        <!-- Quote -->
-        <figure class="flex min-h-[420px] flex-col gap-6 rounded-md border border-line bg-surface-subtle p-6 md:col-span-2 lg:col-span-2 lg:row-start-1">
-          <blockquote class="flex flex-col gap-4">
-            <span class="text-h2 leading-12" aria-hidden="true">
-              “
-            </span>
-            <p class="text-[26px] leading-8 font-medium tracking-[-0.5px] md:text-h3">{proof.quote.text}</p>
-          </blockquote>
-          <figcaption class="flex items-center gap-3">
-            {proof.quote.avatar ? (
-              <img src={proof.quote.avatar} alt="" width="44" height="44" class="size-11 rounded-full object-cover" />
-            ) : (
-              <span class="size-11 shrink-0 rounded-full bg-line-strong" aria-hidden="true" />
-            )}
-            <span class="flex flex-col gap-1">
-              <span class="text-label">{proof.quote.name}</span>
-              <span class="text-body-sm text-fg-muted">{proof.quote.role}</span>
-            </span>
-          </figcaption>
-        </figure>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-3">
+          {quotes.map((quote) => (
+            <figure class:list={[tile, "sm:col-span-2"]}>
+              <blockquote class="flex flex-col gap-4 text-fg">
+                <span aria-hidden="true" class="text-h2">
+                  “
+                </span>
+                <p class="text-h3 text-pretty">{quote.text}</p>
+              </blockquote>
+              <figcaption class="flex flex-col gap-1">
+                <span class="text-label text-fg">{quote.name}</span>
+                <span class="text-body-sm text-fg-muted">{quote.role}</span>
+              </figcaption>
+            </figure>
+          ))}
 
-        <!-- Video testimonial -->
-        <div class="relative isolate min-h-[520px] overflow-clip rounded-md bg-[#3b4a3f] p-6 md:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
-          <div aria-hidden="true" class="absolute inset-0 -z-10">
-            <img src={videoPhoto.src} alt="" class="tx-photo blur-[22px] saturate-[0.9]" loading="lazy" decoding="async" />
-            <div class="absolute inset-x-0 top-0 h-[200px] bg-linear-to-b from-[rgb(21_24_29/0.72)] via-[rgb(21_24_29/0.45)] to-[rgb(21_24_29/0)]" />
-            <div class="absolute inset-x-0 bottom-0 h-[140px] bg-linear-to-b from-[rgb(21_24_29/0)] to-[rgb(21_24_29/0.5)]" />
-            <div class="digit-texture left-10 bottom-[156px]" style={`mask-image:url(${digitMaskA.src});-webkit-mask-image:url(${digitMaskA.src});width:152px;height:102px;`}>
-              {digitsA.map((row) => <span>{row}</span>)}
+          {results.map((result) => (
+            <div class:list={[tile, "min-h-[260px] justify-between"]}>
+              <div class="flex flex-col gap-3">
+                <p class="text-h1 text-fg">{result.figure}</p>
+                <p class="text-body-sm text-pretty text-fg-muted">{result.body}</p>
+              </div>
+              <a href={result.href} class="group inline-flex min-h-11 items-center gap-2 self-start rounded-sm text-fg">
+                <span class="text-eyebrow uppercase underline-offset-4 group-hover:underline">{result.linkLabel}</span>
+                <span aria-hidden="true" class="text-label">
+                  ↗
+                </span>
+              </a>
             </div>
-            <div class="digit-texture right-[34px] top-[150px]" style={`mask-image:url(${digitMaskB.src});-webkit-mask-image:url(${digitMaskB.src});width:152px;height:85px;`}>
-              {digitsB.map((row) => <span>{row}</span>)}
-            </div>
-          </div>
-          <TestimonialVideo client:visible {...proof.video} />
+          ))}
         </div>
-
-        <!-- Results -->
-        {proof.results.map((r) => (
-          <div class="flex min-h-[260px] flex-col justify-between rounded-md border border-line bg-surface-subtle p-6">
-            <div class="flex flex-col gap-3">
-              <p class="text-[48px] leading-14 font-medium tracking-[-1px] md:text-h1">{r.figure}</p>
-              <p class="text-body-sm text-fg-muted">{r.body}</p>
-            </div>
-            <a href={r.href} class="group inline-flex min-h-11 items-center gap-2 self-start text-fg">
-              <span class="text-eyebrow uppercase group-hover:underline underline-offset-4">{r.linkLabel}</span>
-              <span class="text-label transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          </div>
-        ))}
       </div>
     </Section>
   )
 }
-
-<style>
-  .digit-texture {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 1.5;
-    color: rgb(255 255 255 / 0.6);
-    white-space: nowrap;
-    mask-size: 100% 100%;
-    -webkit-mask-size: 100% 100%;
-    mask-repeat: no-repeat;
-    -webkit-mask-repeat: no-repeat;
-  }
-</style>

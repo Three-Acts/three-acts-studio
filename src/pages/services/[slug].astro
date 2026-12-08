@@ -1,90 +1,48 @@
 ---
-import ArrowIcon from "../../components/ui/ArrowIcon.astro";
-import PageLead from "../../components/ui/PageLead.astro";
+/**
+ * Figma "Service — /services/design-development" (433:1458), applied to all four
+ * services: hero (title, intro, two buttons, service art) · long-form column ·
+ * service-specific CTA panel.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
 import Footer from "../../components/site/Footer.astro";
+import CtaPanel from "../../components/ui/CtaPanel.astro";
+import ServiceHero from "../../components/services/ServiceHero.astro";
 import Section from "../../components/ui/Section.astro";
-import Button from "../../components/ui/Button.astro";
-import ServiceCard from "../../components/services/ServiceCard.astro";
-import ServiceArtwork from "../../components/services/ServiceArtwork.astro";
-import { services, type ServiceSection } from "../../data/services";
+import LongForm from "../../components/ui/LongForm.astro";
+import { services, type Service } from "../../data/services";
 
 export function getStaticPaths() {
   return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
 }
 
-type Props = { service: (typeof services)[number] };
+type Props = { service: Service };
 const { service } = Astro.props;
-const sections: ServiceSection[] = service.sections;
-const index = services.findIndex(({ slug }) => slug === service.slug) + 1;
-const contactHref = `/contact?from=service&service=${service.slug}#enquiry`;
+const enquiryHref = `/contact?from=service&service=${service.slug}#enquiry`;
 ---
 
 <BaseLayout title={service.title} description={service.description}>
   <Header />
   <main id="main">
-    <Section labelledby="service-title" class="border-b border-line" containerClass="space-y-6 md:space-y-9">
-      <nav aria-label="Breadcrumb" class="flex items-center justify-between gap-4 border-b border-line pb-2">
-        <a href="/services" class="inline-flex min-h-11 items-center gap-2 text-label underline-offset-4 hover:underline">
-          <ArrowIcon direction="left" /> All services
-        </a>
-        <span class="text-eyebrow text-fg-muted">Service <span class="font-mono">{String(index).padStart(2, "0")} / {String(services.length).padStart(2, "0")}</span></span>
-      </nav>
-      <PageLead id="service-title" title={service.title} intro={service.headline} variant="standard" />
-      <ServiceArtwork slug={service.slug} />
+    <ServiceHero
+      slug={service.slug}
+      title={`${service.title}.`}
+      intro={service.intro}
+      primary={{ label: service.cta.label, href: enquiryHref }}
+    />
+
+    <Section>
+      <LongForm sections={service.sections} />
     </Section>
 
-    <Section class="border-b border-line">
-      <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-12">
-        <aside class="order-last lg:order-first">
-          <div class="border-t border-line pt-4 lg:sticky lg:top-24">
-            <p class="text-eyebrow text-fg-muted">Discuss your project</p>
-            <Button href={contactHref} variant="secondary" class="mt-3 min-h-11">{service.contact.label}</Button>
-          </div>
-        </aside>
-        <div class="max-w-[740px] divide-y divide-line">
-          <p class="pb-7 text-pretty text-body-lg text-fg md:pb-9">{service.intro}</p>
-          {sections.map(({ heading, blocks }) => (
-            <section class="py-7 last:pb-0 md:py-9">
-              <h2 class="text-h5 md:text-h3">{heading}</h2>
-              <div class="mt-3 space-y-4 text-body text-fg-muted">
-                {blocks.map((block) => {
-                  if (block.type === "paragraph") return <p>{block.text}</p>;
-                  const List = block.type === "ordered" ? "ol" : "ul";
-                  return (
-                    <List class:list={["space-y-2 pl-5 marker:text-accent", block.type === "ordered" ? "list-decimal" : "list-disc"]}>
-                      {block.items.map(({ label, text }) => (
-                        <li class="pl-1">{label && <strong class="font-medium text-fg">{label} </strong>}{text}</li>
-                      ))}
-                    </List>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
-      </div>
-    </Section>
-
-    <Section theme="surface" labelledby="service-contact">
-      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-12">
-        <p class="text-eyebrow text-fg-muted">Next step</p>
-        <div>
-          <h2 id="service-contact" class="text-balance text-h3 md:text-h2">{service.contact.heading}</h2>
-          <p class="mt-3 max-w-[620px] text-body-lg text-fg-muted">{service.contact.text}</p>
-          <Button href={contactHref} class="mt-6 min-h-11">{service.contact.label}</Button>
-        </div>
-      </div>
-    </Section>
-    <Section labelledby="related-services">
-      <h2 id="related-services" class="text-h5">Explore other services</h2>
-      <div class="mt-4 grid gap-2 md:grid-cols-3">
-        {services.filter(({ slug }) => slug !== service.slug).map((other) => (
-          <ServiceCard service={other} />
-        ))}
-      </div>
-    </Section>
+    <CtaPanel
+      id="service-cta"
+      title={service.cta.title}
+      lead={service.cta.lead}
+      primary={{ label: service.cta.label, href: enquiryHref, source: "service" }}
+      email={{ source: "service" }}
+    />
   </main>
   <Footer />
 </BaseLayout>

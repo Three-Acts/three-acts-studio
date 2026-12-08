@@ -1,0 +1,53 @@
+---
+/**
+ * Long-form reading column — Figma Service › "Long-form" (621:3881) and
+ * Article › "Body" (453:4648) share one layout:
+ *
+ * One centred 640 column. An optional lead paragraph, then sections 48 apart.
+ * Each section is a subhead (H3 text style, rendered as h2 under the page h1)
+ * with 16 below it, then its paragraphs and lists 24 apart. Paragraphs and list
+ * items are Body-lg in text/primary. Lists put 16 between items; each item has
+ * an 8-wide bullet cell, one line tall, holding a 6px accent dot, then 16 to
+ * the text.
+ *
+ * The caller owns the surrounding section and its block padding.
+ */
+type Block = { type: "paragraph"; text: string } | { type: "list"; items: readonly string[] };
+
+interface Props {
+  intro?: string;
+  sections: readonly { heading: string; blocks: readonly Block[] }[];
+  class?: string;
+}
+
+const { intro, sections, class: className } = Astro.props;
+---
+
+<div class:list={["mx-auto flex max-w-(--container-text) flex-col gap-12 text-body-lg text-fg", className]}>
+  {intro && <p class="text-pretty">{intro}</p>}
+  {
+    sections.map(({ heading, blocks }) => (
+      <section class="flex flex-col gap-4">
+        <h2 class="text-h3 max-xl:text-balance">{heading}</h2>
+        <div class="flex flex-col gap-6">
+          {blocks.map((block) =>
+            block.type === "paragraph" ? (
+              <p class="text-pretty">{block.text}</p>
+            ) : (
+              <ul role="list" class="flex flex-col gap-4">
+                {block.items.map((item) => (
+                  <li class="flex gap-4">
+                    <span aria-hidden="true" class="flex h-lh w-2 shrink-0 items-center justify-center">
+                      <span class="size-1.5 rounded-full bg-accent" />
+                    </span>
+                    <span class="min-w-0 flex-1 text-pretty">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            ),
+          )}
+        </div>
+      </section>
+    ))
+  }
+</div>

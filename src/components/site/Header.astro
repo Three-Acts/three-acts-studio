@@ -1,35 +1,46 @@
 ---
 /**
- * Compact navigation keeps the main destinations visible on mobile.
+ * Figma "Navigation/Header" (29:43) — Desktop / Mobile.
+ * Desktop (≥ 768): logo 100×30, links Services · Portfolio · Resources (Link/Text,
+ * 44px targets) and a small primary "Start a project"; 68 tall, 1312 wide
+ * (x 64 at 1440), no bottom border.
+ * Mobile: logo 72×22 and a small secondary "Start a project"; 56 tall with a
+ * border/subtle hairline. The primary links live in the footer on mobile.
  */
 import Button from "../ui/Button.astro";
 import { nav, site } from "../../data/site";
 
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
+const onContact = current.startsWith("/contact");
+const startHref = onContact ? "#enquiry" : "/contact?from=header";
+
+const ariaCurrent = (href: string) =>
+  current === href ? "page" : current.startsWith(href + "/") ? "location" : undefined;
 ---
 
-<header
-  class="sticky top-0 z-50 border-b border-line bg-canvas px-5 md:px-12"
->
-  <div class="mx-auto flex h-17 max-w-[1280px] items-center justify-between">
-    <a href="/" class="-m-1 flex items-center rounded-sm p-1" aria-label={`${site.name} — home`}>
-      <img src="/brand/logo.svg" alt="" width="85" height="32" class="h-6 w-auto min-[360px]:h-8" />
+<header class="sticky top-0 z-50 bg-canvas max-md:border-b max-md:border-line">
+  <div class="container-wide flex h-(--header-h) items-center justify-between gap-6">
+    <a href="/" class="-m-1 flex shrink-0 items-center rounded-sm p-1" aria-label={`${site.name} — home`}>
+      <img src="/brand/logo.svg" alt="" width="100" height="30" class="h-[22px] w-auto md:h-[30px]" />
     </a>
-    <nav aria-label="Primary" class="flex items-center gap-2 min-[360px]:gap-4 sm:gap-6">
-      {
-        nav.map((item) => (
-          <a
-            href={item.href}
-            class="inline-flex min-h-11 items-center text-label text-fg underline-offset-4 hover:underline"
-            aria-current={current === item.href ? "page" : current.startsWith(item.href + "/") ? "location" : undefined}
-          >
-            {item.label}
-          </a>
-        ))
-      }
-      <Button href={current.startsWith("/contact") ? "#enquiry" : "/contact?from=header"} size="sm" data-enquiry-link="header">
-        Start a project
-      </Button>
+    <nav aria-label="Primary" class="flex items-center gap-6">
+      <ul class="hidden items-center gap-6 md:flex">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="inline-flex min-h-11 items-center py-1 text-label text-fg decoration-1 underline-offset-4 hover:underline aria-[current]:underline"
+                aria-current={ariaCurrent(item.href)}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <Button href={startHref} class="max-md:hidden" data-enquiry-link="header">Start a project</Button>
+      <Button href={startHref} variant="secondary" class="md:hidden" data-enquiry-link="header">Start a project</Button>
     </nav>
   </div>
 </header>

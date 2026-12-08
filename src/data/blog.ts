@@ -6,27 +6,27 @@ type ArticleSection = {
 
 type Article = {
   slug: string;
-  topic: string;
+  /** Inline illustration from components/blog/ArticleArtwork.astro. */
   artwork: "editing" | "decision";
   title: string;
+  /** Card line on /blog, intro under the article title and the page description. */
   summary: string;
   intro: string;
   sections: readonly ArticleSection[];
-  takeaway: string;
-  related: { label: string; href: string };
+  /** Closing CTA panel. `service` preselects that topic on the enquiry form. */
+  cta: { title: string; lead: string; label: string; service?: string };
 };
 
 export const articles: readonly Article[] = [
   {
     slug: "test-if-your-team-can-edit-your-website",
-    topic: "Content management",
     artwork: "editing",
     title: "Can your team update your site without you?",
     summary: "One routine edit is enough to find out where your publishing process gets stuck.",
     intro: "The real test of a website handover is what happens the next time a price changes, a project goes live, or a product needs a new photo. Pick one of those jobs and watch someone do it without talking them through it. You’ll see where the site makes sense and where your team is relying on a workaround.",
     sections: [
       {
-        title: "Give someone a task, not a tour",
+        title: "Ask a colleague to make one real change",
         paragraphs: [
           "Choose a colleague who would normally make the update. Give them replacement text or an image and describe the intended result, not where to click. Try: “Update the opening hours on the contact page and show me what the new version will look like.”",
           "Use a draft, a preview or a staging site so nobody has to publish a test change to the live site. If there’s no way to preview safely, note that as part of the test.",
@@ -38,26 +38,29 @@ export const articles: readonly Article[] = [
           "Resist the urge to help straight away. The places where someone pauses, opens another tab or asks for permission usually tell you more than whether they eventually finish.",
         ],
         checklist: [
-          "Find it: Can they tell which page or content entry controls what visitors see?",
-          "Change it: Do the field names tell them what to enter? Is it clear where else the change will appear?",
-          "Check it: Can they preview the change and tell whether it’s a draft or already live?",
-          "Undo it: Do they know how to restore the previous version or who to ask if something goes wrong?",
+          "Can they tell which page or content entry controls what visitors see?",
+          "Do the field names tell them what to enter, and is it clear where else the change will appear?",
+          "Can they preview the change and tell whether it’s a draft or already live?",
+          "Do they know how to restore the previous version, or who to ask if something goes wrong?",
         ],
       },
       {
         title: "Fix the first thing that slows them down",
         paragraphs: [
           "If they couldn’t find the hours, rename the field or move it somewhere easier to find. If three pages repeat the same hours, make them pull from one place. If nobody has the right access, fix the permissions or the handover before rebuilding anything.",
-          "Then ask a different colleague to try the same task. You’re not testing the person. You’re checking whether the change made the next edit easier.",
+          "Then ask a different colleague to try the same task, to check whether the fix made the next edit easier.",
         ],
       },
     ],
-    takeaway: "Start with one real edit. If the problem turns out to be one field, one permission or one missing preview, fix that first.",
-    related: { label: "Explore Site Care", href: "/services/site-care" },
+    cta: {
+      title: "What would you like\noff your plate?",
+      lead: "Send us your site and one change you keep putting off. We’ll show you what it would take to make it routine.",
+      label: "Discuss site care",
+      service: "site-care",
+    },
   },
   {
     slug: "when-to-fix-move-or-rebuild-your-website",
-    topic: "Website planning",
     artwork: "decision",
     title: "Fix, move or rebuild? Start with what’s broken.",
     summary: "Three ways to improve an existing site, and how to tell which one your problem actually calls for.",
@@ -85,7 +88,10 @@ export const articles: readonly Article[] = [
         ],
       },
     ],
-    takeaway: "Before you ask for quotes, write: “A [customer or colleague] needs to [do this], but [this gets in the way].” Share that as the starting point, rather than “we need a new site.”",
-    related: { label: "Explore Platform Migrations", href: "/services/platform-migrations" },
+    cta: {
+      title: "Not sure which one\nyour site needs?",
+      lead: "Tell us what your customers or your team can’t do yet. We’ll help you work out whether to fix, move or rebuild.",
+      label: "Talk about your site",
+    },
   },
 ];

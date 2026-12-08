@@ -1,11 +1,21 @@
 ---
-import PageLead from "../../components/ui/PageLead.astro";
+/**
+ * Figma "Article" (433:1824), applied to both articles:
+ * Header (590:4242) — Section/Heading Stacked at y 164, 48px, then the article's
+ * illustration in a full-width 3/1 Media/Artwork (3/2 below 768, where 3/1 is
+ * too shallow to read) · Body (453:4648) — one centred 640 column: Body-lg
+ * paragraphs, H3-style subheads (as in the frame), blue-dot bullets (48 between
+ * blocks, 16 under a subhead, 24 between paragraphs, 16 between bullets) ·
+ * CTA panel (590:4539), copy per article from blog.ts.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
 import Footer from "../../components/site/Footer.astro";
-import Section from "../../components/ui/Section.astro";
-import Button from "../../components/ui/Button.astro";
+import SectionHeading from "../../components/ui/SectionHeading.astro";
+import Artwork from "../../components/ui/Artwork.astro";
+import CtaPanel from "../../components/ui/CtaPanel.astro";
 import ArticleArtwork from "../../components/blog/ArticleArtwork.astro";
+import LongForm from "../../components/ui/LongForm.astro";
 import { articles } from "../../data/blog";
 
 export function getStaticPaths() {
@@ -14,71 +24,43 @@ export function getStaticPaths() {
 
 type Props = { article: (typeof articles)[number] };
 const { article } = Astro.props;
-const otherArticles = articles.filter(({ slug }) => slug !== article.slug);
+const { cta } = article;
+const sections = article.sections.map(({ title, paragraphs, checklist }) => ({
+  heading: title,
+  blocks: [
+    ...paragraphs.map((text) => ({ type: "paragraph" as const, text })),
+    ...(checklist ? [{ type: "list" as const, items: checklist }] : []),
+  ],
+}));
+const ctaHref = `/contact?from=blog${cta.service ? `&service=${cta.service}` : ""}#enquiry`;
 ---
+
 <BaseLayout title={article.title} description={article.summary}>
   <Header />
   <main id="main">
     <article aria-labelledby="article-title">
-      <Section labelledby="article-title" class="border-b border-line" containerClass="space-y-6 md:space-y-9">
-        <nav aria-label="Breadcrumb" class="flex items-center justify-between gap-4 border-b border-line pb-2">
-          <a href="/blog" class="inline-flex min-h-11 items-center gap-2 text-label underline-offset-4 hover:underline">
-            <span aria-hidden="true">←</span> All articles
-          </a>
-          <span class="text-eyebrow text-fg-muted">{article.topic}</span>
-        </nav>
-        <PageLead id="article-title" title={article.title} intro={article.summary} variant="standard" />
-        <ArticleArtwork variant={article.artwork} />
-      </Section>
-
-      <Section class="border-b border-line" containerClass="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-12">
-        <aside class="order-last hidden lg:order-first lg:block">
-          <nav class="border-t border-line pt-4 lg:sticky lg:top-24" aria-label="In this article">
-            <p class="text-eyebrow text-fg-muted">In this article</p>
-            <ul class="mt-3 space-y-3">
-              {article.sections.map(({ title }, i) => (
-                <li><a href={`#section-${i + 1}`} class="text-label underline decoration-line underline-offset-4 hover:decoration-current">{title}</a></li>
-              ))}
-            </ul>
-          </nav>
-        </aside>
-        <div class="max-w-[740px] divide-y divide-line">
-          <p class="pb-7 text-pretty text-body-lg text-fg md:pb-9">{article.intro}</p>
-          {article.sections.map(({ title, paragraphs, checklist }, i) => (
-            <section class="scroll-mt-24 py-7 md:py-9" id={`section-${i + 1}`}>
-              <h2 class="text-h5 md:text-h3">{title}</h2>
-              <div class="mt-3 space-y-4 text-body text-fg-muted">
-                {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-                {checklist && <ul class="list-disc space-y-2 pl-5 marker:text-accent">
-                  {checklist.map((item) => <li class="pl-1">{item}</li>)}
-                </ul>}
-              </div>
-            </section>
-          ))}
-          <div class="pt-7 md:pt-9">
-            <div class="rounded-lg bg-surface-subtle px-5 py-6 md:px-7 md:py-7">
-              <p class="text-eyebrow text-fg-muted">Takeaway</p>
-              <p class="mt-3 text-pretty text-body-lg">{article.takeaway}</p>
-            </div>
-            <Button href={article.related.href} variant="secondary" class="mt-5 min-h-11">{article.related.label}</Button>
-          </div>
+      <header class="bg-canvas pt-(--section-relaxed)">
+        <div class="container-page flex flex-col gap-12">
+          <SectionHeading id="article-title" level={1} title={article.title} intro={article.summary} introSize="body-sm" />
+          <Artwork ratio="3/1" class="max-md:aspect-[3/2]">
+            <ArticleArtwork variant={article.artwork} />
+          </Artwork>
         </div>
-      </Section>
+      </header>
+
+      <div class="bg-canvas pt-(--section-normal) pb-(--section-relaxed)">
+        <div class="container-page">
+          <LongForm intro={article.intro} sections={sections} />
+        </div>
+      </div>
     </article>
 
-    <Section labelledby="related-articles" theme="surface">
-      <h2 id="related-articles" class="text-h5">Keep reading</h2>
-      <ul class="mt-4 max-w-[740px] space-y-2">
-        {otherArticles.map((other) => (
-          <li>
-            <a href={`/blog/${other.slug}`} class="group flex min-h-11 justify-between gap-3 rounded-md border border-line bg-surface p-4 text-label hover:border-line-strong">
-              <span class="underline-offset-4 group-hover:underline">{other.title}</span>
-              <span aria-hidden="true" class="text-fg-muted">↗</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <CtaPanel
+      title={cta.title}
+      lead={cta.lead}
+      primary={{ label: cta.label, href: ctaHref, source: "blog" }}
+      email={{ source: "blog" }}
+    />
   </main>
   <Footer />
 </BaseLayout>

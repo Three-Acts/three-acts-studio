@@ -1,56 +1,74 @@
 ---
 /**
- * Figma "Button" (28:42): Primary / Secondary / Link.
- * Medium (40px) for page CTAs, Small (32px) for nav and dense UI. Label 14/20 Medium, radius 8.
+ * Figma "Button/Standard" (28:42) — Type Primary / Secondary × State
+ * Default / Hover / Focus / Pressed / Disabled — and "Button/Large primary" (28:9).
  *
- * Add `data-enquiry` to any button/link to open the "Start a project" dialog.
+ * size   sm  32 tall, radius 4, 14px inline padding (Button/Standard as built; header, heroes, headings)
+ *        md  36 tall, radius 4 (the Standard spec height; use sparingly)
+ *        lg  44 tall, radius 8, 20px inline padding (Large primary; CTA panel + forms)
+ * Label 14/20 Medium. Renders <a> when `href` is set, otherwise <button>.
+ * Any extra attribute (data-enquiry, data-enquiry-link, aria-*) is passed through.
  */
 import type { HTMLAttributes } from "astro/types";
 
-type Variant = "primary" | "secondary" | "link" | "link-inverse";
-type Size = "sm" | "md";
+type Variant = "primary" | "secondary";
+type Size = "sm" | "md" | "lg";
 
-interface Props extends Omit<HTMLAttributes<"a">, "class"> {
+interface Props extends Omit<HTMLAttributes<"a">, "class" | "type"> {
   href?: string;
   variant?: Variant;
   size?: Size;
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
   class?: string;
-  type?: "button" | "submit";
 }
 
-const { href, variant = "primary", size = "md", class: className, type = "button", ...rest } = Astro.props;
+const {
+  href,
+  variant = "primary",
+  size = "sm",
+  type = "button",
+  disabled = false,
+  class: className,
+  ...rest
+} = Astro.props;
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-label select-none transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2";
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap text-label select-none transition-[background-color,border-color,color,box-shadow] duration-150 ease-out focus-visible:outline-hidden focus-visible:shadow-focus";
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3",
-  md: "h-10 px-4",
+  sm: "h-8 rounded-sm px-3.5",
+  md: "h-9 rounded-sm px-3.5",
+  lg: "h-11 rounded-md px-5",
 };
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-on-accent shadow-button hover:bg-accent-hover",
-  secondary:
-    "bg-surface text-fg border border-line-strong shadow-xs hover:bg-surface-subtle",
-  link: "min-h-11 px-0 text-fg underline-offset-4 decoration-1 hover:underline",
-  "link-inverse": "min-h-11 px-0 text-fg-inverse underline-offset-4 decoration-1 hover:underline",
+  primary: disabled
+    ? "border border-line bg-surface-subtle text-fg-muted"
+    : "bg-accent text-on-accent shadow-button hover:bg-accent-hover active:bg-accent-pressed",
+  secondary: disabled
+    ? "border border-line-default text-fg-muted"
+    : "border border-line-default bg-surface text-fg shadow-xs hover:bg-surface-subtle active:bg-surface-subtle focus-visible:border-accent",
 };
 
-const classes = [
-  base,
-  variant.startsWith("link") ? "" : sizes[size],
-  variants[variant],
-  className,
-].join(" ");
+const classes = [base, sizes[size], variants[variant], disabled && "cursor-not-allowed", className]
+  .filter(Boolean)
+  .join(" ");
 ---
 
 {
   href ? (
-    <a href={href} class={classes} {...rest}>
-      <slot />
-    </a>
+    disabled ? (
+      <a class={classes} aria-disabled="true" role="link" {...rest}>
+        <slot />
+      </a>
+    ) : (
+      <a href={href} class={classes} {...rest}>
+        <slot />
+      </a>
+    )
   ) : (
-    <button type={type} class={classes} {...(rest as HTMLAttributes<"button">)}>
+    <button type={type} class={classes} disabled={disabled} {...(rest as HTMLAttributes<"button">)}>
       <slot />
     </button>
   )

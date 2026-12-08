@@ -1,0 +1,37 @@
+---
+/**
+ * The Figma FAQ row (Home 453:3949, Services, FAQ page groups 588:4565…): a
+ * Section/Heading (Action right) in grid columns 1–2 and the FAQ items in
+ * columns 3–5, closed by a hairline under the last question. Stacks below 1024.
+ *
+ * size  h2 for a page section (Home, Services), h4 for the FAQ page groups.
+ * as    "div" inside a <Section> that already labels itself; "section" for a
+ *       labelled group of its own (FAQ page).
+ */
+import SectionHeading from "./SectionHeading.astro";
+import FaqList, { type Faq } from "./FaqList.astro";
+
+interface Props {
+  title: string;
+  id: string;
+  items: readonly Faq[];
+  open?: number[];
+  size?: "h2" | "h4";
+  as?: "div" | "section";
+  class?: string;
+}
+
+const { title, id, items, open = [], size = "h2", as: Tag = "div", class: className } = Astro.props;
+---
+
+<Tag
+  aria-labelledby={Tag === "section" ? id : undefined}
+  class:list={[
+    "grid grid-cols-1 gap-x-(--grid-gutter) lg:grid-cols-5 lg:gap-y-0",
+    size === "h4" ? "gap-y-4" : "gap-y-8",
+    className,
+  ]}
+>
+  <SectionHeading layout="action-right" size={size} id={id} title={title} class="lg:col-span-2" />
+  <FaqList items={items} open={open} class="border-b border-line lg:col-span-3" />
+</Tag>

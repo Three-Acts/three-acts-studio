@@ -1,9 +1,0 @@
----
-interface Props { direction?: "up-right" | "left"; class?: string }
-const { direction = "up-right", class: className } = Astro.props;
----
-<svg class:list={["inline-block size-4 shrink-0", className]} viewBox="0 0 24 24" fill="none"
-  stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"
-  aria-hidden="true" focusable="false">
-  <path d={direction === "left" ? "M19 12H5m6-6-6 6 6 6" : "M6 18 18 6M8 6h10v10"} />
-</svg>

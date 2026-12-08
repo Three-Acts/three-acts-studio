@@ -1,25 +1,49 @@
 ---
-import PageLead from "../components/ui/PageLead.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
+import HeroSurface from "../components/ui/HeroSurface.astro";
 import Section from "../components/ui/Section.astro";
-import Button from "../components/ui/Button.astro";
-import Showreel from "../components/showreel/Showreel.astro";
-import { services } from "../data/services";
+import SectionHeading from "../components/ui/SectionHeading.astro";
+import TextCard from "../components/ui/TextCard.astro";
+import CtaPanel from "../components/ui/CtaPanel.astro";
+import Process from "../components/home/Process.astro";
 
 const acts = [
   {
     title: "Find the real problem",
     body: "We start with what your customers need to do and what your team needs to manage. If a focused fix is enough, we’ll say so.",
+    art: "strategy",
   },
   {
     title: "Design and build together",
-    body: "You work with the people making the site. We share working previews so you can react while there’s still room to change things.",
+    body: "You work with the people making the site, with working previews while there’s still room to change things.",
+    art: "design-build",
   },
   {
     title: "Hand over a site you can run",
-    body: "We test the work, get it live and show you how to use it. If you’d rather hand off updates and fixes, we can discuss ongoing care.",
+    body: "We test the work, get it live and show you how to use it. Ongoing care is there if you want it.",
+    art: "launch-evolve",
+  },
+] as const;
+
+// Figma About › "What you can expect" (588:4030) — four Card/Text.
+const expectations = [
+  {
+    title: "Built under one roof",
+    body: "Strategy, design, front-end and back-end in one team, from first sketch to the systems behind it.",
+  },
+  {
+    title: "You work with the makers",
+    body: "No account layers. You talk directly to the people designing and building your site.",
+  },
+  {
+    title: "Focused, visible progress",
+    body: "Clear scope, short feedback loops and shared previews, so you always know where things stand.",
+  },
+  {
+    title: "Built around your business",
+    body: "Editing tools, integrations and dashboards when you need them, not templates.",
   },
 ];
 ---
@@ -30,58 +54,53 @@ const acts = [
 >
   <Header />
   <main id="main">
-    <Section labelledby="about-title" class="border-b border-line" containerClass="space-y-6 md:space-y-9">
-      <p class="border-b border-line pb-3 text-eyebrow uppercase text-fg-muted">About / The studio</p>
-      <PageLead id="about-title" title="One studio for the whole story." intro="Design and development belong in the same conversation." variant="editorial" />
-      <Showreel class="rounded-md" />
-    </Section>
+    <HeroSurface labelledby="about-title">
+      <SectionHeading
+        id="about-title"
+        level={1}
+        title="One studio. For the whole story."
+        intro="Design and development belong in the same conversation. We design, build and look after sites that customers and teams can both use."
+      />
+    </HeroSurface>
 
-    <Section labelledby="what-we-do" class="border-b border-line"
-      containerClass="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-12">
-      <p class="text-eyebrow uppercase text-fg-muted">What we do</p>
-      <div class="max-w-[740px] space-y-4">
-        <h2 id="what-we-do" class="text-balance text-h3 md:text-h2">We build sites that work on both sides of the screen.</h2>
-        <p class="text-pretty text-body-lg text-fg-muted">
-          For customers, that means finding the right product, getting a quote or making an enquiry without friction. For the people behind the site, it means adding work, changing a price or updating a page without calling a developer every time.
+    {/* "Both sides" (588:3775): title in columns 1–3, copy in columns 4–5 */}
+    <Section labelledby="both-sides-title" containerClass="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-6 lg:grid-cols-5">
+      <SectionHeading id="both-sides-title" title="Sites that work on both sides of the screen." class="lg:col-span-3 lg:max-w-(--container-text)" />
+      <div class="flex max-w-(--container-text) flex-col gap-6 lg:col-span-2">
+        <p class="text-body-lg text-pretty text-fg">
+          For customers, that means finding the right product, getting a quote or making an enquiry without friction. For the people behind the site, it means adding work, changing a price or updating a page without calling a developer.
         </p>
-        <p class="text-pretty text-body-lg text-fg-muted">
+        <p class="text-body text-pretty text-fg-muted">
           We design and build websites and online stores, move sites off platforms that no longer fit, and help teams keep their sites current and easier to find.
         </p>
       </div>
     </Section>
 
-    <Section theme="dark" labelledby="about-process-title">
-      <p class="text-eyebrow uppercase text-fg-muted">How we work</p>
-      <h2 id="about-process-title" class="mt-3 text-balance text-h3 md:text-h2">Three acts, from brief to handover.</h2>
-      <ol class="mt-8 grid gap-6 md:grid-cols-3">
-        {acts.map(({ title, body }, index) => (
-          <li class="min-w-0 rounded-md border border-line-strong bg-surface p-5 md:p-6">
-            <p class="font-mono text-label text-fg-muted">Act {["I", "II", "III"][index]}</p>
-            <h3 class="mt-5 text-h5">{title}</h3>
-            <p class="mt-2 text-body-sm text-fg-muted">{body}</p>
+    <Process
+      id="about-process"
+      title="Three acts, from brief to handover."
+      intro="Each act ends with something you can see and use."
+      steps={acts}
+    />
+
+    <Section labelledby="expect-title" containerClass="flex flex-col gap-10">
+      <SectionHeading layout="intro-right" id="expect-title" title="What you can expect." />
+      <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {expectations.map((item) => (
+          <li class="min-w-0">
+            <TextCard title={item.title} body={item.body} headingLevel={3} />
           </li>
         ))}
-      </ol>
+      </ul>
     </Section>
 
-    <Section labelledby="about-next" containerClass="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
-      <div>
-        <p class="text-eyebrow uppercase text-fg-muted">Next step</p>
-        <h2 id="about-next" class="mt-3 text-balance text-h3 md:text-h2">What should your site do better?</h2>
-        <p class="mt-3 max-w-[34rem] text-body-lg text-fg-muted">Tell us what you’d like to change. You don’t need a finished brief to get in touch.</p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <Button href="/contact#enquiry" class="min-h-11">Start a project</Button>
-          <Button href="/work" variant="secondary" class="min-h-11">Explore our work</Button>
-        </div>
-      </div>
-      <nav aria-label="Services" class="border-t border-line">
-        {services.map(({ title, slug }) => (
-          <a href={`/services/${slug}`} class="flex min-h-12 items-center justify-between gap-3 border-b border-line text-label underline-offset-4 hover:underline">
-            <span>{title}</span><span aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </nav>
-    </Section>
+    <CtaPanel
+      id="about-cta-title"
+      title={"Tell us what\nyou’re planning."}
+      lead="A few lines on what you’d like to change are enough. You don’t need a finished brief."
+      primary={{ label: "Start a project", href: "/contact?from=about#enquiry", source: "about" }}
+      email={{ source: "about" }}
+    />
   </main>
   <Footer />
 </BaseLayout>

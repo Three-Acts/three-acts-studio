@@ -1,0 +1,68 @@
+---
+/**
+ * Figma Service › Hero (581:3751): a Hug Section/Hero surface holding the page
+ * title (Section/Heading, Stacked, title only), then a 5-column body 24 below it:
+ * intro (Body, text/secondary) and two Standard buttons in columns 1–2, the
+ * service's wide art in columns 3–5.
+ *
+ * In the frame the art is drawn 811×338 in a 726×310 cell, pulled 38.5 left and
+ * 27.5 up so its window tops line up with the intro and its fade meets the cell
+ * bottom. Those proportions are kept as percentages of the cell, so the art
+ * scales with the grid; it is clipped a gutter past the content edge so it never
+ * leaves the panel at tablet widths. Below 1024 it follows the buttons at full width.
+ */
+import HeroSurface from "../ui/HeroSurface.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import Button from "../ui/Button.astro";
+import ServiceArt from "../ui/ServiceArt.astro";
+import type { ServiceSlug } from "../../data/services";
+
+interface Props {
+  slug: ServiceSlug;
+  title: string;
+  intro: string;
+  primary: { label: string; href: string };
+}
+
+const { slug, title, intro, primary } = Astro.props;
+---
+
+<HeroSurface labelledby="service-title" containerClass="flex flex-col gap-6">
+  <SectionHeading id="service-title" level={1} title={title} />
+  <div class="service-hero__body grid grid-cols-1 gap-y-8 lg:grid-cols-5 lg:gap-x-(--grid-gutter)">
+    <div class="flex flex-col gap-6 lg:col-span-2">
+      <p class="max-w-(--container-text) text-body text-pretty text-fg-muted">{intro}</p>
+      <div class="flex flex-wrap items-center gap-3 pt-4">
+        <Button href={primary.href} data-enquiry-link="service">{primary.label}</Button>
+        <Button href="/work" variant="secondary">See our work</Button>
+      </div>
+    </div>
+    <div class="service-hero__art min-w-0 lg:col-span-3">
+      <ServiceArt service={slug} eager />
+    </div>
+  </div>
+</HeroSurface>
+
+<style>
+  /* Unlayered, so it sizes the art over ServiceArt's own utility classes. */
+  .service-hero__art :global(img) {
+    pointer-events: none;
+    width: 100%;
+    max-width: 768px;
+    height: auto;
+    margin-inline: auto;
+  }
+  @media (width >= 64rem) {
+    /* Clip box = the container's padding edge (the panel edge below 1328). */
+    .service-hero__body {
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      overflow-x: clip;
+    }
+    .service-hero__art :global(img) {
+      width: calc(100% * 811.08 / 726.4);
+      max-width: none;
+      margin: calc(100% * -27.46 / 726.4) 0 0 calc(100% * -38.48 / 726.4);
+    }
+  }
+</style>

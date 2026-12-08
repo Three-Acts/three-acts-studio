@@ -1,7 +1,8 @@
 ---
 /**
- * Figma "Section" (48:10622). Theme alternates section rhythm:
- * default (white), surface (light grey), dark. Content goes in the 1280px container.
+ * Figma "Section/Wrapper" (48:10622) — Theme Default / Surface / Dark.
+ * Block padding container/padding-block/relaxed (64 / 80 / 96); content in the
+ * 1264 page container. Theme remaps the semantic colours for everything inside.
  */
 interface Props {
   id?: string;
@@ -11,7 +12,7 @@ interface Props {
   labelledby?: string;
 }
 
-const { id, theme = "default", class: className = "", containerClass = "", labelledby } = Astro.props;
+const { id, theme = "default", class: className, containerClass, labelledby } = Astro.props;
 ---
 
 <section

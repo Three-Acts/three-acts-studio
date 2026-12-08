@@ -1,29 +1,25 @@
 ---
 import PolicyLayout from "../components/legal/PolicyLayout.astro";
+import PolicySection from "../components/legal/PolicySection.astro";
 import { site } from "../data/site";
 ---
-<PolicyLayout title="Privacy notice" intro="How Three Acts handles project enquiries and optional analytics on threeacts.dev.">
-  <section>
-    <h2>Who to contact</h2>
+<PolicyLayout title="Privacy notice." intro="How Three Acts handles project enquiries and optional analytics on threeacts.dev.">
+  <PolicySection id="who-to-contact" title="Who to contact.">
     <p>Three Acts operates this site and handles the enquiries you send to us. For privacy questions or requests, email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
-  </section>
-  <section>
-    <h2>Project enquiries</h2>
-    <p>When you use the form, we receive your name, email address and message so we can respond and discuss your request. You can also share a company or website and select a service. The form sends the page path and a short label for where you opened it, such as the footer or a service page.</p>
-    <p>The form needs a name, email address and message to submit. The other fields are optional. If you email us instead, we receive the information you include in your email. Please don’t include passwords, payment card details or sensitive personal information.</p>
-  </section>
-  <section>
-    <h2>Who handles the information</h2>
+  </PolicySection>
+  <PolicySection id="project-enquiries" title="Project enquiries.">
+    <p>When you use the form, we receive your name, email address and message so we can respond and discuss your request. You can also select a service. The form sends the page path and a short label for where you opened it, such as the footer or a service page.</p>
+    <p>The form needs a name, email address and message to submit. Choosing a service is optional. If you email us instead, we receive the information you include in your email. Please don’t include passwords, payment card details or sensitive personal information.</p>
+  </PolicySection>
+  <PolicySection id="who-handles-it" title="Who handles it.">
     <p>Our hosting and email providers help us run the site and deliver messages. Form submissions are delivered to our inbox, not added to a separate enquiries database. The inbox and email providers still hold email records. You can ask us about retention for a specific enquiry.</p>
     <p>Hosting, email and optional analytics services may process information outside South Africa. Contact us if you want details about service providers or transfers relevant to your information.</p>
-  </section>
-  <section>
-    <h2>Optional analytics</h2>
+  </PolicySection>
+  <PolicySection id="optional-analytics" title="Optional analytics.">
     <p>Google analytics tags load only if you choose to allow analytics. They help us see which pages and actions people use. The website does not send enquiry names, email addresses or messages as analytics events. See <a href="/cookies">Cookies &amp; analytics</a> to learn what is stored and change your choice.</p>
-  </section>
-  <section>
-    <h2>Your choices and rights</h2>
+  </PolicySection>
+  <PolicySection id="your-rights" title="Your rights.">
     <p>You can ask to access or correct personal information we hold, request deletion where applicable, or object to certain processing. Email <a href={`mailto:${site.email}`}>{site.email}</a>. We may need to confirm your identity before acting on a request.</p>
     <p>You can also contact the <a href="https://inforegulator.org.za/contact-us/">Information Regulator of South Africa</a> or send a POPIA complaint to <a href="mailto:POPIAComplaints@inforegulator.org.za">POPIAComplaints@inforegulator.org.za</a>.</p>
-  </section>
+  </PolicySection>
 </PolicyLayout>

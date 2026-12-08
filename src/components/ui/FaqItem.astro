@@ -1,0 +1,57 @@
+---
+/**
+ * Figma "Section/FAQ item" (28:175) — State Closed / Hover / Focus / Open.
+ * A native <details> disclosure: keyboard and screen-reader support for free,
+ * several items can be open at once, find-in-page opens matching answers.
+ *
+ * Hairline top (border/subtle), 24px block padding, question H5 with a +/– mark,
+ * answer Body text/secondary (≤ 640, 48px right padding). Hover tints the row
+ * surface/subtle; focus shows the focus ring. Opening animates height + opacity
+ * over 200ms ease-out and is instant with prefers-reduced-motion.
+ */
+interface Props {
+  question: string;
+  answer: string;
+  open?: boolean;
+  class?: string;
+}
+
+const { question, answer, open = false, class: className } = Astro.props;
+// Keep numeric ranges ("3–6 weeks") on one line without touching the copy itself.
+const answerParts = answer.split(/(\d+–\d+)/);
+---
+
+<details class:list={["faq-item group border-t border-line", className]} open={open}>
+  <summary
+    class="flex cursor-pointer list-none items-center gap-6 py-6 text-h5 text-fg transition-[background-color,padding] duration-200 ease-out select-none group-open:pb-3 hover:bg-surface-subtle focus-visible:outline-hidden focus-visible:shadow-focus motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
+  >
+    <span class="min-w-0 flex-1">{question}</span>
+    <span aria-hidden="true" class="w-4 shrink-0 text-center text-h5 text-fg-muted">
+      <span class="group-open:hidden">+</span><span class="hidden group-open:inline">–</span>
+    </span>
+  </summary>
+  <div class="pr-12 pb-6">
+    <p class="max-w-(--container-text) text-body text-fg-muted">{answerParts.map((part, i) => (i % 2 ? <span class="whitespace-nowrap">{part}</span> : part))}</p>
+  </div>
+</details>
+
+<style>
+  .faq-item::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow-y: clip;
+    transition:
+      block-size 200ms ease-out,
+      opacity 200ms ease-out,
+      content-visibility 200ms allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item::details-content {
+      transition: none;
+    }
+  }
+</style>

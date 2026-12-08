@@ -1,44 +1,52 @@
 ---
-import PageLead from "../../components/ui/PageLead.astro";
+/**
+ * Figma "Blog — /blog" (433:1763): Hero surface Hug (655:17589) · Articles
+ * (590:3697) — Card/Portfolio two-up (628 + 8 + 628), each with its inline
+ * illustration in a 3/2 Media/Artwork, 48px under the hero · CTA panel (606:3846).
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
 import Footer from "../../components/site/Footer.astro";
-import Section from "../../components/ui/Section.astro";
+import HeroSurface from "../../components/ui/HeroSurface.astro";
+import SectionHeading from "../../components/ui/SectionHeading.astro";
+import PortfolioCard from "../../components/ui/PortfolioCard.astro";
+import CtaPanel from "../../components/ui/CtaPanel.astro";
 import ArticleArtwork from "../../components/blog/ArticleArtwork.astro";
 import { articles } from "../../data/blog";
-
-const description = "Practical writing from Three Acts on building, moving and looking after websites.";
 ---
-<BaseLayout title="Blog" description={description}>
+
+<BaseLayout title="Blog" description="Notes from the Three Acts studio: practical ideas for making your site easier to use and easier to run.">
   <Header />
   <main id="main">
-    <Section labelledby="blog-title" class="border-b border-line" containerClass="space-y-6 md:space-y-9">
-      <div class="border-b border-line pb-3">
-        <p class="text-eyebrow text-fg-muted">From the studio</p>
-      </div>
-      <PageLead id="blog-title" title="Blog" intro="Practical ideas for making your site easier to use and easier to run." variant="index" />
-    </Section>
+    <HeroSurface labelledby="blog-title">
+      <SectionHeading
+        id="blog-title"
+        level={1}
+        title="Notes from the studio."
+        intro="Practical ideas for making your site easier to use and easier to run."
+      />
+    </HeroSurface>
 
-    <Section labelledby="articles-title">
-      <h2 id="articles-title" class="sr-only">Articles</h2>
-      <ul class="grid gap-8 md:grid-cols-2 lg:gap-10">
-        {articles.map((article) => (
-          <li class="min-w-0">
-            <article class="h-full">
-              <a href={`/blog/${article.slug}`} class="group block h-full rounded-lg border border-line bg-canvas p-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:p-4" aria-labelledby={`title-${article.slug}`}>
+    <section aria-label="Articles" class="bg-canvas pt-(--section-tight) pb-(--section-relaxed)">
+      <div class="container-page">
+        <div class="grid grid-cols-1 gap-x-2 gap-y-6 md:grid-cols-2">
+          {
+            articles.map((article) => (
+              <PortfolioCard href={`/blog/${article.slug}`} headingLevel={2} title={article.title} summary={article.summary}>
                 <ArticleArtwork variant={article.artwork} />
-                <div class="space-y-3 px-2 pt-5 pb-3 md:px-3">
-                  <p class="text-eyebrow text-fg-muted">{article.topic}</p>
-                  <h3 id={`title-${article.slug}`} class="text-balance text-h5 underline-offset-4 group-hover:underline md:text-h3">{article.title}</h3>
-                  <p class="max-w-[43ch] text-pretty text-body text-fg-muted">{article.summary}</p>
-                  <p class="pt-1 text-label" aria-hidden="true">Read article <span class="text-fg-muted">↗</span></p>
-                </div>
-              </a>
-            </article>
-          </li>
-        ))}
-      </ul>
-    </Section>
+              </PortfolioCard>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <CtaPanel
+      title={"Want help with\nyour own site?"}
+      lead="If one of these notes sounds familiar, tell us about your site."
+      primary={{ label: "Start a project", href: "/contact?from=blog#enquiry", source: "blog" }}
+      email={{ source: "blog" }}
+    />
   </main>
   <Footer />
 </BaseLayout>

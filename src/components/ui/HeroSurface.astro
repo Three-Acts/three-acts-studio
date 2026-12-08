@@ -1,0 +1,50 @@
+---
+/**
+ * Figma "Section/Hero surface" (615:3870) — Height Full / Hug.
+ * A surface/subtle panel directly under the header, inset 16px left/right/bottom,
+ * radius 8. The section itself has no block padding.
+ *
+ * hug   top padding relaxed + tight (96 + 48 at desktop → title at y 212 under the
+ *       68px header), bottom padding tight (48).
+ * full  fills the viewport below the header (800 at 1440×900), content
+ *       bottom-aligned 48 above the panel edge.
+ *
+ * Content sits in the 1264 page container, so at 1440 it lines up with x 88.
+ */
+interface Props {
+  height?: "full" | "hug";
+  id?: string;
+  labelledby?: string;
+  class?: string;
+  containerClass?: string;
+}
+
+const { height = "hug", id, labelledby, class: className, containerClass } = Astro.props;
+---
+
+<section id={id} aria-labelledby={labelledby} class:list={["hero-surface", className]}>
+  <div class:list={["hero-surface__panel rounded-md bg-surface-subtle text-fg", height === "full" ? "is-full" : "is-hug"]}>
+    <div class:list={["container-page", containerClass]}>
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-surface {
+    padding: 0 var(--panel-inset) var(--panel-inset);
+  }
+  .hero-surface__panel {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--section-tight);
+  }
+  .is-hug {
+    padding-top: calc(var(--section-relaxed) + var(--section-tight));
+  }
+  .is-full {
+    justify-content: flex-end;
+    min-height: calc(100svh - var(--header-h) - 2 * var(--panel-inset));
+    padding-top: var(--section-relaxed);
+  }
+</style>

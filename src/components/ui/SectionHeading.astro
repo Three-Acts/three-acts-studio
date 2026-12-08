@@ -1,0 +1,100 @@
+---
+/**
+ * Figma "Section/Heading" (700:66) — Layout Stacked / Action right / Intro right.
+ * Replaces the old SectionHeader + PageLead.
+ *
+ * stacked       title, 8px, intro (≤ 640), then 40px to the actions row (12px gaps).
+ *               Used for page heroes and the case-study / article / policy / 404 headings.
+ * action-right  title on the left, actions slot on the right edge. Sits in grid
+ *               columns 1–2 beside FAQ items or policy copy (the parent sets the width).
+ * intro-right   title (≤ 640) on the left, short intro (360, Body-sm) on the right.
+ *
+ * Style ≠ semantics: `level` picks the element (h1 for a page heading), `size`
+ * picks the text style (H2 default; H4 for FAQ groups and policy sections).
+ * `introSize` follows the frame: Body in hero surfaces, Body-sm on case study /
+ * article / contact, Body-lg on policy and 404 (defaults: Body; Body-sm for intro-right).
+ * Titles render through TitleText ("\n" = a line break from 768 up; below 1280
+ * sentences stay whole and lines are balanced; desktop wraps as in Figma).
+ */
+import TitleText from "./TitleText.astro";
+
+interface Props {
+  title: string;
+  intro?: string;
+  layout?: "stacked" | "action-right" | "intro-right";
+  id?: string;
+  level?: 1 | 2 | 3 | 4;
+  size?: "h2" | "h4";
+  introSize?: "body-lg" | "body" | "body-sm";
+  class?: string;
+}
+
+const {
+  title,
+  intro,
+  layout = "stacked",
+  id,
+  level = 2,
+  size = "h2",
+  introSize = layout === "intro-right" ? "body-sm" : "body",
+  class: className,
+} = Astro.props;
+
+const Heading = `h${level}` as "h1" | "h2" | "h3" | "h4";
+const hasActions = Astro.slots.has("actions");
+
+const titleClass = size === "h4" ? "text-h4" : "text-h2";
+const introClass = { "body-lg": "text-body-lg", body: "text-body", "body-sm": "text-body-sm" }[introSize];
+---
+
+{
+  layout === "stacked" && (
+    <div class:list={["flex flex-col gap-6", className]}>
+      <div class="flex flex-col gap-2">
+        <Heading id={id} class:list={[titleClass, "max-xl:text-balance text-fg"]}>
+          <TitleText title={title} />
+        </Heading>
+        {intro && <p class:list={[introClass, "max-w-(--container-text) text-pretty text-fg-muted"]}>{intro}</p>}
+      </div>
+      {hasActions && (
+        <div class="flex flex-wrap items-center gap-3 pt-4">
+          <slot name="actions" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+{
+  layout === "action-right" && (
+    <div class:list={["flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6", className]}>
+      <div class="flex flex-col gap-2">
+        <Heading id={id} class:list={[titleClass, "max-xl:text-balance text-fg"]}>
+          <TitleText title={title} />
+        </Heading>
+        {intro && <p class:list={[introClass, "max-w-(--container-text) text-pretty text-fg-muted"]}>{intro}</p>}
+      </div>
+      {hasActions && (
+        <div class="flex shrink-0 flex-wrap items-center gap-3">
+          <slot name="actions" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+{
+  layout === "intro-right" && (
+    <div class:list={["flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8", className]}>
+      <Heading id={id} class:list={[titleClass, "max-w-(--container-text) max-xl:text-balance text-fg"]}>
+        <TitleText title={title} />
+      </Heading>
+      {intro && <p class:list={[introClass, "max-w-[360px] text-pretty text-fg-muted lg:w-[360px] lg:shrink-0"]}>{intro}</p>}
+      {hasActions && (
+        <div class="flex flex-wrap items-center gap-3">
+          <slot name="actions" />
+        </div>
+      )}
+    </div>
+  )
+}

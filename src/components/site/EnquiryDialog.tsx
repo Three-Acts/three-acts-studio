@@ -26,9 +26,15 @@ const steps = [
 const HASH = "#start-project";
 
 /**
- * The "Start a project" dialog. Mounted once per page; any element with `data-enquiry`
- * opens it (the links lead to /contact when JS is unavailable).
- * Deep link: /#start-project.
+ * The "Start a project" form. Two modes:
+ * - `inline` — the Contact page form (Figma Contact 634:4669, columns 3–5). Prefills the
+ *   topic from `?service=<slug>` and the analytics source from `?from=<source>`.
+ * - dialog (default) — mounted once on Home; any element with `data-enquiry` opens it
+ *   (the links lead to /contact when JS is unavailable). Deep link: /#start-project.
+ *
+ * Fields follow the Figma form components: Form/Input (435:43), Form/Textarea (435:49)
+ * and Form/Topic chip (435:59); the submit is Button/Large primary (28:9).
+ * Submits JSON to `endpoint`; without one it opens a pre-filled email draft instead.
  */
 export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, inline = false }: Props) {
   const [open, setOpen] = useState(false);
@@ -36,6 +42,7 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
   const [selected, setSelected] = useState<string[]>([]);
   const [firstName, setFirstName] = useState("");
   const returnFocus = useRef<HTMLElement | null>(null);
+  const statusRef = useRef<HTMLParagraphElement | null>(null);
   const source = useRef(inline ? "contact" : "unknown");
   const topicsId = useId();
   const submissionPending = useRef(false);
@@ -82,6 +89,13 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
     };
   }, [openFrom, inline]);
 
+  const done = status === "sent" || status === "mailto";
+
+  // Inline: the form is replaced by the confirmation, so move focus to it.
+  useEffect(() => {
+    if (inline && done) statusRef.current?.focus();
+  }, [inline, done]);
+
   const onOpenChange = (next: boolean) => {
     setOpen(next);
     if (!next && window.location.hash === HASH) {
@@ -100,7 +114,7 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
     const payload = {
       name,
       email: String(values.email ?? "").trim(),
-      company: String(values.company ?? "").trim(),
+      company: "", // field removed from the form; kept so the endpoint contract is unchanged
       topics: selected,
       message: String(values.message ?? "").trim(),
       source: source.current,
@@ -114,7 +128,6 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
         payload.message,
         "",
         payload.topics.length ? `Looking for: ${payload.topics.join(", ")}` : "",
-        payload.company ? `Company / website: ${payload.company}` : "",
         "",
         `— ${payload.name} (${payload.email})`,
       ]
@@ -149,33 +162,32 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
     }
   };
 
-  const done = status === "sent" || status === "mailto";
-
   const fields = (
     <>
       {done ? (
-        <ol className={inline ? "flex flex-col gap-5" : "flex flex-col gap-5 md:hidden"}>
-          {steps.map((s, i) => (
-            <Step key={s.title} index={i + 1} {...s} />
+        <ol className={inline ? "flex flex-col gap-4" : "flex flex-col gap-4 md:hidden"}>
+          {steps.map((s) => (
+            <Step key={s.title} {...s} />
           ))}
         </ol>
       ) : (
         <Form method="post" onFormSubmit={(values) => submit(values as Record<string, unknown>)}>
-          <fieldset disabled={!ready} className="flex min-w-0 flex-col gap-5" onFocusCapture={() => {
+          <fieldset disabled={!ready} className="flex min-w-0 flex-col gap-6" onFocusCapture={() => {
             if (started.current) return;
             started.current = true;
             trackEnquiry("enquiry_form_start", source.current);
           }}>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <Field.Root name="name" className="flex flex-col gap-1.5">
-                <Field.Label className="text-label">Your name</Field.Label>
+            {/* Form/Input × 2 — Your name | Email */}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-(--grid-gutter)">
+              <Field.Root name="name" className={fieldClass}>
+                <Field.Label className={labelClass}>Your name</Field.Label>
                 <Field.Control required autoComplete="name" maxLength={120} className={inputClass} />
                 <Field.Error match="valueMissing" className={errorClass}>
                   Please add your name.
                 </Field.Error>
               </Field.Root>
-              <Field.Root name="email" className="flex flex-col gap-1.5">
-                <Field.Label className="text-label">Email</Field.Label>
+              <Field.Root name="email" className={fieldClass}>
+                <Field.Label className={labelClass}>Email</Field.Label>
                 <Field.Control required type="email" autoComplete="email" maxLength={254} inputMode="email" className={inputClass} />
                 <Field.Error match="valueMissing" className={errorClass}>
                   We need an email to reply to.
@@ -186,17 +198,9 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
               </Field.Root>
             </div>
 
-            <Field.Root name="company" className="flex flex-col gap-1.5">
-              <Field.Label className="text-label">
-                Company or current website <span className="font-normal text-fg-muted">(optional)</span>
-              </Field.Label>
-              <Field.Control autoComplete="organization" maxLength={160} className={inputClass} />
-            </Field.Root>
-
+            {/* Form/Topic chip — optional, several can be selected */}
             <div className="flex flex-col gap-2">
-              <p id={topicsId} className="text-label">
-                What can we help with? <span className="font-normal text-fg-muted">(optional)</span>
-              </p>
+              <p id={topicsId} className={labelClass}>What can we help with?</p>
               <CheckboxGroup
                 aria-labelledby={topicsId}
                 value={selected}
@@ -204,30 +208,22 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
                 className="flex flex-wrap gap-2"
               >
                 {topics.map((t) => (
-                  <Checkbox.Root
-                    key={t}
-                    value={t}
-                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-body-sm text-fg transition-colors hover:border-line-strong data-[checked]:border-fg data-[checked]:bg-fg data-[checked]:text-canvas"
-                  >
-                    <Checkbox.Indicator className="flex data-[unchecked]:hidden">
-                      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </Checkbox.Indicator>
+                  <Checkbox.Root key={t} value={t} className={chipClass}>
                     {t}
                   </Checkbox.Root>
                 ))}
               </CheckboxGroup>
             </div>
 
-            <Field.Root name="message" className="flex flex-col gap-1.5">
-              <Field.Label className="text-label">Tell us about it</Field.Label>
+            {/* Form/Textarea */}
+            <Field.Root name="message" className={fieldClass}>
+              <Field.Label className={labelClass}>Tell us about it</Field.Label>
               <Field.Control
                 required
                 render={<textarea rows={4} />}
                 maxLength={4000}
-                placeholder="What are you building, and when would you like it live?"
-                className={`${inputClass} h-auto min-h-28 resize-y py-2.5`}
+                placeholder="What would you like to build or change?"
+                className={`${inputClass} h-30 min-h-30 resize-y py-3`}
               />
               <Field.Error match="valueMissing" className={errorClass}>
                 A sentence or two is enough.
@@ -241,29 +237,21 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
             </Field.Root>
 
             {status === "error" && (
-              <p role="alert" className="rounded-md bg-[#fef2f2] px-3 py-2 text-body-sm text-[#991b1b]">
+              <p role="alert" className="rounded-md bg-danger-subtle px-4 py-3 text-body-sm text-danger">
                 Something went wrong sending that. Please try again, or email us at{" "}
-                <a className="underline" href={`mailto:${email}`} data-enquiry-email={source.current}>
+                <a className="underline underline-offset-2" href={`mailto:${email}`} data-enquiry-email={source.current}>
                   {email}
                 </a>
                 .
               </p>
-        )}
+            )}
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
-              <button
-                type="submit"
-                disabled={status === "submitting"}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 text-label text-on-accent shadow-button transition-colors hover:bg-accent-hover disabled:opacity-70"
-              >
+            <div>
+              {/* Button/Large primary. Without an endpoint the label says what happens. */}
+              <button type="submit" disabled={status === "submitting"} className={submitClass}>
                 {status === "submitting" ? "Sending…" : endpoint ? "Send enquiry" : "Open email draft"}
-                <span aria-hidden="true">→</span>
               </button>
-              <p className="text-body-sm text-fg-muted">{endpoint ? "No obligation." : "Your email app opens. Send the draft there."}</p>
             </div>
-            <p className="text-body-sm text-fg-muted">We use your details to respond to your enquiry. See our{" "}
-              <a href="/privacy" className="underline underline-offset-4">Privacy notice</a>.
-            </p>
           </fieldset>
         </Form>
       )}
@@ -272,15 +260,24 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
 
   if (inline) {
     return (
-      <div className="flex flex-col gap-5">
-        <h2 className="text-h3">Start a project</h2>
-        {done && (
-          <p role="status" className="text-body-sm">
-            {status === "sent"
-              ? `${firstName ? `Thanks, ${firstName}. ` : ""}Your enquiry was submitted.`
-              : "Your email draft is ready. Send it from your email app, or use the email address on this page."}
-          </p>
-        )}
+      <div className="flex flex-col gap-6">
+        <p
+          ref={statusRef}
+          role="status"
+          tabIndex={-1}
+          className={done ? "text-h5 text-fg outline-hidden" : "sr-only"}
+        >
+          {status === "sent" && `${firstName ? `Thanks, ${firstName}. ` : ""}Your enquiry is with us.`}
+          {status === "mailto" && (
+            <>
+              Your email draft is ready. Send it from your email app, or email us at{" "}
+              <a className="underline underline-offset-4" href={`mailto:${email}`} data-enquiry-email={source.current}>
+                {email}
+              </a>
+              .
+            </>
+          )}
+        </p>
         {fields}
       </div>
     );
@@ -292,13 +289,13 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
         <Dialog.Backdrop className="fixed inset-0 z-[90] bg-[rgb(12_16_20/0.48)] backdrop-blur-[2px] transition-opacity duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
         <Dialog.Popup
           finalFocus={returnFocus}
-          className="fixed inset-x-0 bottom-0 z-[91] flex max-h-[92dvh] flex-col overflow-y-auto rounded-t-md bg-canvas text-fg shadow-2xl outline-none transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:translate-y-6 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-6 data-[starting-style]:opacity-0 motion-reduce:transition-none sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[min(760px,92dvh)] sm:w-[min(880px,calc(100vw-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-md sm:data-[ending-style]:-translate-y-[calc(50%-12px)] sm:data-[starting-style]:-translate-y-[calc(50%-12px)]"
+          className="fixed inset-x-0 bottom-0 z-[91] flex max-h-[92dvh] flex-col overflow-y-auto rounded-t-md bg-canvas text-fg shadow-2xl outline-none transition-[transform,opacity] duration-300 ease-wipe data-[ending-style]:translate-y-6 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-6 data-[starting-style]:opacity-0 motion-reduce:transition-none sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[min(760px,92dvh)] sm:w-[min(880px,calc(100vw-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-md sm:data-[ending-style]:-translate-y-[calc(50%-12px)] sm:data-[starting-style]:-translate-y-[calc(50%-12px)]"
         >
           <div className="grid grid-cols-1 md:grid-cols-[1fr_300px]">
             <div className="flex flex-col gap-6 p-6 sm:p-8">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-2">
-                  <Dialog.Title className="text-h3">{done ? "Thank you." : "Start a project"}</Dialog.Title>
+                  <Dialog.Title className="text-h3">{done ? "Thank you." : "Start a project."}</Dialog.Title>
                   <Dialog.Description className="text-body-sm text-fg-muted">
                     {status === "sent" &&
                       `${firstName ? `Thanks, ${firstName} — ` : ""}your enquiry is with us. We’ll reply within two working days.`}
@@ -317,7 +314,7 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
                 </div>
                 <Dialog.Close
                   aria-label="Close"
-                  className="-mt-1 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface-subtle hover:text-fg"
+                  className="-mt-1 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface-subtle hover:text-fg focus-visible:outline-hidden focus-visible:shadow-focus"
                 >
                   <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                     <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -329,13 +326,13 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
             </div>
 
             <aside
-              aria-label="What happens next"
-              className="hidden flex-col gap-5 border-l border-line bg-surface-subtle p-6 sm:p-8 md:flex"
+              aria-labelledby={`${topicsId}-next`}
+              className="hidden flex-col gap-4 border-l border-line bg-surface-subtle p-6 sm:p-8 md:flex"
             >
-              <p className="text-eyebrow text-fg-muted uppercase">What happens next</p>
-              <ol className="flex flex-col gap-5">
-                {steps.map((s, i) => (
-                  <Step key={s.title} index={i + 1} {...s} />
+              <h3 id={`${topicsId}-next`} className="text-h6 text-fg">What happens next</h3>
+              <ol className="flex flex-col gap-4">
+                {steps.map((s) => (
+                  <Step key={s.title} {...s} />
                 ))}
               </ol>
             </aside>
@@ -346,23 +343,23 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, 
   );
 }
 
-function Step({ index, title, body }: { index: number; title: string; body: string }) {
+function Step({ title, body }: { title: string; body: string }) {
   return (
-    <li className="flex gap-3">
-      <span
-        aria-hidden="true"
-        className="flex size-[22px] shrink-0 items-center justify-center rounded-full border border-line-strong/40 font-mono text-[11px] text-fg"
-      >
-        {index}
-      </span>
-      <span className="flex flex-col gap-1">
-        <span className="text-label">{title}</span>
-        <span className="text-body-sm text-fg-muted">{body}</span>
-      </span>
+    <li className="flex flex-col gap-1">
+      <span className="text-label text-fg">{title}</span>
+      <span className="text-body-sm text-fg-muted">{body}</span>
     </li>
   );
 }
 
+/* Figma form components (435:43 / 435:49 / 435:59): label row 8px above a 40px field. */
+const fieldClass = "flex min-w-0 flex-col gap-2";
+const labelClass = "text-label text-fg";
 const inputClass =
-  "h-10 w-full rounded-md border border-line bg-surface px-3 text-body text-fg shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-fg-muted/70 hover:border-line-strong/60 focus:border-accent focus:ring-3 focus:ring-accent/15 data-[invalid]:border-[#b91c1c]";
-const errorClass = "text-body-sm text-[#b91c1c]";
+  "h-10 w-full rounded-md border border-line-field bg-surface px-4 text-body text-fg shadow-xs outline-hidden transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-fg-muted hover:border-line-strong focus:border-accent focus:shadow-focus data-[invalid]:border-danger motion-reduce:transition-none";
+const errorClass = "text-body-sm text-danger";
+const chipClass =
+  "inline-flex h-8 cursor-pointer items-center rounded-full bg-surface-field px-3 text-body-sm whitespace-nowrap text-fg transition-colors duration-150 ease-out select-none hover:bg-surface-strong focus-visible:outline-hidden focus-visible:shadow-focus data-[checked]:bg-fg data-[checked]:text-fg-inverse motion-reduce:transition-none";
+/* Mirrors ui/Button.astro size="lg" variant="primary" (Button/Large primary). */
+const submitClass =
+  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-accent px-5 text-label whitespace-nowrap text-on-accent shadow-button transition-[background-color,box-shadow] duration-150 ease-out select-none hover:bg-accent-hover focus-visible:outline-hidden focus-visible:shadow-focus active:bg-accent-pressed disabled:cursor-progress disabled:opacity-70";
