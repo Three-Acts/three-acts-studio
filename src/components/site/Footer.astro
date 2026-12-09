@@ -32,7 +32,7 @@ const policyLinks = [
   { title: "Cookies", href: "/cookies" },
 ];
 
-const link = "inline-flex min-h-11 items-center text-label text-fg decoration-1 underline-offset-4 hover:underline";
+const link = "inline-flex min-h-11 items-center text-label text-fg";
 const heading = "pb-2 text-eyebrow text-white/75";
 ---
 
@@ -86,7 +86,7 @@ const heading = "pb-2 text-eyebrow text-white/75";
           {
             policyLinks.map(({ href, title }) => (
               <li>
-                <a href={href} class="inline-flex min-h-11 items-center text-body-sm text-fg decoration-1 underline-offset-4 hover:underline">
+                <a href={href} class="inline-flex min-h-11 items-center text-body-sm text-fg">
                   {title}
                 </a>
               </li>
@@ -97,7 +97,7 @@ const heading = "pb-2 text-eyebrow text-white/75";
       <button
         data-analytics-toggle
         type="button"
-        class="hidden min-h-11 cursor-pointer items-center text-body-sm text-fg decoration-1 underline-offset-4 hover:underline"
+        class="hidden min-h-11 cursor-pointer items-center text-body-sm text-fg"
         aria-expanded="false"
         aria-controls="analytics-options"
       >

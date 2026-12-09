@@ -2,7 +2,7 @@
 /**
  * Figma "Work — /work" (433:1519): Hero surface Hug (655:17553) · Projects
  * (584:3866) — one Card/Portfolio Variant2 strip per project, 48px under the
- * hero, 64px apart · CTA panel (584:4193).
+ * hero, 64px apart, each a full-bleed scroll area · CTA panel (584:4193).
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
@@ -26,8 +26,10 @@ import { caseStudies, caseHref } from "../../data/work";
       />
     </HeroSurface>
 
+    <!-- Full width: each strip's scroll area runs to both viewport edges and
+         pads its covers in to the page column; titles sit in the column. -->
     <section aria-label="Projects" class="bg-canvas pt-(--section-tight) pb-(--section-relaxed)">
-      <div class="container-page flex flex-col gap-16">
+      <div class="flex flex-col gap-16">
         {
           caseStudies.map((study, i) => (
             <PortfolioCard

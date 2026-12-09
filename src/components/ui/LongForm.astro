@@ -6,7 +6,7 @@
  * One centred 640 column. An optional lead paragraph, then sections 48 apart.
  * Each section is a subhead (H3 text style, rendered as h2 under the page h1)
  * with 16 below it, then its paragraphs and lists 24 apart. Paragraphs and list
- * items are Body-lg in text/primary. Lists put 16 between items; each item has
+ * items are Body (16/26 at desktop) in text/primary. Lists put 16 between items; each item has
  * an 8-wide bullet cell, one line tall, holding a 6px accent dot, then 16 to
  * the text.
  *
@@ -23,7 +23,7 @@ interface Props {
 const { intro, sections, class: className } = Astro.props;
 ---
 
-<div class:list={["mx-auto flex max-w-(--container-text) flex-col gap-12 text-body-lg text-fg", className]}>
+<div class:list={["mx-auto flex max-w-(--container-text) flex-col gap-12 text-body text-fg", className]}>
   {intro && <p class="text-pretty">{intro}</p>}
   {
     sections.map(({ heading, blocks }) => (
