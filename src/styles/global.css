@@ -339,8 +339,8 @@
   body {
     @apply bg-canvas text-fg font-sans text-body antialiased;
     font-feature-settings: "cv11", "ss01";
-    /* Full-bleed strips (Card/Portfolio Variant2) reach the viewport edge
-       without a horizontal page scrollbar; clip keeps position: sticky working. */
+    /* Guard: nothing full-bleed can add a horizontal page scrollbar. The Work
+       strips scroll inside their own viewport; clip keeps position: sticky working. */
     overflow-x: clip;
   }
   ::selection {

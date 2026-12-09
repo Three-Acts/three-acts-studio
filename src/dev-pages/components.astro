@@ -21,11 +21,10 @@ import Process from "../components/home/Process.astro";
 import ArticleArtwork from "../components/blog/ArticleArtwork.astro";
 import { homeFaqs, faqGroups } from "../data/faq";
 import dotBoard from "../assets/graphics/404-dot-board.svg";
-import designingMinds from "../assets/work/designing-minds-hero.png";
-import richardJames from "../assets/work/richard-james-gallery.png";
-import preflightAgents from "../assets/work/preflight-agents.png";
-import preflightApproval from "../assets/work/preflight-approval-framed.png";
-import preflightPlan from "../assets/work/preflight-content-plan.png";
+import { caseStudies } from "../data/work";
+
+// The workbench shows the real case-study media, so it tracks the site.
+const [designingMinds, richardJames, preflight] = caseStudies;
 
 const swatches = [
   ["canvas", "bg-canvas"],
@@ -269,7 +268,7 @@ const label = "text-mono text-fg-muted";
         {
           ratios.map((ratio) => (
             <div class="flex flex-col gap-2">
-              <Artwork ratio={ratio} image={designingMinds} alt="Designing Minds storefront" position="top" sizes="20vw" />
+              <Artwork ratio={ratio} image={designingMinds.cover.image} alt={designingMinds.cover.alt} sizes="20vw" />
               <span class={label}>{ratio}</span>
             </div>
           ))
@@ -294,13 +293,13 @@ const label = "text-mono text-fg-muted";
           href="/work/designing-minds"
           title="Designing Minds"
           summary="An online shop for printable CAPS-aligned learning resources, with a catalogue, checkout and digital delivery."
-          media={[{ image: designingMinds, alt: "Designing Minds storefront", position: "top" }]}
+          media={[designingMinds.cover]}
         />
         <PortfolioCard
           href="/work/richard-james"
           title="Richard James"
           summary="A cinematic artist portfolio with a chronological gallery and a custom CMS for the people who update it."
-          media={[{ image: richardJames, alt: "Richard James gallery" }]}
+          media={[richardJames.cover]}
         />
         <PortfolioCard href="/blog" title="Slotted artwork" summary="Blog cards place an illustration in the same 3/2 frame.">
           <ArticleArtwork variant="editing" />
@@ -311,11 +310,7 @@ const label = "text-mono text-fg-muted";
         href="/work/preflight"
         title="Preflight"
         summary="A desktop workspace where agents research projects, keep a dated journal and request approval before making changes."
-        media={[
-          { image: preflightAgents, alt: "Preflight agents view" },
-          { image: preflightApproval, alt: "Preflight approval request" },
-          { image: preflightPlan, alt: "Preflight content plan" },
-        ]}
+        media={[preflight.cover, ...preflight.strip]}
       />
     </Section>
 

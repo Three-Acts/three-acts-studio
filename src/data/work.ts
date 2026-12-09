@@ -1,18 +1,23 @@
 import type { ImageMetadata } from "astro";
-import dmHero from "../assets/work/designing-minds-hero.png";
-import dmProducts from "../assets/work/designing-minds-products.png";
-import dmLogo from "../assets/work/designing-minds-logo.png";
-import dmGrades from "../assets/work/designing-minds-grades.png";
-import dmBundles from "../assets/work/designing-minds-bundles.png";
-import dmSteps from "../assets/work/designing-minds-steps.png";
-import dmKitchen from "../assets/work/designing-minds-kitchen.png";
-import dmStories from "../assets/work/designing-minds-stories.png";
+import dmShelf from "../assets/work/designing-minds-shelf.webp";
+import dmHome from "../assets/work/designing-minds-home.webp";
+import dmPracticeBooks from "../assets/work/designing-minds-practice-books.webp";
+import dmTermCovers from "../assets/work/designing-minds-term-covers.webp";
+import dmGradeCards from "../assets/work/designing-minds-grade-cards.webp";
+import dmBundleCard from "../assets/work/designing-minds-bundle-card.webp";
+import dmDownload from "../assets/work/designing-minds-download.webp";
+import dmBrand from "../assets/work/designing-minds-brand.webp";
 import rjGallery from "../assets/work/richard-james-gallery.png";
 import rjWork from "../assets/work/richard-james.png";
 import rjMobile from "../assets/work/richard-james-mobile-framed.png";
-import pfAgents from "../assets/work/preflight-agents.png";
-import pfPlan from "../assets/work/preflight-content-plan.png";
-import pfApproval from "../assets/work/preflight-approval-framed.png";
+import pfApproval from "../assets/work/preflight-approval.webp";
+import pfProject from "../assets/work/preflight-project.webp";
+import pfAgentList from "../assets/work/preflight-agent-list.webp";
+import pfNewAgent from "../assets/work/preflight-new-agent.webp";
+import pfQuestion from "../assets/work/preflight-question.webp";
+import pfGoal from "../assets/work/preflight-goal.webp";
+import pfProjectDetails from "../assets/work/preflight-project-details.webp";
+import pfMascots from "../assets/work/preflight-mascots.webp";
 
 /** A real project image, shown in a Media/Artwork frame (object-fit: cover). */
 export type ProjectMedia = { image: ImageMetadata; alt: string; position?: string };
@@ -45,15 +50,18 @@ type CaseStudy = {
   link?: { href: string; label: string };
 };
 
+// Case-study tiles from each project's Figma file: full tiles are 16/9 and
+// pairs 9/10, so the gallery shows them uncropped. Strip covers (3/2) use
+// tiles whose content sits inside the 3/2 crop.
 const dm = {
-  hero: { image: dmHero, alt: "Designing Minds home page: a watercolour landscape behind the headline “Practice resources that build confidence at home”" },
-  products: { image: dmProducts, alt: "Featured products: a Grade 4 summary bundle and a Grade 4 mathematics assessment, each with its price" },
-  logo: { image: dmLogo, alt: "The Designing Minds logo, a puzzle-piece brain held in two hands" },
-  grades: { image: dmGrades, alt: "The Explore our resources section, with a card for each grade from 3 to 7 and its number of resources" },
-  bundles: { image: dmBundles, alt: "Term and full-year bundle options, with prices and what each one includes" },
-  steps: { image: dmSteps, alt: "How Designing Minds works: find the right test, choose a resource or bundle, buy and download, print and revise, download again any time" },
-  kitchen: { image: dmKitchen, alt: "Watercolour illustration from the same section: printed pages, a pencil and a cup of tea on a kitchen table" },
-  stories: { image: dmStories, alt: "Real stories from families: a featured parent quote above a row of customer reviews" },
+  shelf: { image: dmShelf, alt: "Watercolour illustration of five pastel ring binders on a wooden shelf by a window, beside a pot plant and a jar of coloured pencils" },
+  home: { image: dmHome, alt: "Designing Minds home page: a watercolour landscape behind the headline “Practice resources that build confidence at home”" },
+  practiceBooks: { image: dmPracticeBooks, alt: "Grade 4 practice books for mathematics, natural science and English" },
+  termCovers: { image: dmTermCovers, alt: "Grade 4 mathematics assessment and memo covers, one for each term" },
+  gradeCards: { image: dmGradeCards, alt: "A card for each grade from 3 to 7, with a short description, its number of resources and a Browse link" },
+  bundleCard: { image: dmBundleCard, alt: "The full-year bundle: one grade and all four terms for R1 200 once-off, with what it includes" },
+  download: { image: dmDownload, alt: "An order ready to download: two Grade 4 assessments with memos and a Download files button" },
+  brand: { image: dmBrand, alt: "The Designing Minds logo, a puzzle-piece brain held in two hands" },
 } satisfies Record<string, ProjectMedia>;
 
 const rj = {
@@ -63,9 +71,14 @@ const rj = {
 } satisfies Record<string, ProjectMedia>;
 
 const pf = {
-  agents: { image: pfAgents, alt: "Preflight desktop workspace with a list of agents beside a weekly performance summary", position: "left top" },
-  plan: { image: pfPlan, alt: "An agent’s content plan in Preflight, with themes and a four-week calendar" },
-  approval: { image: pfApproval, alt: "An approval request in Preflight: the proposed SEO title, description and name for a product page, with Approve and Reject" },
+  approval: { image: pfApproval, alt: "Preflight’s SEO Auditor asks for approval before it changes a product page’s SEO title, description and name in Webflow" },
+  project: { image: pfProject, alt: "A Preflight project: its objective, progress on three measures and what needs attention" },
+  agentList: { image: pfAgentList, alt: "Preflight’s list of agents, each with its status: needs attention, failed, off or when it last worked" },
+  newAgent: { image: pfNewAgent, alt: "Creating an agent in Preflight: pick its colour and shape, give it a name or start from a suggestion" },
+  question: { image: pfQuestion, alt: "An agent asks which redirects to publish first, with a recommended option and the trade-off of each" },
+  goal: { image: pfGoal, alt: "A goal tracking organic sessions against a floor of 184k a quarter, with a weekly chart and the latest note" },
+  projectDetails: { image: pfProjectDetails, alt: "Project details in Preflight: the name, notes and connected sources such as Webflow, Google Analytics and GitHub" },
+  mascots: { image: pfMascots, alt: "Six Preflight agent mascots in different shapes and colours" },
 } satisfies Record<string, ProjectMedia>;
 
 export const caseStudies: readonly CaseStudy[] = [
@@ -75,16 +88,16 @@ export const caseStudies: readonly CaseStudy[] = [
     line: "CAPS-aligned learning resources",
     summary: "An online shop of printable tests and summaries for Grades 3 to 7.",
     brief: "Designing Minds sells printable tests and summaries for South African learners. A parent shopping for a specific grade, subject or term needs a direct route to the right resource, then a clear way to get the files they bought.",
-    // Left-aligned in the 3/2 cards so each section keeps its heading.
-    cover: { ...dm.hero, position: "left center" },
-    heroPosition: "left 80%",
-    strip: [dm.grades, dm.bundles, dm.stories].map((media) => ({ ...media, position: "left center" })),
+    cover: dm.shelf,
+    // Keep the binders and shelf in the 3/1 hero crop.
+    heroPosition: "center 70%",
+    strip: [dm.home, dm.bundleCard, dm.download],
     gallery: [
-      { layout: "pair", items: [dm.products, dm.logo] },
-      { layout: "full", ratio: "16/9", item: dm.grades },
-      { layout: "full", ratio: "16/9", item: dm.bundles },
-      { layout: "pair", items: [dm.steps, dm.kitchen] },
-      { layout: "full", ratio: "16/9", item: dm.stories },
+      { layout: "pair", items: [dm.practiceBooks, dm.termCovers] },
+      { layout: "full", ratio: "16/9", item: dm.home },
+      { layout: "full", ratio: "16/9", item: dm.gradeCards },
+      { layout: "pair", items: [dm.bundleCard, dm.download] },
+      { layout: "full", ratio: "16/9", item: dm.brand },
     ],
     link: { href: "https://www.designingminds.co.za/shop", label: "Visit the shop" },
   },
@@ -108,12 +121,16 @@ export const caseStudies: readonly CaseStudy[] = [
     line: "Desktop workspace for AI agents",
     summary: "A desktop workspace where agents research projects and ask before making changes.",
     brief: "Research and decisions are hard to follow if they disappear into a chat. Preflight needed a place for agents to keep working across sessions while giving people a clear point to review proposed changes.",
-    cover: pf.agents,
-    heroPosition: "left top",
-    strip: [pf.plan, pf.approval],
+    cover: pf.approval,
+    // Keep the window's title bar in the 3/1 hero crop.
+    heroPosition: "center 30%",
+    strip: [pf.project, pf.question, pf.mascots],
     gallery: [
-      { layout: "full", ratio: "8/5", item: pf.plan },
-      { layout: "full", ratio: "8/5", item: pf.approval },
+      { layout: "pair", items: [pf.agentList, pf.newAgent] },
+      { layout: "full", ratio: "16/9", item: pf.project },
+      { layout: "full", ratio: "16/9", item: pf.question },
+      { layout: "pair", items: [pf.goal, pf.projectDetails] },
+      { layout: "full", ratio: "16/9", item: pf.mascots },
     ],
   },
 ];

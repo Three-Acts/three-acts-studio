@@ -4,8 +4,7 @@
  * A radius-4 ratio frame filled edge to edge (object-fit: cover) by a real
  * image, or by slotted content (e.g. the blog's inline illustrations).
  * Renders nothing when there is neither — never a grey placeholder.
- * Images get a border/subtle hairline (multiplied) so light screenshots keep
- * their edge on a white page; it disappears on dark ones.
+ * No stroke: the Figma component has none.
  */
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
@@ -45,8 +44,6 @@ if (image && (widths.length === 0 || widths[widths.length - 1] < image.width)) w
     <div
       class:list={[
         "relative overflow-clip rounded-sm bg-surface-subtle",
-        image &&
-          "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line after:mix-blend-multiply",
         ratios[ratio],
         className,
       ]}
