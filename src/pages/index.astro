@@ -1,8 +1,7 @@
 ---
 /**
- * Home — Figma frame 433:1336. Sections in Figma order: hero surface (Full),
- * services bento, statement band, work, process (Dark), proof (Dark), FAQ,
- * CTA panel.
+ * Home — Figma frame 433:1336. The studio overview follows the hero, before
+ * services, selected work, process, proof, FAQ and the final enquiry CTA.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
@@ -14,6 +13,7 @@ import FaqGroup from "../components/ui/FaqGroup.astro";
 import CtaPanel from "../components/ui/CtaPanel.astro";
 
 import Hero from "../components/home/Hero.astro";
+import StudioOverview from "../components/home/StudioOverview.astro";
 import Services from "../components/home/Services.astro";
 import Statement from "../components/home/Statement.astro";
 import Work from "../components/home/Work.astro";
@@ -40,16 +40,17 @@ const faqSchema = {
   <Header />
   <main id="main">
     <Hero />
+    <StudioOverview />
     <Services />
     <Statement />
     <Work />
     <Process
       title="Three acts. One shared ambition."
-      intro="A simple shape, not a rigid process — strategy, design and development as one team, mostly async."
+      intro="A simple shape, not a rigid process. Strategy, design and development work as one team, mostly async."
       steps={[
-        { title: "Strategy", body: "We turn your goals into clear projects with scope, timeline, and plan.", art: "strategy" },
-        { title: "Design & Build", body: "Your idea forms in shared previews. Design and development happen together.", art: "design-build" },
-        { title: "Launch & Evolve", body: "We test, launch and hand over with care — then keep improving where it counts.", art: "launch-evolve" },
+        { title: "Strategy", body: "We turn your goals into a clear project with a scope, a timeline and a plan.", art: "strategy" },
+        { title: "Design & Build", body: "Your idea takes shape in shared previews, with design and development happening together.", art: "design-build" },
+        { title: "Launch & Evolve", body: "We test, launch and hand over with care. Then we keep improving where it counts.", art: "launch-evolve" },
       ]}
     />
     <Proof />
@@ -59,6 +60,7 @@ const faqSchema = {
     </Section>
 
     <CtaPanel
+      variant="footer"
       title={"Got an idea?\nLet’s make it real."}
       lead="Tell us what you’re imagining. We’ll reply within two working days with honest next steps."
       primary={{

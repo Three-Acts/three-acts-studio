@@ -1,0 +1,82 @@
+---
+import dotField from "../../assets/home/hero-dot-field.svg";
+import statusOne from "../../assets/home/hero-status-1.svg";
+import statusTwo from "../../assets/home/hero-status-2.svg";
+import statusThree from "../../assets/home/hero-status-3.svg";
+---
+
+<div class="hero-art" aria-hidden="true">
+  <img class="hero-art__dots" src={dotField.src} alt="" />
+  <div class="hero-art__card">
+    <div class="hero-art__status">
+      <img src={statusOne.src} alt="" /><img src={statusTwo.src} alt="" /><img src={statusThree.src} alt="" />
+    </div>
+    <span class="hero-art__act">ACT 2 · STRUCTURE</span>
+    <i class="hero-art__rule"></i>
+    <i class="hero-art__logo"></i>
+    <i class="hero-art__nav nav-one"></i><i class="hero-art__nav nav-two"></i><i class="hero-art__nav nav-three"></i>
+    <i class="hero-art__line headline-one"></i><i class="hero-art__line headline-two"></i>
+    <i class="hero-art__line copy-one"></i><i class="hero-art__line copy-two"></i><i class="hero-art__line copy-three"></i>
+    <i class="hero-art__button-primary"></i><i class="hero-art__button-secondary"></i><i class="hero-art__button-label"></i>
+    <i class="hero-art__image"></i>
+    <div class="hero-art__tile tile-one"><i></i><b></b></div>
+    <div class="hero-art__tile tile-two"><i></i><b></b></div>
+    <div class="hero-art__tile tile-three"><i></i><b></b></div>
+  </div>
+  <div class="hero-art__tether">
+    <i class="tether-horizontal"></i><i class="tether-vertical"></i><i class="tether-node node-one"></i><i class="tether-node node-two"></i>
+    <span>PRIMARY ACTION</span>
+  </div>
+</div>
+
+<style>
+  .hero-art { position: absolute; inset: 0; overflow: hidden; border-radius: 8px; }
+  .hero-art__dots { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-art__card {
+    position: absolute; left: 46.875%; top: 12.5%; width: 35.511%; height: 42.5%;
+    overflow: hidden; border: 1px solid #dde3ea; border-radius: 8px; background: white;
+    box-shadow: 0 12px 32px -8px #141a260f;
+  }
+  .hero-art__status { position: absolute; left: 2.6%; top: 3.24%; display: flex; gap: 6px; }
+  .hero-art__status img { width: 7px; height: 7px; }
+  .hero-art__act { position: absolute; right: 3%; top: 3%; color: #7c8794; font: 9px/12px "Geist Mono Variable", monospace; letter-spacing: .8px; }
+  .hero-art__rule { position: absolute; left: 0; top: 8.82%; width: 100%; height: 1px; background: #e6eaef; }
+  .hero-art__logo,.hero-art__nav,.hero-art__line,.hero-art__button-primary,.hero-art__button-secondary,.hero-art__button-label,.hero-art__image,.hero-art__tile,.hero-art__tile i,.hero-art__tile b { position: absolute; display: block; border-radius: 2px; }
+  .hero-art__logo { left: 4.6%; top: 15%; width: 2.8%; aspect-ratio: 1; background: #e8ecf0; }
+  .hero-art__nav { top: 16.18%; height: 1.77%; background: #e8ecf0; }
+  .nav-one { left: 70.2%; width: 5.2%; } .nav-two { left: 77.4%; width: 5.2%; } .nav-three { left: 84.6%; top: 15%; width: 10.4%; height: 4.12%; }
+  .hero-art__line { left: 4.6%; height: 1.77%; background: #e8ecf0; }
+  .headline-one { top: 28.53%; width: 47.2%; height: 4.71%; }
+  .headline-two { top: 35.59%; width: 34%; height: 4.71%; }
+  .copy-one { top: 45.59%; width: 46%; } .copy-two { top: 49.71%; width: 41.2%; } .copy-three { top: 53.82%; width: 33.6%; }
+  .hero-art__button-primary,.hero-art__button-secondary { top: 62.65%; height: 8.24%; border-radius: 2px; }
+  .hero-art__button-primary { left: 4.6%; width: 18.4%; background: #1f5bff; }
+  .hero-art__button-secondary { left: 25%; width: 16.8%; background: #e8ecf0; }
+  .hero-art__button-label { left: 6.6%; top: 65.59%; width: 10%; height: 2.35%; background: white; opacity: .85; }
+  .hero-art__image { left: 57.8%; top: 25.59%; width: 37.2%; height: 45.29%; background: #e2e8ef; }
+  .hero-art__tile { top: 77.35%; width: 29.6%; height: 14.71%; background: #e8ecf0; border-radius: 4px; }
+  .tile-one { left: 4.6%; } .tile-two { left: 35%; } .tile-three { left: 65.4%; }
+  .hero-art__tile i,.hero-art__tile b { left: 8.1%; height: 10%; background: #d3dae2; }
+  .hero-art__tile i { top: 24%; width: 40.5%; }
+  .hero-art__tile b { top: 48%; width: 67.6%; background: #e1e6ec; }
+  .hero-art__tether { position: absolute; inset: 0; color: #1f5bff; font: 9px/12px "Geist Mono Variable", monospace; letter-spacing: .8px; }
+  .hero-art__tether i { position: absolute; display: block; background: #1f5bff; }
+  .tether-horizontal { left: 42.9%; top: 41%; width: 5.68%; height: 1px; }
+  .tether-vertical { left: 42.9%; top: 24.75%; height: 16.38%; width: 1px; }
+  .tether-node { width: 5px; height: 5px; }
+  .node-one { left: 48.4%; top: 40.69%; } .node-two { left: 42.72%; top: 24.44%; }
+  .hero-art__tether span { position: absolute; left: 42.6%; top: 24%; width: 118px; text-align: right; transform: translateX(-100%); }
+  @media (width < 48rem) {
+    .hero-art {
+      inset: 0 auto auto -42%;
+      width: 155%;
+      aspect-ratio: 1408 / 800;
+    }
+    .hero-art__card { border-radius: 4px; }
+    .hero-art__status { gap: 2px; }
+    .hero-art__status img { width: 2px; height: 2px; }
+    .hero-art__act,.hero-art__tether { font-size: 3px; line-height: 4px; letter-spacing: .2px; }
+    .hero-art__tether span { width: 42px; }
+    .tether-node { width: 2px; height: 2px; }
+  }
+</style>

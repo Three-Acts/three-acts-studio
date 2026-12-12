@@ -7,7 +7,7 @@
  *               Used for page heroes and the case-study / article / policy / 404 headings.
  * action-right  title on the left, actions slot on the right edge. Sits in grid
  *               columns 1–2 beside FAQ items or policy copy (the parent sets the width).
- * intro-right   title (≤ 640) on the left, short intro (360, Body-sm) on the right.
+ * intro-right   title (≤ 720) on the left, short intro (≤ 560, Body-sm) on the right.
  *
  * Style ≠ semantics: `level` picks the element (h1 for a page heading), `size`
  * picks the text style (H2 default; H4 for FAQ groups and policy sections).
@@ -54,7 +54,7 @@ const introClass = { "body-lg": "text-body-lg", body: "text-body", "body-sm": "t
         <Heading id={id} class:list={[titleClass, "max-xl:text-balance text-fg"]}>
           <TitleText title={title} />
         </Heading>
-        {intro && <p class:list={[introClass, "max-w-(--container-text) text-pretty text-fg-muted"]}>{intro}</p>}
+        {intro && <p class:list={[introClass, "max-w-[560px] text-pretty text-fg-muted"]}>{intro}</p>}
       </div>
       {hasActions && (
         <div class="flex flex-wrap items-center gap-3 pt-4">
@@ -86,10 +86,10 @@ const introClass = { "body-lg": "text-body-lg", body: "text-body", "body-sm": "t
 {
   layout === "intro-right" && (
     <div class:list={["flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8", className]}>
-      <Heading id={id} class:list={[titleClass, "max-w-(--container-text) max-xl:text-balance text-fg"]}>
+      <Heading id={id} class:list={[titleClass, "max-w-[720px] max-xl:text-balance text-fg"]}>
         <TitleText title={title} />
       </Heading>
-      {intro && <p class:list={[introClass, "max-w-[360px] text-pretty text-fg-muted lg:w-[360px] lg:shrink-0"]}>{intro}</p>}
+      {intro && <p class:list={[introClass, "max-w-[560px] text-pretty text-fg-muted lg:basis-[44.3%] lg:shrink-0"]}>{intro}</p>}
       {hasActions && (
         <div class="flex flex-wrap items-center gap-3">
           <slot name="actions" />

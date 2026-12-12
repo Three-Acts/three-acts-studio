@@ -1,10 +1,5 @@
 [
   {
-    "path": "_astro/footer-photo.Cse3dRkc.webp",
-    "key": "site/224ed7dc26b1e68afb17/footer-photo.Cse3dRkc.webp",
-    "sha256": "224ed7dc26b1e68afb17e9ac4d257d9329e9352d2c46ee7b73baec3a23341d94"
-  },
-  {
     "path": "_astro/preflight-content-plan.CxTZEJJD_Z343tv.webp",
     "key": "site/c77994840e028b22025b/preflight-content-plan.CxTZEJJD_Z343tv.webp",
     "sha256": "c77994840e028b22025bb12f3c79543b142410fd77516df9c1f1f52ffebdcff7"
@@ -28,5 +23,75 @@
     "path": "og.jpg",
     "key": "site/be3826807ccdf0b1b99a/og.jpg",
     "sha256": "be3826807ccdf0b1b99a35c9454f1237c4da9324bb97eff01d8bb5ed0be8a583"
+  },
+  {
+    "path": "_astro/browser.B4YP4_Tu.svg",
+    "key": "site/e0efd7345629dd02b99e/browser.B4YP4_Tu.svg",
+    "sha256": "e0efd7345629dd02b99ecebbe0c72a9b2b916e025ae0c7d349254374d4c76ae9"
+  },
+  {
+    "path": "_astro/chats.DicHHlaX.svg",
+    "key": "site/dcd694e0ba08974e13dc/chats.DicHHlaX.svg",
+    "sha256": "dcd694e0ba08974e13dc0661004179ff66243e41950937bc9e80bbe4b2815719"
+  },
+  {
+    "path": "_astro/cookie-mark.D4Up0pRt.svg",
+    "key": "site/9a98dc741e3247d5ef6b/cookie-mark.D4Up0pRt.svg",
+    "sha256": "9a98dc741e3247d5ef6b47a99198e5964c6c8bb1583ba697ef57253e8d73e027"
+  },
+  {
+    "path": "_astro/hero-dot-field.D7Km51qC.svg",
+    "key": "site/0e29a9a3d914f9c27c4f/hero-dot-field.D7Km51qC.svg",
+    "sha256": "0e29a9a3d914f9c27c4f077ec54469644abbf7a9bbdf5c8ff6d752948ba15c63"
+  },
+  {
+    "path": "_astro/hero-status-1.DrdeJu57.svg",
+    "key": "site/d4d43f9142ddb6e4164b/hero-status-1.DrdeJu57.svg",
+    "sha256": "d4d43f9142ddb6e4164b51cddca2f0c19bda9587c72eccb07a1d3eaae11fddc6"
+  },
+  {
+    "path": "_astro/hero-status-2.DGXkAPKU.svg",
+    "key": "site/b925365c143624a16100/hero-status-2.DGXkAPKU.svg",
+    "sha256": "b925365c143624a1610074756310d7b82643e3986acf5dfe035a217dd366e644"
+  },
+  {
+    "path": "_astro/hero-status-3.BH9Vap3x.svg",
+    "key": "site/4f8d084e35f4a926fd1a/hero-status-3.BH9Vap3x.svg",
+    "sha256": "4f8d084e35f4a926fd1a5aafd891fe32581943be308ead5701dbc061a5506638"
+  },
+  {
+    "path": "_astro/lifebuoy.BjKePT_g.svg",
+    "key": "site/3de97b3cb931118dc009/lifebuoy.BjKePT_g.svg",
+    "sha256": "3de97b3cb931118dc009e9ebca9e77386ca59e4054a2edb99f42bb42e6feadbc"
+  },
+  {
+    "path": "_astro/receipt.CqEssgTr.svg",
+    "key": "site/fbd2ab099a427caa87c0/receipt.CqEssgTr.svg",
+    "sha256": "fbd2ab099a427caa87c0c016dd0d03749a6c241330f18910f887d5c6a58ab68e"
+  },
+  {
+    "path": "_astro/studio-dot-matrix.BDiZv_Op.svg",
+    "key": "site/d4704f4b665bb37fee5b/studio-dot-matrix.BDiZv_Op.svg",
+    "sha256": "d4704f4b665bb37fee5b53cd2c628591dfb076df6f4166c5fcddf16aa6ee6502"
+  },
+  {
+    "path": "_astro/studio-icon-eye.DAtBBPw_.svg",
+    "key": "site/cdf01d78cdaa1130f3e8/studio-icon-eye.DAtBBPw_.svg",
+    "sha256": "cdf01d78cdaa1130f3e89da9bbbb8c642525df7f002725744eef4342d31bc966"
+  },
+  {
+    "path": "_astro/studio-icon-puzzle.BMkE6Sdr.svg",
+    "key": "site/6971ae287819243502d2/studio-icon-puzzle.BMkE6Sdr.svg",
+    "sha256": "6971ae287819243502d2f9b56a22d7ae8f84b3722ff4fb3044a7f992ad6b3fbd"
+  },
+  {
+    "path": "_astro/studio-icon-stack.D_Y6zsYH.svg",
+    "key": "site/a55215b13ec231dc6ce6/studio-icon-stack.D_Y6zsYH.svg",
+    "sha256": "a55215b13ec231dc6ce662f1cde6270141e427fceb51a6859e1e81cacfcb55aa"
+  },
+  {
+    "path": "_astro/studio-photo.BUkab0do.png",
+    "key": "site/8e9c9819982cd44cea3b/studio-photo.BUkab0do.png",
+    "sha256": "8e9c9819982cd44cea3b0c327e8627395150532a8ec6dc9f5028b22182319236"
   }
 ]

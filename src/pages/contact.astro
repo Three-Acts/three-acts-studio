@@ -3,35 +3,106 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
 import EnquiryDialog from "../components/site/EnquiryDialog";
+import FaqGroup from "../components/ui/FaqGroup.astro";
 import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
+import TextCard from "../components/ui/TextCard.astro";
+import { contactFaqs } from "../data/faq";
 import { site } from "../data/site";
 import { enquiryTopics, services } from "../data/services";
 
 // Topic chips = enquiryTopics (the four service titles); `?service=<slug>` preselects one.
 const serviceTopics = services.map(({ slug, title }) => ({ slug, title }));
+const steps = [
+  { title: "Pick a way in", body: "Send your project through the form or email the studio directly." },
+  { title: "Talk it through", body: "Hear from the people who design and build your site. We’ll talk through what you need and where to start." },
+  { title: "Scope and timeline", body: "Agree on the scope, a fixed quote and a timeline before work begins." },
+  { title: "We begin", body: "We work through strategy, design and development together, with previews along the way." },
+];
 ---
 
 <BaseLayout
   title="Start a project"
-  description="Talk to Three Acts about a new build, a platform move, ongoing site care or search visibility."
+  description="Tell Three Acts about a new build, a platform move, ongoing site care or search visibility."
 >
   <Header />
   <main id="main">
-    {/*
-      One row on the 5-column grid: heading in columns 1–2, the form in columns 3–5,
-      top-aligned with the title (y 164 at 1440). `#enquiry` is the CTA-panel target.
-    */}
     <Section
-      id="enquiry"
       labelledby="contact-title"
-      containerClass="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-10 lg:grid-cols-5"
+      containerClass="flex flex-col gap-12 lg:gap-14"
     >
       <SectionHeading
         id="contact-title"
         level={1}
         title="Start a project."
-        intro="Whether it’s a new site, a move to a better platform or ongoing care, a short note is enough to get started."
+        intro="Tell us what you’re thinking. Send a few details or get straight to the point by email."
+        introSize="body-sm"
+        class="max-w-3xl"
+      />
+
+      <div role="group" aria-label="Ways to get in touch" class="grid grid-cols-1 gap-2 md:grid-cols-5">
+        <a
+          href="#enquiry"
+          class="group overflow-hidden rounded-sm bg-surface-subtle md:col-span-3"
+          data-enquiry-link="contact"
+        >
+          <div class="contact-art contact-art--brief" aria-hidden="true">
+            <div class="brief-sheet">
+              <span class="brief-line brief-line--short"></span>
+              <span class="brief-line"></span>
+              <span class="brief-line"></span>
+              <span class="brief-line brief-line--mid"></span>
+              <span class="brief-line"></span>
+              <span class="brief-action"></span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1 px-5 pb-5 sm:px-6">
+            <h2 class="text-h5 text-fg">Send us your project.</h2>
+            <p class="text-body-sm text-fg-muted">Share a few lines or a brief, and we’ll take it from there.</p>
+            <span class="mt-2 inline-flex min-h-11 items-center gap-2 text-label text-fg underline decoration-transparent underline-offset-4 transition group-hover:decoration-current group-focus-visible:decoration-current">
+              Write a message <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+        </a>
+
+        <a
+          href={`mailto:${site.email}`}
+          class="group overflow-hidden rounded-sm bg-surface-subtle md:col-span-2"
+          data-enquiry-email="contact"
+        >
+          <div class="contact-art contact-art--email" aria-hidden="true">
+            <div class="mail-window">
+              <div class="mail-window__top"><span></span><span></span><span></span></div>
+              <div class="mail-window__body">
+                <span class="brief-line brief-line--short"></span>
+                <span class="brief-line"></span>
+                <span class="brief-line brief-line--mid"></span>
+                <span class="mail-window__address">{site.email}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1 px-5 pb-5 sm:px-6">
+            <h2 class="text-h5 text-fg">Email us directly.</h2>
+            <p class="text-body-sm text-fg-muted">Prefer your own inbox? Send us a note whenever it suits you.</p>
+            <span class="mt-2 inline-flex min-h-11 items-center gap-2 text-label text-fg underline decoration-transparent underline-offset-4 transition group-hover:decoration-current group-focus-visible:decoration-current">
+              {site.email} <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+        </a>
+      </div>
+    </Section>
+
+    <Section
+      id="enquiry"
+      theme="surface"
+      labelledby="enquiry-title"
+      containerClass="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-10 lg:grid-cols-5"
+    >
+      <SectionHeading
+        id="enquiry-title"
+        level={2}
+        title="Send us your project."
+        intro="A sentence or two is enough to begin. Add a little context and we’ll pick it up from there."
         introSize="body-sm"
         class="lg:col-span-2 lg:pr-12"
       />
@@ -51,6 +122,138 @@ const serviceTopics = services.map(({ slug, title }) => ({ slug, title }));
         />
       </div>
     </Section>
+
+    <Section labelledby="contact-process-title" containerClass="flex flex-col gap-8">
+      <SectionHeading id="contact-process-title" title="How it works." />
+      <ol class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {steps.map(({ title, body }) => (
+          <li><TextCard title={title} body={body} headingLevel={3} /></li>
+        ))}
+      </ol>
+    </Section>
+
+    <Section labelledby="contact-faq-title">
+      <FaqGroup id="contact-faq-title" title="Before you get in touch." items={contactFaqs} open={[0]} />
+    </Section>
   </main>
-  <Footer />
+  <Footer showCta />
 </BaseLayout>
+
+<style>
+  .contact-art {
+    position: relative;
+    display: grid;
+    height: clamp(180px, 24vw, 320px);
+    place-items: center;
+    overflow: hidden;
+    background-color: var(--surface-subtle);
+    background-image: linear-gradient(to right, color-mix(in srgb, var(--border-subtle) 42%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--border-subtle) 42%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 75%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 14%, black 75%, transparent);
+  }
+
+  .contact-art::before,
+  .contact-art::after {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    width: 15%;
+    content: "";
+    pointer-events: none;
+  }
+
+  .contact-art::before {
+    inset-inline-start: 0;
+    background: linear-gradient(to right, var(--surface-subtle), transparent);
+  }
+
+  .contact-art::after {
+    inset-inline-end: 0;
+    background: linear-gradient(to left, var(--surface-subtle), transparent);
+  }
+
+  .brief-sheet,
+  .mail-window {
+    width: min(72%, 420px);
+    padding: clamp(18px, 4vw, 32px);
+    background: var(--surface-default);
+    box-shadow: 0 12px 32px rgb(26 26 26 / 7%);
+    transition: transform 220ms ease;
+  }
+
+  .group:hover .brief-sheet,
+  .group:focus-visible .brief-sheet,
+  .group:hover .mail-window,
+  .group:focus-visible .mail-window {
+    transform: translateY(-4px);
+  }
+
+  .brief-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transform: rotate(-2deg);
+  }
+
+  .brief-line {
+    display: block;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--border-default);
+  }
+
+  .brief-line--short { width: 28%; }
+  .brief-line--mid { width: 66%; }
+
+  .brief-action {
+    width: 64px;
+    height: 20px;
+    margin-top: 8px;
+    border-radius: 4px;
+    background: var(--accent-default);
+  }
+
+  .mail-window {
+    width: min(76%, 340px);
+    padding: 0;
+    transform: rotate(2deg);
+  }
+
+  .mail-window__top {
+    display: flex;
+    gap: 5px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .mail-window__top span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border-default);
+  }
+
+  .mail-window__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(18px, 4vw, 28px);
+  }
+
+  .mail-window__address {
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brief-sheet,
+    .mail-window { transition: none; }
+  }
+</style>
