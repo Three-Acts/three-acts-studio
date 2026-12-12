@@ -1,19 +1,23 @@
 ---
+import cookieMark from "../../assets/brand/cookie-mark.svg";
+
 const id = import.meta.env.PUBLIC_GTM_ID?.trim() ?? "";
 const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
 ---
 
 {enabled && (
   <section id="analytics-options" data-analytics-options data-analytics-settings data-gtm-id={id} hidden tabindex="-1" aria-labelledby="analytics-heading"
-      class="fixed right-5 bottom-[max(1rem,env(safe-area-inset-bottom))] left-5 z-[80] max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-md border border-line bg-surface p-4 text-fg shadow-2xl sm:p-5 md:right-auto md:left-[max(3rem,calc((100%_-_1280px)/2))]">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="min-w-0">
-          <p id="analytics-heading" class="text-label">Analytics preferences</p>
-          <p class="mt-1 text-body-sm text-fg-muted">Optional analytics help us understand how the site is used. <a href="/cookies" class="underline underline-offset-2">Cookies &amp; analytics</a>.</p>
+      class="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-[80] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-md border border-line bg-surface px-4 py-2 text-fg-muted shadow-2xl sm:left-auto sm:w-max sm:max-w-[calc(100vw-2rem)]">
+      <h2 id="analytics-heading" class="sr-only">Analytics preferences</h2>
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <div class="flex min-w-0 items-center gap-3">
+          <img src={cookieMark.src} alt="" width={cookieMark.width} height={cookieMark.height} class="shrink-0" />
+          <p class="text-body-sm"><a href="/cookies" class="underline underline-offset-2">A few cookies</a>, to help us understand site usage.</p>
         </div>
-        <div class="flex flex-wrap gap-2 sm:shrink-0 sm:flex-nowrap">
-          <button data-analytics-choice="denied" type="button" class="min-h-11 rounded-sm border border-line-strong px-3 text-label hover:bg-surface-subtle">Keep analytics off</button>
-          <button data-analytics-choice="granted" type="button" class="min-h-11 rounded-sm border border-line-strong px-3 text-label hover:bg-surface-subtle">Allow analytics</button>
+        <div class="flex shrink-0 items-center justify-end gap-2">
+          <button data-analytics-choice="granted" type="button" aria-label="Accept optional analytics" class="inline-flex min-h-11 cursor-pointer items-center rounded-sm px-3 text-label hover:text-fg sm:min-h-7 sm:px-0">Accept</button>
+          <span aria-hidden="true" class="text-body-sm">/</span>
+          <button data-analytics-choice="denied" type="button" aria-label="Decline optional analytics" class="inline-flex min-h-11 cursor-pointer items-center rounded-sm px-3 text-label hover:text-fg sm:min-h-7 sm:px-0">Decline</button>
         </div>
       </div>
   </section>
@@ -81,7 +85,7 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
     if (saved === "granted") activate();
 
     settings.querySelectorAll<HTMLButtonElement>("[data-analytics-choice]").forEach((button) => {
-      button.addEventListener("click", () => {
+      button.addEventListener("click", (event) => {
         const choice = button.dataset.analyticsChoice;
         try { if (choice) localStorage.setItem(key, choice); } catch { /* current-page choice still applies */ }
         if (choice === "granted") activate();
@@ -91,7 +95,14 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
           try { if (localStorage.getItem(key) === "denied") location.reload(); } catch { /* consent remains denied */ }
         }
         expand(false);
-        opener?.focus({ preventScroll: true });
+        if (opener) opener.focus({ preventScroll: true });
+        else if (event.detail === 0) {
+          const main = document.getElementById("main");
+          if (main) {
+            main.tabIndex = -1;
+            main.focus({ preventScroll: true });
+          }
+        }
         opener = null;
       });
     });

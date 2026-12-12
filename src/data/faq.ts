@@ -70,6 +70,20 @@ export const servicesFaqs: Faq[] = [
   entries.searchAndAi,
 ];
 
+/** Contact › "Before you get in touch." */
+export const contactFaqs: Faq[] = [
+  {
+    q: "Do I need a finished brief?",
+    a: "A few lines on what you’d like to change are enough. If there’s a current site, a deadline or something your team needs to be able to update, include that too.",
+  },
+  {
+    q: "How quickly will you get back to me?",
+    a: "We’ll reply within two working days with honest next steps.",
+  },
+  entries.pricing,
+  entries.afterLaunch,
+];
+
 /** FAQ page groups, in Figma order. */
 export const faqGroups: { title: string; items: Faq[] }[] = [
   {

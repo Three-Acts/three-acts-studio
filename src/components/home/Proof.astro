@@ -2,12 +2,8 @@
 /**
  * Figma Home › "Results and kind words." (559:13217), Dark Section/Wrapper.
  *
- * Only real proof is shown (src/data/proof.ts). The Figma bento pairs one real
- * quote with placeholder Result and Video tiles; with those hidden, the section
- * uses the site's two-column row instead of a bento with holes: the Section/
- * Heading (Action right) in columns 1–2 and the tiles in columns 3–5, like the
- * FAQ row below it. Quote tiles fill the track; Result tiles, once there are
- * real ones, sit two-up beneath the quote, as in the Figma bento.
+ * Only approved proof is shown (src/data/proof.ts). The heading sits above
+ * the quote, with verified results placed underneath as they are published.
  *
  * Card/Proof tile (56:64): surface/subtle, border/subtle hairline, radius 8,
  * 24px padding and gap. Quote: “ (H2) and the quote (H3), 16px apart, then
@@ -26,11 +22,10 @@ const tile = "flex flex-col gap-6 rounded-md border border-line bg-surface-subtl
 {
   hasProof && (
     <Section id="proof" theme="dark" labelledby="proof-title">
-      <div class="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-8 lg:grid-cols-5 lg:gap-y-0">
-        <!-- Balanced so the two-line title in columns 1–2 doesn't strand "words." -->
-        <SectionHeading layout="action-right" id="proof-title" title="Results and kind words." class="lg:col-span-2" />
+      <div class="flex flex-col gap-12">
+        <SectionHeading id="proof-title" title="Results and kind words." />
 
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-3">
+        <div class="grid max-w-[840px] grid-cols-1 gap-2 sm:grid-cols-2">
           {quotes.map((quote) => (
             <figure class:list={[tile, "sm:col-span-2"]}>
               <blockquote class="flex flex-col gap-4 text-fg">

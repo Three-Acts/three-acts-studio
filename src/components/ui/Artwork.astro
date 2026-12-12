@@ -1,6 +1,6 @@
 ---
 /**
- * Figma "Media/Artwork" (670:19180) — Ratio 16/9, 9/10, 3/1, 3/2, 8/5.
+ * Figma "Media/Artwork" (670:19180) — Ratio 16/9, 9/10, 3/1, 3/2, 2/1, 8/5.
  * A radius-4 ratio frame filled edge to edge (object-fit: cover) by a real
  * image, or by slotted content (e.g. the blog's inline illustrations).
  * Renders nothing when there is neither — never a grey placeholder.
@@ -9,7 +9,7 @@
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 
-export type ArtworkRatio = "16/9" | "9/10" | "3/1" | "3/2" | "8/5";
+export type ArtworkRatio = "16/9" | "9/10" | "3/1" | "3/2" | "2/1" | "8/5";
 
 interface Props {
   ratio: ArtworkRatio;
@@ -31,6 +31,7 @@ const ratios: Record<ArtworkRatio, string> = {
   "9/10": "aspect-[9/10]",
   "3/1": "aspect-[3/1]",
   "3/2": "aspect-[3/2]",
+  "2/1": "aspect-[2/1]",
   "8/5": "aspect-[8/5]",
 };
 

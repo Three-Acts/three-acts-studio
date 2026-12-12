@@ -24,7 +24,8 @@ const { height = "hug", id, labelledby, class: className, containerClass } = Ast
 
 <section id={id} aria-labelledby={labelledby} class:list={["hero-surface", className]}>
   <div class:list={["hero-surface__panel rounded-md bg-surface-subtle text-fg", height === "full" ? "is-full" : "is-hug"]}>
-    <div class:list={["container-page", containerClass]}>
+    {Astro.slots.has("media") && <div class="hero-surface__media" aria-hidden="true"><slot name="media" /></div>}
+    <div class:list={["container-page hero-surface__content", containerClass]}>
       <slot />
     </div>
   </div>
@@ -38,6 +39,16 @@ const { height = "hug", id, labelledby, class: className, containerClass } = Ast
     display: flex;
     flex-direction: column;
     padding-bottom: var(--section-tight);
+    position: relative;
+  }
+  .hero-surface__media {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero-surface__content {
+    position: relative;
+    z-index: 1;
   }
   .is-hug {
     padding-top: calc(var(--section-relaxed) + var(--section-tight));

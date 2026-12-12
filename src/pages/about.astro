@@ -5,9 +5,14 @@ import Footer from "../components/site/Footer.astro";
 import HeroSurface from "../components/ui/HeroSurface.astro";
 import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
-import TextCard from "../components/ui/TextCard.astro";
 import CtaPanel from "../components/ui/CtaPanel.astro";
+import FaqGroup from "../components/ui/FaqGroup.astro";
 import Process from "../components/home/Process.astro";
+import { faqGroups, homeFaqs } from "../data/faq";
+import receiptIcon from "../assets/about/receipt.svg";
+import browserIcon from "../assets/about/browser.svg";
+import chatsIcon from "../assets/about/chats.svg";
+import lifebuoyIcon from "../assets/about/lifebuoy.svg";
 
 const acts = [
   {
@@ -27,25 +32,14 @@ const acts = [
   },
 ] as const;
 
-// Figma About › "What you can expect" (588:4030) — four Card/Text.
 const expectations = [
-  {
-    title: "Built under one roof",
-    body: "Strategy, design, front-end and back-end in one team, from first sketch to the systems behind it.",
-  },
-  {
-    title: "You work with the makers",
-    body: "No account layers. You talk directly to the people designing and building your site.",
-  },
-  {
-    title: "Focused, visible progress",
-    body: "Clear scope, short feedback loops and shared previews, so you always know where things stand.",
-  },
-  {
-    title: "Built around your business",
-    body: "Editing tools, integrations and dashboards when you need them, not templates.",
-  },
+  { title: "A fixed quote up front", body: "You know the cost and the timeline before any work begins. No open-ended hours.", icon: receiptIcon },
+  { title: "Working previews early", body: "React to real layouts, wording and forms in the browser, while there’s still room to change them.", icon: browserIcon },
+  { title: "Updates in plain words", body: "Short, regular updates on what’s done, what’s next and what we need from you.", icon: chatsIcon },
+  { title: "Support after launch", body: "We stay on for updates, fixes and improvements, so your site keeps up with your business.", icon: lifebuoyIcon },
 ];
+
+const workingTogetherFaqs = [homeFaqs[2], faqGroups[1].items[2], homeFaqs[3]];
 ---
 
 <BaseLayout
@@ -54,25 +48,31 @@ const expectations = [
 >
   <Header />
   <main id="main">
-    <HeroSurface labelledby="about-title">
+    <HeroSurface height="full" labelledby="about-title">
       <SectionHeading
         id="about-title"
         level={1}
-        title="One studio. For the whole story."
-        intro="Design and development belong in the same conversation. We design, build and look after sites that customers and teams can both use."
+        title="One team, from design to code."
+        intro="We believe design and development belong in the same conversation. So we design, build and look after sites that work for your customers and your team."
       />
     </HeroSurface>
 
-    {/* "Both sides" (588:3775): title in columns 1–3, copy in columns 4–5 */}
-    <Section labelledby="both-sides-title" containerClass="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-6 lg:grid-cols-5">
-      <SectionHeading id="both-sides-title" title="Sites that work on both sides of the screen." class="lg:col-span-3 lg:max-w-(--container-text)" />
-      <div class="flex max-w-(--container-text) flex-col gap-6 lg:col-span-2">
-        <p class="text-body-lg text-pretty text-fg">
-          For customers, that means finding the right product, getting a quote or making an enquiry without friction. For the people behind the site, it means adding work, changing a price or updating a page without calling a developer.
+    <Section labelledby="both-sides-title" containerClass="flex flex-col items-center gap-12">
+      <div class="flex max-w-(--container-text) flex-col items-center gap-4 text-center">
+        <SectionHeading id="both-sides-title" title="Sites that work on both sides of the screen." class="text-center" />
+        <p class="max-w-(--container-text) text-body-lg text-pretty text-fg-muted">
+          We design and build websites and online stores, move sites off platforms that no longer fit, and help teams keep their sites current and easy to find.
         </p>
-        <p class="text-body text-pretty text-fg-muted">
-          We design and build websites and online stores, move sites off platforms that no longer fit, and help teams keep their sites current and easier to find.
-        </p>
+      </div>
+      <div class="grid w-full grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
+        <article class="flex flex-col items-center gap-2 border-t border-line pt-6 text-center">
+            <h3 class="text-h6 text-fg">For your customers</h3>
+            <p class="max-w-(--container-text) text-body-sm text-pretty text-fg-muted">Finding the right product, getting a quote or making an enquiry, without friction.</p>
+        </article>
+        <article class="flex flex-col items-center gap-2 border-t border-line pt-6 text-center">
+            <h3 class="text-h6 text-fg">For the people behind it</h3>
+            <p class="max-w-(--container-text) text-body-sm text-pretty text-fg-muted">Updating a price, publishing new work or adding a page, without waiting on a developer.</p>
+        </article>
       </div>
     </Section>
 
@@ -84,17 +84,24 @@ const expectations = [
     />
 
     <Section labelledby="expect-title" containerClass="flex flex-col gap-10">
-      <SectionHeading layout="intro-right" id="expect-title" title="What you can expect." />
+      <SectionHeading id="expect-title" title="What you can expect." />
       <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {expectations.map((item) => (
-          <li class="min-w-0">
-            <TextCard title={item.title} body={item.body} headingLevel={3} />
+          <li class="min-w-0 rounded-sm bg-surface-subtle p-6">
+            <img src={item.icon.src} alt="" width={item.icon.width} height={item.icon.height} class="mb-3" />
+            <h3 class="text-h6 text-fg">{item.title}</h3>
+            <p class="mt-1 max-w-[480px] text-body-sm text-pretty text-fg-muted">{item.body}</p>
           </li>
         ))}
       </ul>
     </Section>
 
+    <Section>
+      <FaqGroup title="Working with us." id="about-faq-title" items={workingTogetherFaqs} open={[0]} />
+    </Section>
+
     <CtaPanel
+      variant="footer"
       id="about-cta-title"
       title={"Tell us what\nyou’re planning."}
       lead="A few lines on what you’d like to change are enough. You don’t need a finished brief."

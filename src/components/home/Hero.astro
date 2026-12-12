@@ -11,18 +11,42 @@
 import HeroSurface from "../ui/HeroSurface.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
 import Button from "../ui/Button.astro";
+import HeroIllustration from "./HeroIllustration.astro";
 ---
 
-<HeroSurface height="full" labelledby="hero-title">
+<HeroSurface height="full" labelledby="hero-title" class="home-hero">
+  <HeroIllustration slot="media" />
   <SectionHeading
     id="hero-title"
     level={1}
     title="Beautifully designed. Completely built."
-    intro="We design and build websites, online stores and custom web applications — taking your idea from first sketch to launch, and improving it long after."
+    intro="We design and build websites, online stores and web apps. From the first sketch to launch day, and long after it."
+    class="max-w-[720px]"
   >
     <Fragment slot="actions">
-      <Button href="/contact?from=hero" size="md" data-enquiry data-enquiry-source="hero">Start a project</Button>
+      <Button href="/contact?from=hero#enquiry" size="md" data-enquiry data-enquiry-source="hero">Start a project</Button>
       <Button href="/work" variant="secondary" size="md">See our work</Button>
     </Fragment>
   </SectionHeading>
 </HeroSurface>
+
+<style>
+  @media (width < 48rem) {
+    :global(.home-hero .hero-surface__panel) {
+      min-height: auto;
+      padding-top: 0;
+    }
+    :global(.home-hero .hero-surface__media) {
+      overflow: clip;
+      border-radius: var(--radius-md);
+    }
+    :global(.home-hero .hero-surface__content) {
+      padding-top: clamp(170px, 53vw, 300px);
+    }
+  }
+  @media (width <= 360px) {
+    :global(.home-hero .hero-surface__content) {
+      padding-inline: 16px;
+    }
+  }
+</style>

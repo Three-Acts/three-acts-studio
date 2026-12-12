@@ -1,9 +1,9 @@
 ---
 /**
  * Figma "Article" (433:1824), applied to both articles:
- * Header (590:4242) — Section/Heading Stacked at y 164, 48px, then the article's
- * illustration in a full-width 3/1 Media/Artwork (3/2 below 768, where 3/1 is
- * too shallow to read) · Body (453:4648) — one centred 640 column: Body
+ * Header (590:4242) — centred 640px title/summary column, then 48px to the
+ * article's illustration in a centred 1000px 2/1 Media/Artwork (3/2 below 768)
+ * · Body (453:4648) — one centred 640 column: Body
  * paragraphs, H3-style subheads (as in the frame), blue-dot bullets (48 between
  * blocks, 16 under a subhead, 24 between paragraphs, 16 between bullets) ·
  * CTA panel (590:4539), copy per article from blog.ts.
@@ -41,8 +41,8 @@ const ctaHref = `/contact?from=blog${cta.service ? `&service=${cta.service}` : "
     <article aria-labelledby="article-title">
       <header class="bg-canvas pt-(--section-relaxed)">
         <div class="container-page flex flex-col gap-12">
-          <SectionHeading id="article-title" level={1} title={article.title} intro={article.summary} introSize="body-sm" />
-          <Artwork ratio="3/1" class="max-md:aspect-[3/2]">
+          <SectionHeading id="article-title" level={1} title={article.title} intro={article.summary} introSize="body-sm" class="mx-auto w-full max-w-(--container-text) text-left" />
+          <Artwork ratio="2/1" class="mx-auto w-full max-w-[1000px] max-md:aspect-[3/2]">
             <ArticleArtwork variant={article.artwork} />
           </Artwork>
         </div>
@@ -56,6 +56,7 @@ const ctaHref = `/contact?from=blog${cta.service ? `&service=${cta.service}` : "
     </article>
 
     <CtaPanel
+      variant="footer"
       title={cta.title}
       lead={cta.lead}
       primary={{ label: cta.label, href: ctaHref, source: "blog" }}

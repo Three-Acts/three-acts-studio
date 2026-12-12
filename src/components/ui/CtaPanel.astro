@@ -1,13 +1,8 @@
 ---
 /**
- * Figma "Section/CTA panel" (424:3753). Replaces home/FinalCta.
- *
- * 1312 wide (the wide container, x 64 at 1440), ≥ 440 tall, radius 8. Layers:
- * the blurred photo, a paper veil fading left → right, and the dot-matrix "3"
- * with fading grid lines on the right (exported from Figma). Content (≤ 640)
- * is vertically centred: title (H2, "\n" = the designed line break), lead
- * (Body, neutral/700, 520 wide, balanced — as on every Figma instance), then a Large primary and an "Email us"
- * secondary at the same height.
+ * Enquiry CTA from Figma Navigation/Footer (29:136). It uses the wide page
+ * container, H1 typography and two large actions. The photo panel variant
+ * remains available for the component preview.
  *
  * primary  { label, href, source, attrs? } — renders `data-enquiry-link={source}`
  *          for analytics. Pass attrs `{ "data-enquiry": true }` to open the enquiry
@@ -15,12 +10,11 @@
  *          from `source` and the link attribute is left off so it's tracked once.
  * email    { source, label? } — `mailto:` with `data-enquiry-email={source}`.
  *
- * The section has no top padding; bottom padding is container/padding-block
- * relaxed (96) by default, `normal` (64) on the case study.
+ * `paddingBottom` applies to the photo panel variant.
  */
-import { Image } from "astro:assets";
 import Button from "./Button.astro";
 import TitleText from "./TitleText.astro";
+import { Image } from "astro:assets";
 import ctaPhoto from "../../assets/graphics/cta-photo.webp";
 import ctaGraphic from "../../assets/graphics/cta-graphic.svg";
 import { site } from "../../data/site";
@@ -40,9 +34,10 @@ interface Props {
   paddingBottom?: "relaxed" | "normal";
   id?: string;
   class?: string;
+  variant?: "panel" | "footer";
 }
 
-const { title, lead, primary, email, paddingBottom = "relaxed", id = "cta-title", class: className } = Astro.props;
+const { title, lead, primary, email, paddingBottom = "relaxed", id = "cta-title", class: className, variant = "panel" } = Astro.props;
 
 const opensDialog = primary.attrs != null && "data-enquiry" in primary.attrs && primary.attrs["data-enquiry"] !== false;
 const primaryAttrs = opensDialog
@@ -54,30 +49,31 @@ const primaryAttrs = opensDialog
 
 <section
   aria-labelledby={id}
-  class:list={["bg-canvas", paddingBottom === "normal" ? "pb-(--section-normal)" : "pb-(--section-relaxed)", className]}
+  class:list={[
+    variant === "footer" ? "bg-[#1a1a1a] text-white" : "bg-canvas",
+    variant === "footer" ? "border-b border-[#242424]" : paddingBottom === "normal" ? "pb-(--section-normal)" : "pb-(--section-relaxed)",
+    className,
+  ]}
 >
-  <div class="container-wide">
-    <div class="cta-panel__frame relative isolate flex min-h-[440px] items-center overflow-clip rounded-md px-6 py-12">
-      <div aria-hidden="true" class="absolute inset-0 -z-10">
-        <Image src={ctaPhoto} alt="" widths={[656, 1312]} sizes="(min-width: 1376px) 1312px, 100vw" class="size-full object-cover" />
-        <div class="cta-panel__veil absolute inset-0"></div>
-        <img
-          src={ctaGraphic.src}
-          width={ctaGraphic.width}
-          height={ctaGraphic.height}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          class="absolute top-1/2 -right-[200px] hidden max-w-none -translate-y-1/2 lg:block xl:right-0"
-        />
-      </div>
+  <div class:list={["container-wide", variant === "footer" && "pt-(--section-normal) pb-9"]}>
+    <div class:list={[
+      "cta-panel__frame relative isolate flex items-center",
+      variant === "footer" ? "" : "min-h-[440px] overflow-clip rounded-md px-6 py-12",
+    ]}>
+      {variant === "panel" && (
+        <div aria-hidden="true" class="absolute inset-0 -z-10">
+          <Image src={ctaPhoto} alt="" widths={[656, 1312]} sizes="(min-width: 1376px) 1312px, 100vw" class="size-full object-cover" />
+          <div class="cta-panel__veil absolute inset-0"></div>
+          <img src={ctaGraphic.src} width={ctaGraphic.width} height={ctaGraphic.height} alt="" loading="lazy" decoding="async" class="absolute top-1/2 -right-[200px] hidden max-w-none -translate-y-1/2 lg:block xl:right-0" />
+        </div>
+      )}
 
-      <div class="flex max-w-(--container-text) flex-col gap-6">
-        <h2 id={id} class="text-h2 max-xl:text-balance text-fg">
+      <div class:list={["flex flex-col gap-6", variant === "footer" ? "max-w-[640px]" : "max-w-(--container-text)"]}>
+        <h2 id={id} class:list={[variant === "footer" ? "text-h1 max-xl:text-balance text-white" : "text-h2 max-xl:text-balance text-fg"]}>
           <TitleText title={title} />
         </h2>
-        <p class="max-w-[520px] text-body max-xl:text-balance text-neutral-700">{lead}</p>
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-4 pt-4">
+        <p class:list={["text-body", variant === "footer" ? "max-w-[365px] text-white/60" : "max-w-[520px] max-xl:text-balance text-neutral-700"]}>{lead}</p>
+        <div class:list={["flex flex-wrap items-center gap-y-4", variant === "footer" ? "gap-x-3 pt-2" : "gap-x-6 pt-4"]}>
           <Button href={primary.href} size="lg" {...primaryAttrs}>{primary.label}</Button>
           {
             email && (
@@ -93,23 +89,10 @@ const primaryAttrs = opensDialog
 </section>
 
 <style>
-  .cta-panel__frame {
-    /* Photo base colour from the Figma panel, shown until the photo paints */
-    background-color: #5b6b82;
-  }
-  /* Paper veil. Below 1024 the copy runs the full panel width, so the veil
-     stays denser to keep the lead above 4.5:1. */
-  .cta-panel__veil {
-    background: linear-gradient(to right, rgb(246 246 244 / 0.86), rgb(246 246 244 / 0.72));
-  }
+  .cta-panel__frame { background-color: #5b6b82; }
+  .cta-panel__veil { background: linear-gradient(to right, rgb(246 246 244 / 0.86), rgb(246 246 244 / 0.72)); }
   @media (width >= 64rem) {
-    .cta-panel__veil {
-      background: linear-gradient(
-        to right,
-        rgb(246 246 244 / 0.86),
-        rgb(246 246 244 / 0.5) 45%,
-        rgb(246 246 244 / 0.38)
-      );
-    }
+    .cta-panel__veil { background: linear-gradient(to right, rgb(246 246 244 / 0.86), rgb(246 246 244 / 0.5) 45%, rgb(246 246 244 / 0.38)); }
   }
+  .cta-panel--footer .cta-panel__frame { background-color: transparent; }
 </style>
