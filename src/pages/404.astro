@@ -5,36 +5,76 @@ import Footer from "../components/site/Footer.astro";
 import HeroSurface from "../components/ui/HeroSurface.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
 import Button from "../components/ui/Button.astro";
-import dotBoard from "../assets/graphics/404-dot-board.svg";
 ---
 
 <BaseLayout title="Page not found" description="This page may have moved or the link may be wrong." noindex>
   <Header />
   <main id="main">
-    {/* Figma 404 (655:15389): Hero surface Full, the dot-matrix "404" board sitting on the heading. */}
-    <HeroSurface height="full" labelledby="not-found-title" containerClass="flex flex-col items-start">
-      <img
-        src={dotBoard.src}
-        width={dotBoard.width}
-        height={dotBoard.height}
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-        class="h-auto w-full max-w-[571px]"
-      />
-      <SectionHeading
-        id="not-found-title"
-        level={1}
-        title="That page isn’t here."
-        intro="The page may have moved, or the link might be out of date."
-        introSize="body-lg"
-        class="w-full"
-      >
-        <Fragment slot="actions">
-          <Button href="/">Go to the homepage</Button>
-        </Fragment>
-      </SectionHeading>
+    {/* Figma 404 (655:15389): centered recovery message above an oversized, clipped 404. */}
+    <HeroSurface height="full" labelledby="not-found-title" class="not-found-hero">
+      <div slot="media" class="not-found-hero__art" aria-hidden="true">404</div>
+      <div class="container-page not-found-hero__content">
+        <SectionHeading
+          id="not-found-title"
+          level={1}
+          title="That page isn’t here."
+          intro="The page may have moved, or the link might be out of date."
+          introSize="body-lg"
+          class="items-center text-center"
+        >
+          <Fragment slot="actions">
+            <Button href="/">Go to the homepage</Button>
+          </Fragment>
+        </SectionHeading>
+      </div>
     </HeroSurface>
   </main>
   <Footer showCta />
 </BaseLayout>
+
+<style>
+  :global(.not-found-hero .hero-surface__panel) {
+    height: 731px;
+    min-height: 731px;
+    background: var(--background-default);
+    border-radius: 0;
+    overflow: clip;
+    justify-content: flex-start;
+  }
+  :global(.hero-surface.not-found-hero) {
+    padding: 0;
+  }
+  :global(.not-found-hero .hero-surface__content) {
+    align-items: center;
+    padding-top: 0;
+  }
+  .not-found-hero__content {
+    width: 100%;
+  }
+  .not-found-hero__art {
+    position: absolute;
+    inset-inline: 0;
+    bottom: -98px;
+    color: var(--surface-strong);
+    font-size: clamp(20rem, 46vw, 42rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 0.78;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  :global(.not-found-hero .hero-surface__content) {
+    z-index: 1;
+  }
+  @media (max-width: 767px) {
+    :global(.not-found-hero .hero-surface__panel) {
+      height: min(600px, calc(100svh - var(--header-h)));
+      min-height: min(600px, calc(100svh - var(--header-h)));
+    }
+    .not-found-hero__art {
+      bottom: 0;
+      font-size: 60vw;
+    }
+  }
+</style>

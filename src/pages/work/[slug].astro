@@ -11,7 +11,6 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
 import Footer from "../../components/site/Footer.astro";
 import SectionHeading from "../../components/ui/SectionHeading.astro";
-import Button from "../../components/ui/Button.astro";
 import Artwork from "../../components/ui/Artwork.astro";
 import CtaPanel from "../../components/ui/CtaPanel.astro";
 import { caseStudies } from "../../data/work";
@@ -34,17 +33,7 @@ const half = "(min-width: 1328px) 628px, (min-width: 640px) calc(50vw - 32px), c
   <main id="main">
     <section aria-labelledby="case-title" class="bg-canvas pt-(--section-relaxed) pb-(--section-normal)">
       <div class="container-page flex flex-col gap-12">
-        {
-          study.link ? (
-            <SectionHeading id="case-title" level={1} title={`${study.title}.`} intro={study.summary} introSize="body-sm">
-              <Fragment slot="actions">
-                <Button href={study.link.href}>{study.link.label}</Button>
-              </Fragment>
-            </SectionHeading>
-          ) : (
-            <SectionHeading id="case-title" level={1} title={`${study.title}.`} intro={study.summary} introSize="body-sm" />
-          )
-        }
+        <SectionHeading id="case-title" level={1} title={`${study.title}.`} intro={study.summary} introSize="body-sm" />
         <Artwork
           ratio="2/1"
           image={study.cover.image}
@@ -59,7 +48,10 @@ const half = "(min-width: 1328px) 628px, (min-width: 640px) calc(50vw - 32px), c
 
     <div class="bg-canvas pb-(--section-normal)">
       <div class="container-page">
-        <p class="mx-auto max-w-(--container-text) text-body text-pretty text-fg">{study.brief}</p>
+        <div class="mx-auto max-w-(--container-text) text-body text-pretty text-fg">
+          <p>{study.brief}</p>
+          {study.link && <a class="mt-4 inline-block text-label text-fg underline underline-offset-4" href={study.link.href}>{study.link.label} ↗</a>}
+        </div>
       </div>
     </div>
 
@@ -83,9 +75,7 @@ const half = "(min-width: 1328px) 628px, (min-width: 640px) calc(50vw - 32px), c
 
     <CtaPanel
       variant="footer"
-      title={"Working through\na similar problem?"}
-      lead="Tell us what’s in the way and what your site should do better."
-      primary={{ label: "Talk about your project", href: "/contact?from=work#enquiry", source: "work" }}
+      primary={{ label: "Start a project", href: "/contact?from=work#enquiry", source: "work" }}
       email={{ source: "work" }}
     />
   </main>

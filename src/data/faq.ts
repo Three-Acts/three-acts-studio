@@ -11,7 +11,7 @@ export interface Faq {
 const entries = {
   timeline: {
     q: "How long does a project take?",
-    a: "It depends on scope. A focused marketing website typically takes 3–6 weeks; larger applications are planned in phases. You get a realistic timeline before we start.",
+    a: "It depends on scope. A focused marketing site usually takes 3 to 6 weeks, and larger applications are planned in phases. You get a realistic timeline before we start.",
   },
   pricing: {
     q: "How do you price projects?",
@@ -61,6 +61,23 @@ const entries = {
 
 /** Home › "Before we begin." */
 export const homeFaqs: Faq[] = [entries.timeline, entries.pricing, entries.workingTogether, entries.afterLaunch];
+
+/** About › "Working with us." */
+export const aboutFaqs: Faq[] = [
+  {
+    q: "How does a project start?",
+    a: "Send a short note or ask for a 20-minute call through our contact page. Either way, you’ll hear from the people who’d build your site.",
+  },
+  entries.timeline,
+  {
+    q: "Do you only build new sites?",
+    a: "No. We also move sites off platforms that no longer fit, look after sites that are already live, and help teams keep their sites current and easier to find.",
+  },
+  {
+    q: "Can our team update the site ourselves?",
+    a: entries.selfUpdates.a,
+  },
+];
 
 /** Services › "Before we begin." */
 export const servicesFaqs: Faq[] = [

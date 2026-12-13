@@ -23,6 +23,7 @@ import { caseStudies, caseHref } from "../../data/work";
         level={1}
         title="Selected work. Three builds, three problems."
         intro="An online shop, an artist’s portfolio and a workspace for AI agents. See what each one needed to do and how we built it."
+        class="max-w-[720px]"
       />
     </HeroSurface>
 
@@ -38,7 +39,8 @@ import { caseStudies, caseHref } from "../../data/work";
               title={study.title}
               summary={study.line}
               href={caseHref(study.slug)}
-              media={[study.cover, ...study.strip]}
+              actionLabel="View case study"
+              media={[study.preview, ...study.strip]}
               eager={i === 0}
             />
           ))
@@ -48,9 +50,7 @@ import { caseStudies, caseHref } from "../../data/work";
 
     <CtaPanel
       variant="footer"
-      title={"Have something\nin mind?"}
-      lead="Tell us what people should be able to do on your site or product."
-      primary={{ label: "Talk about your project", href: "/contact?from=work#enquiry", source: "work" }}
+      primary={{ label: "Start a project", href: "/contact?from=work#enquiry", source: "work" }}
       email={{ source: "work" }}
     />
   </main>

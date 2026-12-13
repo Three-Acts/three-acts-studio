@@ -15,6 +15,11 @@ import searchVisibilityWide from "../../assets/services/art/search-visibility-wi
 import platformMigrations from "../../assets/services/art/platform-migrations.svg";
 import platformMigrationsWide from "../../assets/services/art/platform-migrations-wide.svg";
 import siteCare from "../../assets/services/art/site-care.svg";
+import simpleArtGrid from "../../assets/services/simple-art-grid.svg";
+import simpleDesignDevelopment from "../../assets/services/simple-design-development.svg";
+import simpleSearchVisibility from "../../assets/services/simple-search-visibility.svg";
+import simplePlatformMigrations from "../../assets/services/simple-platform-migrations.svg";
+import simpleSiteCare from "../../assets/services/simple-site-care.svg";
 
 export type ServiceArtName = "design-development" | "search-visibility" | "platform-migrations" | "site-care";
 
@@ -22,10 +27,12 @@ interface Props {
   service: ServiceArtName;
   variant?: "wide" | "narrow";
   eager?: boolean;
+  simple?: boolean;
+  layout?: "standard" | "hero";
   class?: string;
 }
 
-const { service, variant = "wide", eager = false, class: className } = Astro.props;
+const { service, variant = "wide", eager = false, simple = false, layout = "standard", class: className } = Astro.props;
 
 const art = {
   "design-development": { wide: designDevelopment, narrow: designDevelopment },
@@ -33,17 +40,136 @@ const art = {
   "platform-migrations": { wide: platformMigrationsWide, narrow: platformMigrations },
   "site-care": { wide: siteCare, narrow: siteCare },
 }[service][variant];
+
+const simpleArt = {
+  "design-development": simpleDesignDevelopment,
+  "search-visibility": simpleSearchVisibility,
+  "platform-migrations": simplePlatformMigrations,
+  "site-care": simpleSiteCare,
+}[service];
 ---
 
-<img
-  src={art.src}
-  width={art.width}
-  height={art.height}
-  alt=""
-  aria-hidden="true"
-  loading={eager ? "eager" : "lazy"}
-  fetchpriority={eager ? "high" : undefined}
-  decoding="async"
-  class:list={["block h-auto w-full max-w-(--art-w) shrink-0 md:h-80 md:w-auto md:max-w-none", className]}
-  style={`--art-w: ${art.width}px`}
-/>
+{
+  simple ? (
+    <div class:list={["service-art--simple", layout === "hero" && "service-art--hero", className]} aria-hidden="true">
+      <img class="service-art__grid" src={simpleArtGrid.src} alt="" width="1280" height="320" />
+      <span class="service-art__fade service-art__fade--left" />
+      <span class="service-art__fade service-art__fade--right" />
+      <span class="service-art__fade service-art__fade--top" />
+      <span class="service-art__fade service-art__fade--bottom" />
+      <img class="service-art__motif" src={simpleArt.src} alt="" width="768" height="320" loading={eager ? "eager" : "lazy"} decoding="async" />
+    </div>
+  ) : (
+    <img
+      src={art.src}
+      width={art.width}
+      height={art.height}
+      alt=""
+      aria-hidden="true"
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : undefined}
+      decoding="async"
+      class:list={["block h-auto w-full max-w-(--art-w) shrink-0 md:h-80 md:w-auto md:max-w-none", className]}
+      style={`--art-w: ${art.width}px`}
+    />
+  )
+}
+
+<style>
+  .service-art--simple {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .service-art__grid,
+  .service-art__motif,
+  .service-art__fade {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+  }
+  .service-art__grid {
+    width: 1280px;
+    height: 320px;
+    max-width: none;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .service-art__motif {
+    width: 768px;
+    height: 320px;
+    max-width: none;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .service-art__fade--left,
+  .service-art__fade--right {
+    top: 0;
+    bottom: 0;
+    width: 140px;
+  }
+  .service-art__fade--left {
+    left: 0;
+    background: linear-gradient(90deg, #f7f7f7, #f7f7f700);
+  }
+  .service-art__fade--right {
+    right: 0;
+    background: linear-gradient(90deg, #f7f7f700, #f7f7f7);
+  }
+  .service-art__fade--top,
+  .service-art__fade--bottom {
+    left: 0;
+    right: 0;
+    height: 64px;
+  }
+  .service-art__fade--top {
+    top: 0;
+    background: linear-gradient(180deg, #f7f7f7, #f7f7f700);
+  }
+  .service-art__fade--bottom {
+    bottom: 0;
+    height: 80px;
+    background: linear-gradient(180deg, #f7f7f700, #f7f7f7);
+  }
+  .service-art--hero {
+    width: 811.08px;
+    height: 337.949px;
+  }
+  .service-art--hero .service-art__grid {
+    width: 166.6667%;
+    height: 100%;
+  }
+  .service-art--hero .service-art__motif {
+    width: 100%;
+    height: 100%;
+  }
+  .service-art--hero .service-art__fade--left,
+  .service-art--hero .service-art__fade--right {
+    width: 18.23%;
+  }
+  .service-art--hero .service-art__fade--top {
+    height: 20%;
+  }
+  .service-art--hero .service-art__fade--bottom {
+    height: 25%;
+  }
+  @media (width < 80rem) {
+    .service-art--hero {
+      width: min(100%, 768px);
+      height: auto;
+      aspect-ratio: 12 / 5;
+    }
+    .service-art--hero .service-art__grid {
+      width: 166.6667%;
+      height: 100%;
+    }
+    .service-art--hero .service-art__motif {
+      width: 100%;
+      height: 100%;
+    }
+  }
+</style>

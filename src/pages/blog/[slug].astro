@@ -6,13 +6,14 @@
  * · Body (453:4648) — one centred 640 column: Body
  * paragraphs, H3-style subheads (as in the frame), blue-dot bullets (48 between
  * blocks, 16 under a subhead, 24 between paragraphs, 16 between bullets) ·
- * CTA panel (590:4539), copy per article from blog.ts.
+ * takeaway panel using the article-specific copy and enquiry link.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
 import Footer from "../../components/site/Footer.astro";
 import SectionHeading from "../../components/ui/SectionHeading.astro";
 import Artwork from "../../components/ui/Artwork.astro";
+import Button from "../../components/ui/Button.astro";
 import CtaPanel from "../../components/ui/CtaPanel.astro";
 import ArticleArtwork from "../../components/blog/ArticleArtwork.astro";
 import LongForm from "../../components/ui/LongForm.astro";
@@ -25,6 +26,7 @@ export function getStaticPaths() {
 type Props = { article: (typeof articles)[number] };
 const { article } = Astro.props;
 const { cta } = article;
+const hasPreviewIllustration = article.artwork === "editing";
 const sections = article.sections.map(({ title, paragraphs, checklist }) => ({
   heading: title,
   blocks: [
@@ -49,17 +51,32 @@ const ctaHref = `/contact?from=blog${cta.service ? `&service=${cta.service}` : "
       </header>
 
       <div class="bg-canvas pt-(--section-normal) pb-(--section-relaxed)">
-        <div class="container-page">
-          <LongForm intro={article.intro} sections={sections} />
+        <div class="container-page flex flex-col gap-12">
+          {hasPreviewIllustration ? (
+            <>
+              <LongForm intro={article.intro} sections={sections.slice(0, 1)} />
+              <Artwork ratio="2/1" class="mx-auto w-full max-w-[1000px] max-md:aspect-[3/2]">
+                <ArticleArtwork variant="preview" />
+              </Artwork>
+              <LongForm sections={sections.slice(1)} />
+            </>
+          ) : (
+            <LongForm intro={article.intro} sections={sections} />
+          )}
+          <aside class="mx-auto flex w-full max-w-[1000px] flex-col gap-4 rounded-md bg-surface-subtle p-6 sm:p-8 md:flex-row md:items-center md:justify-between" aria-labelledby="article-takeaway">
+            <div class="flex max-w-(--container-text) flex-col gap-1">
+              <h2 id="article-takeaway" class="text-h6">{cta.title.replace(/\n/g, " ")}</h2>
+              <p class="text-body-sm text-fg-muted">{cta.lead}</p>
+            </div>
+            <Button href={ctaHref} variant="secondary" size="md" data-enquiry-link="blog" class="self-start md:self-auto">{cta.label}</Button>
+          </aside>
         </div>
       </div>
     </article>
 
     <CtaPanel
       variant="footer"
-      title={cta.title}
-      lead={cta.lead}
-      primary={{ label: cta.label, href: ctaHref, source: "blog" }}
+      primary={{ label: "Start a project", href: ctaHref, source: "blog" }}
       email={{ source: "blog" }}
     />
   </main>

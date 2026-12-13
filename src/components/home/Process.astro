@@ -24,11 +24,17 @@ export interface ProcessStep {
 interface Props {
   title: string;
   intro: string;
-  steps: readonly [ProcessStep, ProcessStep, ProcessStep];
+  steps?: readonly [ProcessStep, ProcessStep, ProcessStep];
   id?: string;
 }
 
-const { title, intro, steps, id = "process" } = Astro.props;
+const studioSteps = [
+  { title: "Strategy", body: "We turn your goals into a clear project with a scope, a timeline and a plan.", art: "strategy" },
+  { title: "Design & Build", body: "Your idea takes shape in shared previews, with design and development happening together.", art: "design-build" },
+  { title: "Launch & Evolve", body: "We test, launch and hand over with care. Then we keep improving where it counts.", art: "launch-evolve" },
+] as const;
+
+const { title, intro, steps = studioSteps, id = "process" } = Astro.props;
 const titleId = `${id}-title`;
 ---
 

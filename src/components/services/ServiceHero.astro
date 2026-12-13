@@ -38,18 +38,19 @@ const { slug, title, intro, primary } = Astro.props;
       </div>
     </div>
     <div class="service-hero__art min-w-0 lg:col-span-3">
-      <ServiceArt service={slug} eager />
+      <ServiceArt service={slug} simple layout="hero" eager />
     </div>
   </div>
 </HeroSurface>
 
 <style>
-  /* Unlayered, so it sizes the art over ServiceArt's own utility classes. */
-  .service-hero__art :global(img) {
+  /* Unlayered so the wrapper scales over ServiceArt's own utility classes. */
+  .service-hero__art :global(.service-art--simple) {
     pointer-events: none;
     width: 100%;
     max-width: 768px;
     height: auto;
+    aspect-ratio: 12 / 5;
     margin-inline: auto;
   }
   @media (width >= 64rem) {
@@ -59,9 +60,10 @@ const { slug, title, intro, primary } = Astro.props;
       padding-inline: var(--gutter);
       overflow-x: clip;
     }
-    .service-hero__art :global(img) {
+    .service-hero__art :global(.service-art--simple) {
       width: calc(100% * 811.08 / 726.4);
       max-width: none;
+      aspect-ratio: 811.08 / 337.949;
       margin: calc(100% * -27.46 / 726.4) 0 0 calc(100% * -38.48 / 726.4);
     }
   }

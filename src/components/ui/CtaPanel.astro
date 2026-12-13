@@ -27,8 +27,8 @@ interface Action {
 }
 
 interface Props {
-  title: string;
-  lead: string;
+  title?: string;
+  lead?: string;
   primary: Action;
   email?: { source: string; label?: string } | false;
   paddingBottom?: "relaxed" | "normal";
@@ -37,7 +37,16 @@ interface Props {
   variant?: "panel" | "footer";
 }
 
-const { title, lead, primary, email, paddingBottom = "relaxed", id = "cta-title", class: className, variant = "panel" } = Astro.props;
+const {
+  title = "Got an idea?\nLet’s make it real.",
+  lead = "Tell us what you’re imagining. We’ll reply within two working days with honest next steps.",
+  primary,
+  email,
+  paddingBottom = "relaxed",
+  id = "cta-title",
+  class: className,
+  variant = "panel",
+} = Astro.props;
 
 const opensDialog = primary.attrs != null && "data-enquiry" in primary.attrs && primary.attrs["data-enquiry"] !== false;
 const primaryAttrs = opensDialog
@@ -50,15 +59,15 @@ const primaryAttrs = opensDialog
 <section
   aria-labelledby={id}
   class:list={[
-    variant === "footer" ? "bg-[#1a1a1a] text-white" : "bg-canvas",
+    variant === "footer" ? "bg-[#1a1a1a] text-[#f7f7f7]" : "bg-canvas",
     variant === "footer" ? "border-b border-[#242424]" : paddingBottom === "normal" ? "pb-(--section-normal)" : "pb-(--section-relaxed)",
     className,
   ]}
 >
   <div class:list={["container-wide", variant === "footer" && "pt-(--section-normal) pb-9"]}>
     <div class:list={[
-      "cta-panel__frame relative isolate flex items-center",
-      variant === "footer" ? "" : "min-h-[440px] overflow-clip rounded-md px-6 py-12",
+      "relative isolate flex items-center",
+      variant === "panel" && "min-h-[440px] overflow-clip rounded-md bg-[#5b6b82] px-6 py-12",
     ]}>
       {variant === "panel" && (
         <div aria-hidden="true" class="absolute inset-0 -z-10">
@@ -69,10 +78,10 @@ const primaryAttrs = opensDialog
       )}
 
       <div class:list={["flex flex-col gap-6", variant === "footer" ? "max-w-[640px]" : "max-w-(--container-text)"]}>
-        <h2 id={id} class:list={[variant === "footer" ? "text-h1 max-xl:text-balance text-white" : "text-h2 max-xl:text-balance text-fg"]}>
+        <h2 id={id} class:list={["max-xl:text-balance", variant === "footer" ? "text-h1" : "text-h2 text-fg"]}>
           <TitleText title={title} />
         </h2>
-        <p class:list={["text-body", variant === "footer" ? "max-w-[365px] text-white/60" : "max-w-[520px] max-xl:text-balance text-neutral-700"]}>{lead}</p>
+        <p class:list={["text-body", variant === "footer" ? "max-w-[365px] text-[#9e9ea0]" : "max-w-[520px] max-xl:text-balance text-neutral-700"]}>{lead}</p>
         <div class:list={["flex flex-wrap items-center gap-y-4", variant === "footer" ? "gap-x-3 pt-2" : "gap-x-6 pt-4"]}>
           <Button href={primary.href} size="lg" {...primaryAttrs}>{primary.label}</Button>
           {
@@ -89,10 +98,8 @@ const primaryAttrs = opensDialog
 </section>
 
 <style>
-  .cta-panel__frame { background-color: #5b6b82; }
   .cta-panel__veil { background: linear-gradient(to right, rgb(246 246 244 / 0.86), rgb(246 246 244 / 0.72)); }
   @media (width >= 64rem) {
     .cta-panel__veil { background: linear-gradient(to right, rgb(246 246 244 / 0.86), rgb(246 246 244 / 0.5) 45%, rgb(246 246 244 / 0.38)); }
   }
-  .cta-panel--footer .cta-panel__frame { background-color: transparent; }
 </style>

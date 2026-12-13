@@ -8,29 +8,14 @@ import SectionHeading from "../components/ui/SectionHeading.astro";
 import CtaPanel from "../components/ui/CtaPanel.astro";
 import FaqGroup from "../components/ui/FaqGroup.astro";
 import Process from "../components/home/Process.astro";
-import { faqGroups, homeFaqs } from "../data/faq";
+import { aboutFaqs } from "../data/faq";
 import receiptIcon from "../assets/about/receipt.svg";
 import browserIcon from "../assets/about/browser.svg";
 import chatsIcon from "../assets/about/chats.svg";
 import lifebuoyIcon from "../assets/about/lifebuoy.svg";
-
-const acts = [
-  {
-    title: "Find the real problem",
-    body: "We start with what your customers need to do and what your team needs to manage. If a focused fix is enough, we’ll say so.",
-    art: "strategy",
-  },
-  {
-    title: "Design and build together",
-    body: "You work with the people making the site, with working previews while there’s still room to change things.",
-    art: "design-build",
-  },
-  {
-    title: "Hand over a site you can run",
-    body: "We test the work, get it live and show you how to use it. Ongoing care is there if you want it.",
-    art: "launch-evolve",
-  },
-] as const;
+import customerMotif from "../assets/about/customer-motif.svg";
+import editorMotif from "../assets/about/editor-motif.svg";
+import mediaArtGrid from "../assets/about/media-grid.svg";
 
 const expectations = [
   { title: "A fixed quote up front", body: "You know the cost and the timeline before any work begins. No open-ended hours.", icon: receiptIcon },
@@ -39,7 +24,6 @@ const expectations = [
   { title: "Support after launch", body: "We stay on for updates, fixes and improvements, so your site keeps up with your business.", icon: lifebuoyIcon },
 ];
 
-const workingTogetherFaqs = [homeFaqs[2], faqGroups[1].items[2], homeFaqs[3]];
 ---
 
 <BaseLayout
@@ -59,19 +43,37 @@ const workingTogetherFaqs = [homeFaqs[2], faqGroups[1].items[2], homeFaqs[3]];
 
     <Section labelledby="both-sides-title" containerClass="flex flex-col items-center gap-12">
       <div class="flex max-w-(--container-text) flex-col items-center gap-4 text-center">
-        <SectionHeading id="both-sides-title" title="Sites that work on both sides of the screen." class="text-center" />
+        <SectionHeading id="both-sides-title" title={"Sites that work on\nboth sides of the screen."} class="text-center" />
         <p class="max-w-(--container-text) text-body-lg text-pretty text-fg-muted">
           We design and build websites and online stores, move sites off platforms that no longer fit, and help teams keep their sites current and easy to find.
         </p>
       </div>
       <div class="grid w-full grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
-        <article class="flex flex-col items-center gap-2 border-t border-line pt-6 text-center">
+        <article class="about-stage flex flex-col items-center gap-6 py-6">
+          <div class="about-art" aria-hidden="true">
+            <img class="about-grid" src={mediaArtGrid.src} alt="" />
+            <img class="about-grid about-grid-lower" src={mediaArtGrid.src} alt="" />
+            <img class="about-motif" src={customerMotif.src} alt="" />
+            <span class="about-fade about-fade-top"></span>
+            <span class="about-fade about-fade-bottom"></span>
+          </div>
+          <div class="flex flex-col items-center gap-1 px-6 text-center">
             <h3 class="text-h6 text-fg">For your customers</h3>
-            <p class="max-w-(--container-text) text-body-sm text-pretty text-fg-muted">Finding the right product, getting a quote or making an enquiry, without friction.</p>
+            <p class="max-w-[480px] text-body-sm text-balance text-fg-muted">Finding the right product, getting a quote or making an enquiry, without friction.</p>
+          </div>
         </article>
-        <article class="flex flex-col items-center gap-2 border-t border-line pt-6 text-center">
+        <article class="about-stage flex flex-col items-center gap-6 py-6">
+          <div class="about-art" aria-hidden="true">
+            <img class="about-grid" src={mediaArtGrid.src} alt="" />
+            <img class="about-grid about-grid-lower" src={mediaArtGrid.src} alt="" />
+            <img class="about-motif" src={editorMotif.src} alt="" />
+            <span class="about-fade about-fade-top"></span>
+            <span class="about-fade about-fade-bottom"></span>
+          </div>
+          <div class="flex flex-col items-center gap-1 px-6 text-center">
             <h3 class="text-h6 text-fg">For the people behind it</h3>
-            <p class="max-w-(--container-text) text-body-sm text-pretty text-fg-muted">Updating a price, publishing new work or adding a page, without waiting on a developer.</p>
+            <p class="max-w-[480px] text-body-sm text-balance text-fg-muted">Updating a price, publishing new work or adding a page, without waiting on a developer.</p>
+          </div>
         </article>
       </div>
     </Section>
@@ -80,7 +82,6 @@ const workingTogetherFaqs = [homeFaqs[2], faqGroups[1].items[2], homeFaqs[3]];
       id="about-process"
       title="Three acts, from brief to handover."
       intro="Each act ends with something you can see and use."
-      steps={acts}
     />
 
     <Section labelledby="expect-title" containerClass="flex flex-col gap-10">
@@ -97,17 +98,72 @@ const workingTogetherFaqs = [homeFaqs[2], faqGroups[1].items[2], homeFaqs[3]];
     </Section>
 
     <Section>
-      <FaqGroup title="Working with us." id="about-faq-title" items={workingTogetherFaqs} open={[0]} />
+      <FaqGroup title="Working with us." id="about-faq-title" items={aboutFaqs} open={[0]} />
     </Section>
 
     <CtaPanel
       variant="footer"
       id="about-cta-title"
-      title={"Tell us what\nyou’re planning."}
-      lead="A few lines on what you’d like to change are enough. You don’t need a finished brief."
       primary={{ label: "Start a project", href: "/contact?from=about#enquiry", source: "about" }}
       email={{ source: "about" }}
     />
   </main>
   <Footer />
 </BaseLayout>
+
+<style>
+  .about-stage { gap: 24px; }
+  .about-art {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 632 / 520;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #f7f7f7;
+    isolation: isolate;
+  }
+  .about-grid {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1280px;
+    height: 320px;
+    max-width: none;
+    transform: translateX(-50%);
+  }
+  .about-grid-lower { top: 320px; }
+  .about-motif {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    transform: translate(-50%, calc(-50% - 0.13px));
+  }
+  .about-art::before,
+  .about-art::after {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    width: 25.32%;
+    content: "";
+    pointer-events: none;
+  }
+  .about-art::before { left: 0; background: linear-gradient(90deg, #f7f7f7, transparent); }
+  .about-art::after { right: 0; background: linear-gradient(270deg, #f7f7f7, transparent); }
+  .about-fade {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    height: 23.08%;
+    pointer-events: none;
+  }
+  .about-fade-top { top: 0; height: 15.38%; background: linear-gradient(180deg, #f7f7f7, transparent); }
+  .about-fade-bottom { bottom: 0; background: linear-gradient(0deg, #f7f7f7, transparent); }
+  .about-stage .about-art { margin-bottom: 0; }
+  .about-stage > div:last-child { width: 100%; }
+  @media (max-width: 767px) {
+    .about-art::before, .about-art::after { width: 16%; }
+  }
+</style>

@@ -30,6 +30,7 @@ interface Props {
   title: string;
   summary: string;
   href?: string;
+  actionLabel?: string;
   variant?: "default" | "strip";
   media?: readonly Media[];
   headingLevel?: 2 | 3;
@@ -42,6 +43,7 @@ const {
   title,
   summary,
   href,
+  actionLabel,
   variant = "default",
   media = [],
   headingLevel = 3,
@@ -51,6 +53,8 @@ const {
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const first = media[0];
+const action = href && actionLabel;
+const actionClass = "inline-flex h-8 shrink-0 items-center self-start whitespace-nowrap rounded-sm border border-line bg-surface px-3.5 text-label text-fg-muted group-hover:border-line-strong sm:self-center";
 ---
 
 {
@@ -70,17 +74,20 @@ const first = media[0];
           <slot />
         </Artwork>
       )}
-      <div class="flex flex-col px-1 pt-2">
-        <Heading class="text-h6 max-xl:text-balance text-fg">
-          {href ? (
-            <a href={href} class="outline-hidden after:absolute after:inset-0 after:content-['']">
-              {title}
-            </a>
-          ) : (
-            title
-          )}
-        </Heading>
-        <p class="max-w-[480px] text-body-sm text-fg-muted">{summary}</p>
+      <div class="flex flex-col gap-2 px-1 pt-2 sm:flex-row sm:justify-between">
+        <div class="min-w-0">
+          <Heading class="text-h6 max-xl:text-balance text-fg">
+            {href ? (
+              <a href={href} class="outline-hidden after:absolute after:inset-0 after:content-['']">
+                {title}
+              </a>
+            ) : (
+              title
+            )}
+          </Heading>
+          <p class="max-w-[480px] text-body-sm text-fg-muted">{summary}</p>
+        </div>
+        {action && <span aria-hidden="true" class={actionClass}>{action}</span>}
       </div>
     </article>
   ) : (
@@ -100,9 +107,14 @@ const first = media[0];
         ))}
       </PortfolioStrip>
       <div class="container-page">
-        <div class="flex max-w-[min(40rem,80vw)] flex-col px-1">
-          <Heading class="text-h6 max-xl:text-balance text-fg">{href ? <a href={href}>{title}</a> : title}</Heading>
-          <p class="max-w-[480px] text-body-sm text-fg-muted">{summary}</p>
+        <div class:list={["group relative flex flex-col gap-2 px-1 sm:flex-row sm:justify-between", !action && "max-w-[min(40rem,80vw)]"]}>
+          <div class="min-w-0">
+            <Heading class="text-h6 max-xl:text-balance text-fg">
+              {href ? <a href={href} class="after:absolute after:inset-0 after:content-['']">{title}</a> : title}
+            </Heading>
+            <p class="max-w-[480px] text-body-sm text-fg-muted">{summary}</p>
+          </div>
+          {action && <span aria-hidden="true" class={actionClass}>{action}</span>}
         </div>
       </div>
     </article>
