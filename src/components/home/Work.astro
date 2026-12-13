@@ -37,7 +37,7 @@ const cards = lines.flatMap(({ slug, summary }) => {
   <div class="grid grid-cols-1 gap-x-2 gap-y-6 pt-12 md:grid-cols-2">
     {
       cards.map((card) => (
-        <PortfolioCard href={caseHref(card.slug)} title={card.title} summary={card.summary} media={[card.cover]} />
+        <PortfolioCard href={caseHref(card.slug)} actionLabel="View case study" title={card.title} summary={card.summary} media={[card.preview]} />
       ))
     }
   </div>

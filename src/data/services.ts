@@ -35,7 +35,7 @@ export const services: readonly Service[] = [
     slug: "design-development",
     title: "Design & Development",
     summary:
-      "Design and build a site that helps customers take the next step and lets your team make everyday updates.",
+      "A site that helps customers take the next step, and lets your team handle everyday updates on their own.",
     description:
       "Three Acts designs and builds marketing sites, catalogues and storefronts with editing tools your team can use.",
     intro:
@@ -100,7 +100,7 @@ export const services: readonly Service[] = [
     slug: "platform-migrations",
     title: "Platform Migrations",
     summary:
-      "Move to a better-fit platform with a plan for your content, important links and day-to-day workflows.",
+      "Move to a platform that fits, with a plan for your content, your important links and the way your team works.",
     description:
       "Move to a better-fit platform with a plan for your content, redirects, integrations and launch checks.",
     intro:
@@ -164,7 +164,7 @@ export const services: readonly Service[] = [
   {
     slug: "site-care",
     title: "Site Care",
-    summary: "Ongoing help with updates, fixes and small improvements, even if someone else built your site.",
+    summary: "Ongoing updates, fixes and small improvements, even if someone else built your site.",
     description:
       "Ongoing site support from Three Acts: agreed updates, fixes and improvements for new builds and existing sites.",
     intro:

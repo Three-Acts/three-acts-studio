@@ -2,7 +2,6 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
-import HeroSurface from "../components/ui/HeroSurface.astro";
 import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
 import FaqGroup from "../components/ui/FaqGroup.astro";
@@ -22,17 +21,18 @@ const slug = (title: string) =>
 >
   <Header />
   <main id="main">
-    <HeroSurface labelledby="faq-title">
+    <Section labelledby="faq-title">
       <SectionHeading
         id="faq-title"
         level={1}
         title="Common questions. Straight answers."
         intro="From the first enquiry to what happens once the site is live."
+        class="max-w-[640px]"
       />
-    </HeroSurface>
+    </Section>
 
-    {/* Figma 588:4565 / 588:4600 / 588:4638: one group per row, 72px apart. Only the very first answer starts open. */}
-    <Section containerClass="flex flex-col gap-12 xl:gap-18">
+    {/* Figma 588:4565 / 588:4600 / 588:4638: groups are 96px apart on desktop. */}
+    <Section containerClass="flex flex-col gap-12 xl:gap-24">
       {
         faqGroups.map((group, i) => (
           <div id={slug(group.title)}>
@@ -45,9 +45,7 @@ const slug = (title: string) =>
     <CtaPanel
       variant="footer"
       id="faq-cta-title"
-      title={"Is there anything\nwe missed?"}
-      lead="Tell us what you’re trying to do and what you’re unsure about."
-      primary={{ label: "Ask us a question", href: "/contact?from=faq#enquiry", source: "faq" }}
+      primary={{ label: "Start a project", href: "/contact?from=faq#enquiry", source: "faq" }}
       email={{ source: "faq" }}
     />
   </main>

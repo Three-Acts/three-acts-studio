@@ -15,10 +15,7 @@ const enquiryHref = onContact ? "#enquiry" : "/contact?from=footer#enquiry";
 const { showCta = false } = Astro.props;
 const year = new Date().getFullYear();
 
-const serviceLinks = [
-  { title: "All services", href: "/services" },
-  ...services.map(({ slug, title }) => ({ title, href: `/services/${slug}` })),
-];
+const serviceLinks = services.map(({ slug, title }) => ({ title, href: `/services/${slug}` }));
 const studioLinks = [
   { title: "About", href: "/about" },
   { title: "Case Studies", href: "/work" },
@@ -39,8 +36,6 @@ const heading = "pb-2 text-eyebrow text-white/75";
 {showCta && (
   <CtaPanel
     variant="footer"
-    title={"Got an idea?\nLet’s make it real."}
-    lead="Tell us what you’re imagining. We’ll reply within two working days with honest next steps."
     primary={{ label: "Start a project", href: enquiryHref, source: "footer" }}
     email={{ source: "footer" }}
     id="footer-cta-title"
@@ -48,7 +43,7 @@ const heading = "pb-2 text-eyebrow text-white/75";
 )}
 
 <footer data-theme="dark" class="pt-(--section-normal) pb-9">
-  <div class="container-wide flex flex-col gap-3">
+  <div class="container-wide flex flex-col gap-3 xl:gap-0">
     <div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 xl:grid-cols-[640fr_192fr_192fr_192fr]">
       <div class="col-span-2 flex min-w-60 flex-col gap-4.5 md:col-span-3 xl:col-span-1">
         <a href="/" class="-m-1 self-start rounded-sm p-1" aria-label={`${site.name} — home`}>
@@ -63,7 +58,9 @@ const heading = "pb-2 text-eyebrow text-white/75";
         </ul>
       </nav>
       <nav aria-labelledby="footer-services">
-        <h2 id="footer-services" class={heading}>Services</h2>
+        <h2 id="footer-services" class={heading}>
+          <a href="/services" aria-label="All services" class="underline-offset-4 hover:underline focus-visible:underline">Services</a>
+        </h2>
         <ul>
           {serviceLinks.map(({ href, title }) => <li><a href={href} class={link}>{title}</a></li>)}
         </ul>
@@ -108,7 +105,3 @@ const heading = "pb-2 text-eyebrow text-white/75";
     </div>
   </div>
 </footer>
-
-<style>
-  .footer { background-color: #1a1a1a; }
-</style>

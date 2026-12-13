@@ -5,10 +5,8 @@
  * a wide card (798) beside a narrow one (458), swapping sides on the second
  * row, 8px gaps. Each card is one link to its service page.
  *
- * The bento is the Desktop (≥ 1280) layout: there the art sits at its natural
- * 768 / 440 width. On Tablet the cards stack full width and the two narrow
- * cards switch to their wide art (narrower bento columns would clip it); on
- * Mobile they keep the narrow art, which scales to the card and stays legible.
+ * The bento is the desktop layout. The simple motifs sit centred inside
+ * their respective cards and scale down with the stacked cards on mobile.
  *
  * Order, titles and lines are the Figma frame's.
  */
@@ -22,28 +20,24 @@ const rows = [
     {
       service: "design-development",
       title: "Design & Development",
-      description: "Design and build a site that helps customers take the next step and lets your team make everyday updates.",
-      wide: true,
+      description: "A site that helps customers take the next step, and lets your team handle everyday updates on their own.",
     },
     {
       service: "search-visibility",
       title: "Search Visibility",
       description: "Help buyers find the pages that matter in search and AI tools, and track the visits and enquiries that follow.",
-      wide: false,
     },
   ],
   [
     {
       service: "platform-migrations",
       title: "Platform Migrations",
-      description: "Move to a better-fit platform with a plan for your content, important links and day-to-day workflows.",
-      wide: false,
+      description: "Move to a platform that fits, with a plan for your content, your important links and the way your team works.",
     },
     {
       service: "site-care",
       title: "Site Care",
-      description: "Ongoing help with updates, fixes and small improvements, even if someone else built your site.",
-      wide: true,
+      description: "Ongoing updates, fixes and small improvements, even if someone else built your site.",
     },
   ],
 ] as const;
@@ -61,18 +55,11 @@ const rows = [
     {
       rows.map((row, i) => (
         <div class:list={["grid grid-cols-1 gap-2", i === 0 ? "xl:grid-cols-[798fr_458fr]" : "xl:grid-cols-[458fr_798fr]"]}>
-          {row.map((card) =>
-            card.wide ? (
-              <ServiceCard href={`/services/${card.service}`} title={card.title} description={card.description}>
-                <ServiceArt service={card.service} />
-              </ServiceCard>
-            ) : (
-              <ServiceCard href={`/services/${card.service}`} title={card.title} description={card.description}>
-                <ServiceArt service={card.service} variant="narrow" class="md:max-xl:hidden" />
-                <ServiceArt service={card.service} class="max-md:hidden xl:hidden" />
-              </ServiceCard>
-            ),
-          )}
+          {row.map((card) => (
+            <ServiceCard href={`/services/${card.service}`} title={card.title} description={card.description}>
+              <ServiceArt service={card.service} simple />
+            </ServiceCard>
+          ))}
         </div>
       ))
     }

@@ -2,7 +2,7 @@
 /**
  * Figma "Policy — /privacy" (433:1946), shared by Privacy, Terms, Cookies and
  * Accessibility. No hero surface: a Stacked Section/Heading (H2 title as the page
- * h1, Body-lg intro) with the title at y 164, then the policy rows 96px below.
+ * h1, Body-lg intro) with the title at y 164 and a separately padded policy section.
  * Each row is a <PolicySection>: title in columns 1–2, copy in columns 3–5 under a
  * hairline, 64px between rows.
  *
@@ -25,11 +25,11 @@ const { title, intro } = Astro.props;
 <BaseLayout title={title.replace(/\.$/, "")} description={intro}>
   <Header />
   <main id="main">
-    <Section labelledby="policy-title" containerClass="flex flex-col gap-(--section-relaxed)">
+    <Section labelledby="policy-title">
       <SectionHeading id="policy-title" level={1} title={title} intro={intro} introSize="body-lg" />
-      <div class="flex flex-col gap-12 xl:gap-16">
-        <slot />
-      </div>
+    </Section>
+    <Section containerClass="flex flex-col gap-12 xl:gap-16">
+      <slot />
     </Section>
   </main>
   <Footer showCta />

@@ -1,14 +1,13 @@
 ---
 /**
  * The blog's inline illustrations. Decorative (aria-hidden); they fill whatever
- * frame holds them — slot them into ui/Artwork for the 3/2 cards and the 3/1
- * article header. The drawing scales to fit inside, centred.
+ * frame holds them. The drawing scales to fit inside, centred.
  */
-interface Props { variant: "editing" | "decision"; }
+interface Props { variant: "editing" | "decision" | "preview"; }
 const { variant } = Astro.props;
 const editing = variant === "editing";
 ---
-<div class:list={["article-artwork", editing ? "is-editing" : "is-decision"]} aria-hidden="true">
+<div class:list={["article-artwork", variant === "decision" ? "is-decision" : "is-editing"]} aria-hidden="true">
   {editing ? (
     <svg viewBox="0 0 425 200" fill="none" aria-hidden="true">
       <rect x="92" y="40" width="242" height="132" rx="7" fill="#e5eef2" stroke="currentColor"/>
@@ -21,6 +20,19 @@ const editing = variant === "editing";
       <rect x="225" y="122" width="73" height="24" rx="4" fill="#245761"/>
       <text x="242" y="138" fill="#fff">Preview</text>
       <path d="M282 141l15 31 2-13 11-7-28-11Z" fill="#fff" stroke="#245761" stroke-width="1.4"/>
+    </svg>
+  ) : variant === "preview" ? (
+    <svg viewBox="0 0 425 200" fill="none" aria-hidden="true">
+      <rect x="43" y="44" width="139" height="112" rx="7" fill="#f4f9fb" stroke="currentColor" />
+      <rect x="243" y="44" width="139" height="112" rx="7" fill="#f4f9fb" stroke="currentColor" />
+      <path d="M43 72h139m61 0h139" stroke="currentColor" />
+      <text x="56" y="62" fill="currentColor">Draft</text>
+      <text x="256" y="62" fill="currentColor">Page preview</text>
+      <text x="56" y="100" fill="currentColor">Opening hours</text>
+      <text x="256" y="100" fill="currentColor">Opening hours</text>
+      <rect x="56" y="110" width="113" height="23" rx="3" fill="#e5eef2" stroke="#9fb2b9" />
+      <path d="M65 121h61m130-8h92m-92 13h68" stroke="#8199a0" stroke-width="2" stroke-linecap="round" />
+      <path d="M196 100h31m-9-8 9 8-9 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   ) : (
     <svg viewBox="0 0 425 200" fill="none" aria-hidden="true">

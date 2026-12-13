@@ -45,7 +45,7 @@ const rows = order.map((slug) => services.find((service) => service.slug === slu
       {
         rows.map((service, i) => (
           <ServiceRow title={service.title} summary={service.summary} href={`/services/${service.slug}`}>
-            <ServiceArt service={service.slug} eager={i === 0} />
+            <ServiceArt service={service.slug} simple eager={i === 0} />
           </ServiceRow>
         ))
       }
@@ -58,9 +58,7 @@ const rows = order.map((slug) => services.find((service) => service.slug === slu
     <CtaPanel
       variant="footer"
       id="services-cta"
-      title={"Not sure where\nto start?"}
-      lead="Tell us what isn’t working today and what you’d like it to do instead. We’ll point you to the right service."
-      primary={{ label: "Talk about your project", href: "/contact?from=service#enquiry", source: "service" }}
+      primary={{ label: "Start a project", href: "/contact?from=service#enquiry", source: "service" }}
       email={{ source: "service" }}
     />
   </main>

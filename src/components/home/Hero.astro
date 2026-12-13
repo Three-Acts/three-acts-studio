@@ -2,8 +2,7 @@
 /**
  * Figma Home › Section/Hero surface, Height Full (655:17468): the page heading
  * (Section/Heading Stacked, rendered as the page h1) bottom-aligned in the
- * full-height surface panel, with the two hero buttons (Button/Standard,
- * medium 36 in the hero per the Button spec).
+ * full-height surface panel, with the two Button/Standard actions.
  *
  * "Start a project" opens the enquiry dialog on Home (data-enquiry); without JS
  * it goes to the contact page.
@@ -24,13 +23,18 @@ import HeroIllustration from "./HeroIllustration.astro";
     class="max-w-[720px]"
   >
     <Fragment slot="actions">
-      <Button href="/contact?from=hero#enquiry" size="md" data-enquiry data-enquiry-source="hero">Start a project</Button>
+      <Button href="/contact?from=hero#enquiry" class="self-start max-md:h-9" data-enquiry data-enquiry-source="hero">Start a project</Button>
       <Button href="/work" variant="secondary" size="md">See our work</Button>
     </Fragment>
   </SectionHeading>
 </HeroSurface>
 
 <style>
+  @media (48rem <= width < 80rem) {
+    :global(.home-hero .hero-surface__panel) {
+      min-height: calc(100svh - var(--header-h) - 2 * var(--panel-inset));
+    }
+  }
   @media (width < 48rem) {
     :global(.home-hero .hero-surface__panel) {
       min-height: auto;

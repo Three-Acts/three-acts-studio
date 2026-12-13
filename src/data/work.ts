@@ -7,9 +7,13 @@ import dmGradeCards from "../assets/work/designing-minds-grade-cards.webp";
 import dmBundleCard from "../assets/work/designing-minds-bundle-card.webp";
 import dmDownload from "../assets/work/designing-minds-download.webp";
 import dmBrand from "../assets/work/designing-minds-brand.webp";
+import dmPreview from "../assets/work/designing-minds-preview.webp";
+import dmStorePreview from "../assets/work/designing-minds-preview-store.webp";
 import rjGallery from "../assets/work/richard-james-gallery.png";
 import rjWork from "../assets/work/richard-james.png";
 import rjMobile from "../assets/work/richard-james-mobile-framed.png";
+import rjPreview from "../assets/work/richard-james-preview.webp";
+import rjDetailPreview from "../assets/work/richard-james-preview-detail.webp";
 import pfApproval from "../assets/work/preflight-approval.webp";
 import pfProject from "../assets/work/preflight-project.webp";
 import pfAgentList from "../assets/work/preflight-agent-list.webp";
@@ -18,6 +22,8 @@ import pfQuestion from "../assets/work/preflight-question.webp";
 import pfGoal from "../assets/work/preflight-goal.webp";
 import pfProjectDetails from "../assets/work/preflight-project-details.webp";
 import pfMascots from "../assets/work/preflight-mascots.webp";
+import pfPreview from "../assets/work/preflight-preview.webp";
+import pfWorkspacePreview from "../assets/work/preflight-preview-workspace.webp";
 
 /** A real project image, shown in a Media/Artwork frame (object-fit: cover). */
 export type ProjectMedia = { image: ImageMetadata; alt: string; position?: string };
@@ -40,11 +46,13 @@ type CaseStudy = {
   summary: string;
   /** The project's own brief, the centred paragraph under the hero artwork. */
   brief: string;
-  /** Lead image: Home and Work cards (3/2) and the case-study hero (3/1). */
+  /** The case-study hero artwork. */
   cover: ProjectMedia;
-  /** object-position for the cover in the 3/1 case-study hero. */
+  /** The lead artwork on Home and in the Work strip. */
+  preview: ProjectMedia;
+  /** Object position for the cover in the case-study hero. */
   heroPosition?: string;
-  /** Further covers after `cover` in the Work index strip. */
+  /** Further artwork after `preview` in the Work index strip. */
   strip: readonly ProjectMedia[];
   gallery: readonly GalleryRow[];
   link?: { href: string; label: string };
@@ -89,9 +97,12 @@ export const caseStudies: readonly CaseStudy[] = [
     summary: "An online shop of printable tests and summaries for Grades 3 to 7.",
     brief: "Designing Minds sells printable tests and summaries for South African learners. A parent shopping for a specific grade, subject or term needs a direct route to the right resource, then a clear way to get the files they bought.",
     cover: dm.shelf,
-    // Keep the binders and shelf in the 3/1 hero crop.
+    preview: { image: dmPreview, alt: "The Designing Minds storefront framed on a tablet over a South African landscape" },
     heroPosition: "center 70%",
-    strip: [dm.home, dm.bundleCard, dm.download],
+    strip: [
+      { image: dmStorePreview, alt: "Designing Minds storefront and catalogue shown against the same illustrated landscape" },
+      dm.home, dm.bundleCard, dm.download,
+    ],
     gallery: [
       { layout: "pair", items: [dm.practiceBooks, dm.termCovers] },
       { layout: "full", ratio: "16/9", item: dm.home },
@@ -108,8 +119,12 @@ export const caseStudies: readonly CaseStudy[] = [
     summary: "A cinematic artist portfolio with a chronological gallery and a custom CMS.",
     brief: "An artist’s site has to do two jobs. Visitors need enough context to move through the work without the interface getting in the way. Editors need a practical way to add work as the portfolio grows.",
     cover: rj.gallery,
+    preview: { image: rjPreview, alt: "The Richard James gallery displayed on a desktop monitor" },
     heroPosition: "50% 30%",
-    strip: [rj.work, rj.mobile],
+    strip: [
+      { image: rjDetailPreview, alt: "A detail from the Richard James artist portfolio displayed on a desktop monitor" },
+      rj.work, rj.mobile,
+    ],
     gallery: [
       { layout: "full", ratio: "8/5", item: rj.work },
       { layout: "full", ratio: "8/5", item: rj.mobile },
@@ -122,9 +137,12 @@ export const caseStudies: readonly CaseStudy[] = [
     summary: "A desktop workspace where agents research projects and ask before making changes.",
     brief: "Research and decisions are hard to follow if they disappear into a chat. Preflight needed a place for agents to keep working across sessions while giving people a clear point to review proposed changes.",
     cover: pf.approval,
-    // Keep the window's title bar in the 3/1 hero crop.
+    preview: { image: pfPreview, alt: "A Preflight project dashboard showing migration goals and items that need attention" },
     heroPosition: "center 30%",
-    strip: [pf.project, pf.question, pf.mascots],
+    strip: [
+      { image: pfWorkspacePreview, alt: "Preflight’s desktop workspace showing the agent list and project views" },
+      pf.project, pf.question, pf.mascots,
+    ],
     gallery: [
       { layout: "pair", items: [pf.agentList, pf.newAgent] },
       { layout: "full", ratio: "16/9", item: pf.project },
