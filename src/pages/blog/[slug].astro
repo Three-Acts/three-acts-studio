@@ -1,12 +1,14 @@
 ---
 /**
- * Figma "Article" (433:1824), applied to both articles:
- * Header (590:4242) — centred 640px title/summary column, then 48px to the
- * article's illustration in a centred 1000px 2/1 Media/Artwork (3/2 below 768)
- * · Body (453:4648) — one centred 640 column: Body
- * paragraphs, H3-style subheads (as in the frame), blue-dot bullets (48 between
- * blocks, 16 under a subhead, 24 between paragraphs, 16 between bullets) ·
- * takeaway panel using the article-specific copy and enquiry link.
+ * Figma "Article" (433:1824), the template for every article:
+ * Header (590:4242): 96 top, no bottom padding; a 640 column centred in a 1000
+ * prose column holds the title (H2 style, the page h1), the summary (Body-lg)
+ * and the byline (Body-sm, 16 below), then 48 to a 2/1 Media/Artwork 1000 wide.
+ * Body (453:4648): 64 top, 96 bottom; one 1000 prose column, blocks 48 apart:
+ * lead paragraph and first section, a second 2/1 artwork, the remaining
+ * sections, then the in-article CTA (640 wide, surface/subtle, 32 padding,
+ * radius/md: H4 title, Body intro, primary button). The footer CTA band follows.
+ * Both artworks are the Figma placeholder image, as drawn.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
@@ -14,10 +16,9 @@ import Footer from "../../components/site/Footer.astro";
 import SectionHeading from "../../components/ui/SectionHeading.astro";
 import Artwork from "../../components/ui/Artwork.astro";
 import Button from "../../components/ui/Button.astro";
-import CtaPanel from "../../components/ui/CtaPanel.astro";
-import ArticleArtwork from "../../components/blog/ArticleArtwork.astro";
 import LongForm from "../../components/ui/LongForm.astro";
 import { articles } from "../../data/blog";
+import placeholder from "../../assets/blog/placeholder.png";
 
 export function getStaticPaths() {
   return articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
@@ -26,7 +27,6 @@ export function getStaticPaths() {
 type Props = { article: (typeof articles)[number] };
 const { article } = Astro.props;
 const { cta } = article;
-const hasPreviewIllustration = article.artwork === "editing";
 const sections = article.sections.map(({ title, paragraphs, checklist }) => ({
   heading: title,
   blocks: [
@@ -35,6 +35,10 @@ const sections = article.sections.map(({ title, paragraphs, checklist }) => ({
   ],
 }));
 const ctaHref = `/contact?from=blog${cta.service ? `&service=${cta.service}` : ""}#enquiry`;
+const artworkSizes = "(min-width: 1064px) 1000px, 100vw";
+// Figma's checklist bullet cell is 8 × 30 with the 6px dot at y 12, so a
+// one-line item is 30 tall; LongForm's cell is one line (26) tall.
+const longFormClass = "w-full [&_li>span:first-child]:h-[30px]";
 ---
 
 <BaseLayout title={article.title} description={article.summary}>
@@ -42,43 +46,34 @@ const ctaHref = `/contact?from=blog${cta.service ? `&service=${cta.service}` : "
   <main id="main">
     <article aria-labelledby="article-title">
       <header class="bg-canvas pt-(--section-relaxed)">
-        <div class="container-page flex flex-col gap-12">
-          <SectionHeading id="article-title" level={1} title={article.title} intro={article.summary} introSize="body-sm" class="mx-auto w-full max-w-(--container-text) text-left" />
-          <Artwork ratio="2/1" class="mx-auto w-full max-w-[1000px] max-md:aspect-[3/2]">
-            <ArticleArtwork variant={article.artwork} />
-          </Artwork>
+        <div class="container-page">
+          <div class="mx-auto flex max-w-[1000px] flex-col items-center gap-12">
+            <div class="flex w-full max-w-(--container-text) flex-col gap-4">
+              <SectionHeading id="article-title" level={1} size="h2" introSize="body-lg" title={article.title} intro={article.summary} />
+              <p class="text-body-sm text-fg-muted">By {article.author} · {article.published} · {article.readTime}</p>
+            </div>
+            <Artwork ratio="2/1" image={placeholder} alt="" sizes={artworkSizes} eager class="w-full" />
+          </div>
         </div>
       </header>
 
       <div class="bg-canvas pt-(--section-normal) pb-(--section-relaxed)">
-        <div class="container-page flex flex-col gap-12">
-          {hasPreviewIllustration ? (
-            <>
-              <LongForm intro={article.intro} sections={sections.slice(0, 1)} />
-              <Artwork ratio="2/1" class="mx-auto w-full max-w-[1000px] max-md:aspect-[3/2]">
-                <ArticleArtwork variant="preview" />
-              </Artwork>
-              <LongForm sections={sections.slice(1)} />
-            </>
-          ) : (
-            <LongForm intro={article.intro} sections={sections} />
-          )}
-          <aside class="mx-auto flex w-full max-w-[1000px] flex-col gap-4 rounded-md bg-surface-subtle p-6 sm:p-8 md:flex-row md:items-center md:justify-between" aria-labelledby="article-takeaway">
-            <div class="flex max-w-(--container-text) flex-col gap-1">
-              <h2 id="article-takeaway" class="text-h6">{cta.title.replace(/\n/g, " ")}</h2>
-              <p class="text-body-sm text-fg-muted">{cta.lead}</p>
-            </div>
-            <Button href={ctaHref} variant="secondary" size="md" data-enquiry-link="blog" class="self-start md:self-auto">{cta.label}</Button>
-          </aside>
+        <div class="container-page">
+          <div class="mx-auto flex max-w-[1000px] flex-col items-center gap-12">
+            <LongForm intro={article.intro} sections={sections.slice(0, 1)} class={longFormClass} />
+            <Artwork ratio="2/1" image={placeholder} alt="" sizes={artworkSizes} class="w-full" />
+            <LongForm sections={sections.slice(1)} class={longFormClass} />
+            <aside class="w-full max-w-(--container-text) rounded-md bg-surface-subtle p-8" aria-labelledby="article-cta-title">
+              <SectionHeading id="article-cta-title" level={2} size="h4" introSize="body" title={cta.title} intro={cta.lead}>
+                <Fragment slot="actions">
+                  <Button href={ctaHref} data-enquiry-link="blog">{cta.label}</Button>
+                </Fragment>
+              </SectionHeading>
+            </aside>
+          </div>
         </div>
       </div>
     </article>
-
-    <CtaPanel
-      variant="footer"
-      primary={{ label: "Start a project", href: ctaHref, source: "blog" }}
-      email={{ source: "blog" }}
-    />
   </main>
   <Footer />
 </BaseLayout>

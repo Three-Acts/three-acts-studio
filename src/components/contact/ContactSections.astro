@@ -1,0 +1,142 @@
+---
+/**
+ * Figma Contact (806:32018) below the hero: "What happens next" (806:32022),
+ * "Why teams choose Three Acts" (1054:41053, dark) and the FAQ (806:32024).
+ */
+import VideoCamera from "../../assets/contact/step-video-camera.svg";
+import Calendar from "../../assets/contact/step-calendar.svg";
+import Flag from "../../assets/contact/step-flag.svg";
+import check from "../../assets/contact/compare-check.svg?raw";
+import dash from "../../assets/contact/compare-dash.svg?raw";
+import { contactFaqs } from "../../data/faq";
+import FaqGroup from "../ui/FaqGroup.astro";
+import Section from "../ui/Section.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+
+const steps = [
+  {
+    icon: VideoCamera,
+    title: "A 20-minute call",
+    body: "We agree what the project needs to cover and what matters most.",
+  },
+  {
+    icon: Calendar,
+    title: "Scope and fixed quote",
+    body: "We send a fixed quote and a timeline. You decide if it’s right.",
+  },
+  {
+    icon: Flag,
+    title: "We begin",
+    body: "We find the real problem, then design and build the fix with you.",
+  },
+];
+
+const columns = ["Three Acts", "Typical agency", "Freelancer", "In-house hire"];
+const comparisons = [
+  { label: "You talk to the people building your site", values: ["Yes", "No", "Yes", "Yes"] },
+  { label: "Strategy, design and development in one team", values: ["Yes", "Varies", "No", "No"] },
+  { label: "A fixed quote before work begins", values: ["Yes", "Varies", "Varies", "No"] },
+  { label: "Working previews early on", values: ["Yes", "Varies", "Varies", "Yes"] },
+  { label: "Ready to start within weeks", values: ["Yes", "Varies", "Yes", "No"] },
+  { label: "Care after launch", values: ["Yes", "Retainer", "Varies", "Yes"] },
+];
+---
+
+<Section labelledby="contact-next-title" containerClass="flex flex-col gap-10">
+  <SectionHeading id="contact-next-title" title="What happens next" />
+  <ol class="grid gap-2 md:grid-cols-3">
+    {steps.map(({ icon: Icon, title, body }) => (
+      <li class="flex flex-col gap-1 rounded-sm bg-surface-subtle p-6">
+        <Icon class="mb-3 size-6" aria-hidden="true" />
+        <h3 class="text-h6 text-pretty text-fg">{title}</h3>
+        <p class="max-w-[480px] text-body-sm text-pretty text-fg-muted">{body}</p>
+      </li>
+    ))}
+  </ol>
+</Section>
+
+<Section theme="dark" labelledby="contact-compare-title" containerClass="flex flex-col gap-12">
+  <SectionHeading
+    id="contact-compare-title"
+    title="Why teams choose us."
+    intro="How working with us compares to the other ways of getting a site built."
+    layout="intro-right"
+  />
+  <div class="compare relative overflow-x-auto" role="region" aria-labelledby="contact-compare-title" tabindex="0">
+    <table class="w-full table-fixed border-separate border-spacing-0 text-center text-body text-fg-muted">
+      <thead>
+        <tr>
+          <td></td>
+          {columns.map((name, i) => (
+            <th scope="col" class:list={[i === 0 ? "text-h6 text-fg" : "font-normal"]}>{name}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {comparisons.map(({ label, values }) => (
+          <tr>
+            <th scope="row" class="pr-4 text-left font-normal text-fg">{label}</th>
+            {values.map((value) => (
+              <td class="text-body-sm">
+                {value === "Yes" || value === "No" ? (
+                  <>
+                    <span class="sr-only">{value}</span>
+                    <span
+                      aria-hidden="true"
+                      class:list={["mark mx-auto block size-5", value === "Yes" ? "text-accent" : "text-fg-subtle"]}
+                      set:html={value === "Yes" ? check : dash}
+                    />
+                  </>
+                ) : (
+                  <span class="mx-auto block w-5 text-left whitespace-nowrap">{value}</span>
+                )}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Section>
+
+<Section labelledby="contact-faq-title">
+  <!-- Balanced, the title breaks as Figma draws it: "Before you / get in touch". -->
+  <FaqGroup id="contact-faq-title" title="Before you get in touch" items={contactFaqs} open={[0]} class="[&_h2]:text-balance" />
+</Section>
+
+<style>
+  /* Figma Table (1054:40975): criteria column fills, four 180 px columns;
+     16 px cell padding, hairline (border/subtle) under every row, the Three Acts
+     column on surface/subtle. Scrolls sideways below ~1000 px. */
+  table {
+    --column-width: clamp(7rem, 14vw, 11.25rem);
+    min-width: calc(min(46vw, 20rem) + 4 * var(--column-width));
+  }
+
+  th,
+  td {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding-left: 0;
+    background: var(--background-default);
+  }
+
+  thead > tr > :not(:first-child) {
+    width: var(--column-width);
+  }
+
+  tr > :nth-child(2) {
+    background: var(--surface-subtle);
+  }
+
+  .mark :global(svg) {
+    display: block;
+  }
+</style>

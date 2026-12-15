@@ -1,66 +1,49 @@
 ---
 /**
- * Figma "Services — /services" (433:1397): Hug hero surface · four Section/Service
- * Rows in the Figma order · "Before we begin." FAQ · CTA panel.
- *
- * Spacing follows the frame: the rows sit 48 (padding-block/tight) under the
- * hero and 8 apart; the FAQ section opens 16 below the rows' 96 bottom padding.
+ * Figma "Services — /services" (433:1397): a Hug hero surface with the page
+ * heading (Intro right: H1 on the left, Body-lg intro bottom-aligned on the
+ * right), then "Services list": four Section/Service Rows 8 apart, list shown,
+ * in the site's service order. The footer's CTA band closes the page.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
 import Footer from "../../components/site/Footer.astro";
-import Button from "../../components/ui/Button.astro";
-import CtaPanel from "../../components/ui/CtaPanel.astro";
-import FaqGroup from "../../components/ui/FaqGroup.astro";
 import HeroSurface from "../../components/ui/HeroSurface.astro";
 import Section from "../../components/ui/Section.astro";
 import SectionHeading from "../../components/ui/SectionHeading.astro";
 import ServiceArt from "../../components/ui/ServiceArt.astro";
 import ServiceRow from "../../components/ui/ServiceRow.astro";
-import { services, type ServiceSlug } from "../../data/services";
-import { servicesFaqs } from "../../data/faq";
-
-const order: ServiceSlug[] = ["design-development", "search-visibility", "platform-migrations", "site-care"];
-const rows = order.map((slug) => services.find((service) => service.slug === slug)!);
+import { services } from "../../data/services";
 ---
 
 <BaseLayout
-  title="Services"
-  description="Compare Three Acts services: Design & Development, Platform Migrations, Site Care and Search Visibility."
+  title="Web design, development and care"
+  description="Website design and development, platform migrations, ongoing site care and search visibility, each starting with a fixed quote."
 >
   <Header />
   <main id="main">
     <HeroSurface labelledby="services-title">
       <SectionHeading
         id="services-title"
+        layout="intro-right"
+        align="end"
         level={1}
-        title="Services. Four ways we can help."
-        intro="Build something new, move platforms, keep your site working or help the right people find it. Each one starts with a fixed quote."
-      >
-        <Button slot="actions" href="/contact?from=service#enquiry" data-enquiry-link="service">Start a project</Button>
-      </SectionHeading>
+        size="h1"
+        introSize="body-lg"
+        title="Web design, development and care"
+        intro="Four services for websites and online stores, from the first build to keeping it current and easy to find. Each one starts with a fixed quote."
+      />
     </HeroSurface>
 
-    <Section class="pt-(--section-tight)" containerClass="flex flex-col gap-2">
+    <Section label="Services" containerClass="flex flex-col gap-2">
       {
-        rows.map((service, i) => (
-          <ServiceRow title={service.title} summary={service.summary} href={`/services/${service.slug}`}>
+        services.map((service, i) => (
+          <ServiceRow title={service.title} summary={service.summary} items={service.items} href={`/services/${service.slug}`}>
             <ServiceArt service={service.slug} simple eager={i === 0} />
           </ServiceRow>
         ))
       }
     </Section>
-
-    <Section labelledby="services-faq" class="pt-4">
-      <FaqGroup id="services-faq" title="Before we begin." items={servicesFaqs} open={[0]} />
-    </Section>
-
-    <CtaPanel
-      variant="footer"
-      id="services-cta"
-      primary={{ label: "Start a project", href: "/contact?from=service#enquiry", source: "service" }}
-      email={{ source: "service" }}
-    />
   </main>
   <Footer />
 </BaseLayout>

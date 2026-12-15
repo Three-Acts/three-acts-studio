@@ -1,0 +1,48 @@
+---
+/**
+ * Figma SC band "Visual" (1106:8810 instance): the health check that comes
+ * before care, with the Links row highlighted. 745.6 × 460, dark band.
+ * Raw values are the Figma primitives the art references (white alphas,
+ * blue/700 #3275ff); the mono text is JetBrains Mono in Figma, Geist Mono here.
+ */
+import BandVisual from "./BandVisual.astro";
+import dotAccent from "../../../assets/services/art/band-status-accent.svg";
+import dotGlow from "../../../assets/services/art/band-status-glow.svg";
+import dotMuted from "../../../assets/services/art/band-status-muted.svg";
+
+const rows = [
+  { label: "Forms", dot: dotAccent, status: "1 issue · ", done: "fixed" },
+  { label: "Links", dot: dotGlow, status: "3 broken · ", done: "fixed", on: true },
+  { label: "Checkout", dot: dotMuted, status: "OK" },
+  { label: "Updates", dot: dotAccent, status: "2 behind · ", done: "updated" },
+  { label: "Hosting", dot: dotMuted, status: "OK" },
+];
+---
+
+<BandVisual w={745.6} h={460} grid={{ x: 21, y: 10, step: 44, alpha: 0.05, clear: 35 }}>
+  <div class="flex w-460 flex-col rounded-md border border-[#ffffff1f] bg-surface drop-shadow-[0_20px_22px_#0000008c]">
+    <div class="flex items-center overflow-clip border-b border-[#ffffff14] px-20 py-16">
+      <span class="text-[14em] leading-20 font-medium tracking-[-0.005em] whitespace-nowrap text-fg">Health check</span>
+    </div>
+    <div class="flex flex-col gap-2 overflow-clip p-8">
+      {
+        rows.map(({ label, dot, status, done, on }) => (
+          <div class:list={["flex items-center gap-12 overflow-clip rounded-sm px-12 py-14", on && "border border-[#3275ff80] bg-[#3275ff1a]"]}>
+            <span class="relative size-6 shrink-0">
+              {on ? (
+                <img src={dot.src} alt="" class="absolute -top-10 -left-10 block size-26 max-w-none" />
+              ) : (
+                <img src={dot.src} alt="" class="absolute inset-0 block size-6" />
+              )}
+            </span>
+            <span class:list={["min-w-px flex-1 text-[14em] leading-20", on ? "text-fg" : "text-fg-muted"]}>{label}</span>
+            <span class:list={["font-mono text-[12em] leading-20 whitespace-nowrap", on ? "text-fg-muted" : "text-fg-subtle"]}>
+              {status}
+              {done && <span class="text-[#3275ff]">{done}</span>}
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</BandVisual>

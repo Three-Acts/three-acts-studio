@@ -1,0 +1,140 @@
+---
+/**
+ * Figma Home › "Results and kind words" (559:13217), Dark Section/Layout.
+ * Section/Heading, then the proof bento 48 below on a 3-column grid, 8 gaps:
+ * the Quote tile across columns 1–2 (min 420), the two Result tiles under it
+ * (260), and the treated video tile in column 3 spanning both rows.
+ *
+ * Video tile ("Proof tile (treated)"): #3b4a3f under a blurred photo (layer
+ * blur 30, i.e. CSS blur 15; monotone noise black 14 %), bleeding 40 / 24 / 40 / 40 past the
+ * tile; the "slate" gradients top and bottom; two masked Geist Mono digit
+ * textures; then the name and role, the Play testimonial chip and the player
+ * controls, spread top to bottom.
+ *
+ * Copy and placeholders come from src/data/proof.ts. The results and the
+ * video are Figma placeholders, built as drawn: launch blockers. The play
+ * chip and controls are drawn only (no video exists yet), so they are not
+ * interactive and are hidden from assistive tech.
+ */
+import { Image } from "astro:assets";
+import Section from "../ui/Section.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import ProofTile from "../ui/ProofTile.astro";
+import { quote, results, video } from "../../data/proof";
+import photo from "../../assets/home/proof-video-photo.png";
+import maskLarge from "../../assets/home/proof-digit-mask-lg.svg";
+import maskSmall from "../../assets/home/proof-digit-mask-sm.svg";
+
+const digitsLarge = [
+  "1 1 1 1 1 1 1 1 1 1 1 1",
+  "1 1 1 1 1 1 1 1 1 1 1 1",
+  "1 1 1 1 1 1 1 1 1 1 1 1",
+  "1 1 0 1 1 1 1 1 1 1 1 1",
+  "1 1 0 0 1 1 1 1 0 0 1 1",
+  "0 0 0 1 0 0 0 0 0 1 1 0",
+];
+const digitsSmall = digitsLarge.slice(1);
+---
+
+<Section id="results" theme="dark" labelledby="results-title">
+  <SectionHeading layout="intro-right" id="results-title" title="Results and kind words" />
+
+  <div class="grid grid-cols-1 gap-2 pt-12 md:grid-cols-2 xl:grid-cols-3">
+    <ProofTile type="quote" {...quote} class="md:col-span-2 xl:min-h-[420px]" />
+
+    <div class="proof-video relative flex min-h-[520px] min-w-0 flex-col justify-between overflow-clip rounded-md p-6 md:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1">
+      <Image src={photo} alt="" widths={[480, 960]} sizes="480px" format="webp" quality={80} loading="lazy" decoding="async" class="proof-video__photo" />
+      <span class="proof-video__grain" aria-hidden="true"></span>
+      <span class="proof-video__slate proof-video__slate--top" aria-hidden="true"></span>
+      <span class="proof-video__slate proof-video__slate--bottom" aria-hidden="true"></span>
+      <span class="proof-video__digits proof-video__digits--large" aria-hidden="true" style={`mask-image: url(${maskLarge.src})`}>
+        {digitsLarge.map((line) => <span>{line}</span>)}
+      </span>
+      <span class="proof-video__digits proof-video__digits--small" aria-hidden="true" style={`mask-image: url(${maskSmall.src})`}>
+        {digitsSmall.map((line) => <span>{line}</span>)}
+      </span>
+
+      <p class="relative flex flex-col gap-1">
+        <span class="text-label text-fg">{video.name}</span>
+        <span class="text-body-sm text-pretty text-fg-muted">{video.role}</span>
+      </p>
+      <div class="relative flex justify-center" aria-hidden="true">
+        <span class="proof-video__play text-label whitespace-pre text-white">{"▶\uFE0E  Play testimonial"}</span>
+      </div>
+      <div class="relative flex items-center gap-3" aria-hidden="true">
+        <span class="text-label text-fg">{"▶\uFE0E"}</span>
+        <span class="h-0.5 min-w-px flex-1 bg-line-strong"></span>
+        <span class="text-body-sm whitespace-nowrap text-fg">{video.time}</span>
+      </div>
+    </div>
+
+    {results.map((result) => <ProofTile type="result" {...result} />)}
+  </div>
+</Section>
+
+<style>
+  .proof-video {
+    background: #3b4a3f; /* raw fill on the Figma tile */
+  }
+  .proof-video__photo {
+    position: absolute;
+    top: -40px;
+    left: -40px;
+    width: calc(100% + 64px);
+    max-width: none;
+    height: calc(100% + 80px);
+    object-fit: cover;
+    /* Figma layer blur 30 = a Gaussian of σ 15 (Figma's blur value is twice the CSS radius). */
+    filter: blur(15px);
+  }
+  /* Monotone noise on the photo (black, 14 %, density 0.5): the Showreel grain
+     scaled to 14 %. */
+  .proof-video__grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.28' intercept='-0.14'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  }
+  .proof-video__slate {
+    position: absolute;
+    left: 0;
+    right: 0;
+  }
+  .proof-video__slate--top {
+    top: 0;
+    height: 200px;
+    background: linear-gradient(#15181db8, #15181d73 50%, #15181d00);
+  }
+  .proof-video__slate--bottom {
+    bottom: 0;
+    height: 140px;
+    background: linear-gradient(#15181d00, #15181d80);
+  }
+  .proof-video__digits {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    width: 152px;
+    color: #ffffff99;
+    font: 400 11px / 1.5 var(--font-mono);
+    white-space: nowrap;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+  .proof-video__digits--large {
+    left: 40px;
+    top: 430px;
+    height: 102px;
+  }
+  .proof-video__digits--small {
+    left: 214px;
+    top: 150px;
+    height: 85px;
+  }
+  .proof-video__play {
+    padding: 16px 24px;
+    border: 1px solid #ffffff4d;
+    border-radius: var(--radius-md);
+    background: linear-gradient(#ffffff0d, #ffffff0d), #15181d4d;
+    backdrop-filter: blur(7px); /* Figma background blur 14 */
+  }
+</style>

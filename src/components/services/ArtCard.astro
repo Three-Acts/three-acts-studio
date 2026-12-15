@@ -1,0 +1,27 @@
+---
+/**
+ * Figma illustrated point card (Card/Service on the service pages): the picture
+ * on top (slot), then the title (H5, rendered as h3) and one line (Body-sm,
+ * text/secondary, ≤ 480): 4 below the picture, 18 sides, 16 bottom.
+ * surface/subtle, radius/sm. `fill` lets the picture take any spare height,
+ * centred, for the card that spans two rows.
+ */
+interface Props {
+  title: string;
+  body: string;
+  fill?: boolean;
+  class?: string;
+}
+
+const { title, body, fill = false, class: className } = Astro.props;
+---
+
+<article class:list={["flex min-w-0 flex-col gap-1 overflow-clip rounded-sm bg-surface-subtle", className]}>
+  <div class:list={["flex flex-col", fill && "flex-1 justify-center"]}>
+    <slot />
+  </div>
+  <div class="flex flex-col gap-1 px-[18px] pb-4 max-xl:text-pretty">
+    <h3 class="text-h5 text-fg">{title}</h3>
+    <p class="max-w-[480px] text-body-sm text-fg-muted">{body}</p>
+  </div>
+</article>

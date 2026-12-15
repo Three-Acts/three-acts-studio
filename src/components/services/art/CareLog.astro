@@ -1,0 +1,47 @@
+---
+/**
+ * Figma SC "Card — What care covers" art (Care log), 755.2 wide. The art is
+ * centred in its cover, so `h` is the cover height (400 in the Site Care frame).
+ */
+interface Props {
+  h?: number;
+}
+const { h = 400 } = Astro.props;
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import check from "../../../assets/services/art/sc-check.svg";
+
+const entries = [
+  { date: "3 Mar", job: "Updated the price on the 12-seat table", checked: "product page and cart" },
+  { date: "7 Mar", job: "Pointed the contact form at the new inbox", checked: "sent a test enquiry" },
+  { date: "12 Mar", job: "Fixed a broken link on the delivery page", checked: "links on that page" },
+  { date: "18 Mar", job: "Applied this month’s software update", checked: "checkout and forms" },
+];
+---
+
+<ArtCanvas w={755.2} h={h}>
+  <ArtBackdrop grids={[[-262, h / 2 - 320], [-262, h / 2]]} fade={[140, 140, 64, 80]} />
+  <div class="absolute top-[calc(50%+0.5*var(--spacing))] left-138 flex w-480 -translate-y-1/2 flex-col gap-16 overflow-clip rounded-md border border-line bg-canvas p-24 shadow-md">
+    <span class="text-[14em] leading-20 font-medium tracking-[-0.005em] whitespace-nowrap text-fg">Care log</span>
+    <span class="h-px w-full bg-line"></span>
+    <div class="relative flex w-full flex-col gap-16 overflow-clip">
+      <span class="absolute top-10 left-69.5 h-162 w-px bg-line-default"></span>
+      {
+        entries.map(({ date, job, checked }) => (
+          <div class="relative flex w-full items-start gap-12 overflow-clip">
+            <span class="w-48 shrink-0 font-mono text-[12em] leading-20 text-fg-muted">{date}</span>
+            <span class="flex size-20 shrink-0 items-center rounded-full bg-accent-subtle">
+              <img src={check.src} alt="" class="size-20" />
+            </span>
+            <span class="flex min-w-px flex-1 flex-col gap-2 overflow-clip">
+              <span class="text-[14em] leading-20 tracking-[-0.005em] text-fg">{job}</span>
+              <span class="text-[12em] leading-16 text-fg-muted">
+                <span class="font-medium">Checked:</span> {checked}
+              </span>
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</ArtCanvas>

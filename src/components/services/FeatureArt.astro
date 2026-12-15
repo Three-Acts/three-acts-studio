@@ -1,0 +1,35 @@
+---
+/** The picture for a feature card, by its key in services.ts, drawn `h` tall (Figma px at 1440). */
+import type { FeatureArt } from "../../data/services";
+import MarketingSites from "./art/MarketingSites.astro";
+import Stores from "./art/Stores.astro";
+import Tools from "./art/Tools.astro";
+import OldLinks from "./art/OldLinks.astro";
+import ProductsIntact from "./art/ProductsIntact.astro";
+import CheckoutTested from "./art/CheckoutTested.astro";
+import PagesRetired from "./art/PagesRetired.astro";
+import Backlog from "./art/Backlog.astro";
+import CareLog from "./art/CareLog.astro";
+import SearchArt from "./art/SearchArt.astro";
+import AiAnswer from "./art/AiAnswer.astro";
+
+interface Props {
+  art: FeatureArt;
+  h: number;
+}
+
+const { art, h } = Astro.props;
+---
+
+{art === "marketing-sites" && <MarketingSites h={h} />}
+{art === "stores" && <Stores h={h} />}
+{art === "tools" && <Tools h={h} />}
+{art === "old-links" && <OldLinks />}
+{art === "products-intact" && <ProductsIntact />}
+{art === "checkout-tested" && <CheckoutTested />}
+{art === "pages-retired" && <PagesRetired />}
+{art === "backlog" && <Backlog h={h} />}
+{art === "care-log" && <CareLog h={h} />}
+{art === "search-results" && <SearchArt variant="results" h={h} />}
+{art === "buyer-answers" && <SearchArt variant="answer" h={h} />}
+{art === "ai-answer" && <AiAnswer h={h} />}

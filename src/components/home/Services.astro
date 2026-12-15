@@ -1,66 +1,60 @@
 ---
 /**
- * Figma Home › "Build it. Move it. Keep it working." (559:13522).
- * Section/Heading (Intro right), then the Card/Service bento 48px below:
- * a wide card (798) beside a narrow one (458), swapping sides on the second
- * row, 8px gaps. Each card is one link to its service page.
- *
- * The bento is the desktop layout. The simple motifs sit centred inside
- * their respective cards and scale down with the stacked cards on mobile.
+ * Figma Home › Services (559:13522). Section/Heading (Intro right), then the
+ * Card/Service bento 48 below on the 5-column grid with 8 gaps: Design &
+ * Development (3 columns) beside Platform Migrations (2), then Site Care (2)
+ * beside Search Visibility (3). Each card is one link to its service page and
+ * carries its Simple service art.
  *
  * Order, titles and lines are the Figma frame's.
  */
 import Section from "../ui/Section.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
 import ServiceCard from "../ui/ServiceCard.astro";
-import ServiceArt from "../ui/ServiceArt.astro";
+import ServiceArt, { type ServiceArtName } from "../ui/ServiceArt.astro";
 
-const rows = [
-  [
-    {
-      service: "design-development",
-      title: "Design & Development",
-      description: "A site that helps customers take the next step, and lets your team handle everyday updates on their own.",
-    },
-    {
-      service: "search-visibility",
-      title: "Search Visibility",
-      description: "Help buyers find the pages that matter in search and AI tools, and track the visits and enquiries that follow.",
-    },
-  ],
-  [
-    {
-      service: "platform-migrations",
-      title: "Platform Migrations",
-      description: "Move to a platform that fits, with a plan for your content, your important links and the way your team works.",
-    },
-    {
-      service: "site-care",
-      title: "Site Care",
-      description: "Ongoing updates, fixes and small improvements, even if someone else built your site.",
-    },
-  ],
-] as const;
+const cards: { service: ServiceArtName; title: string; description: string; span: string }[] = [
+  {
+    service: "design-development",
+    title: "Design & Development",
+    description: "A site that helps customers take the next step, and lets your team handle everyday updates on their own.",
+    span: "xl:col-span-3",
+  },
+  {
+    service: "platform-migrations",
+    title: "Platform Migrations",
+    description: "Move to a platform that fits, with a plan for your content, your important links and the way your team works.",
+    span: "xl:col-span-2",
+  },
+  {
+    service: "site-care",
+    title: "Site Care",
+    description: "Ongoing updates, fixes and small improvements, even if someone else built your site.",
+    span: "xl:col-span-2",
+  },
+  {
+    service: "search-visibility",
+    title: "Search Visibility",
+    description: "Help buyers find the pages that matter in search and AI tools, and track the visits and enquiries that follow.",
+    span: "xl:col-span-3",
+  },
+];
 ---
 
 <Section id="services" labelledby="services-title">
   <SectionHeading
     layout="intro-right"
     id="services-title"
-    title="Build it. Move it. Keep it working."
-    intro="Four ways we help, from building a new site to making the one you have easier to run and easier to find."
+    title={"Whatever chapter\nyour site is in"}
+    intro="Starting fresh, outgrowing a platform, keeping it current or getting found. Start with one, or combine them."
   />
 
-  <div class="flex flex-col gap-2 pt-12">
+  <div class="grid grid-cols-1 gap-2 pt-12 md:grid-cols-2 xl:grid-cols-5">
     {
-      rows.map((row, i) => (
-        <div class:list={["grid grid-cols-1 gap-2", i === 0 ? "xl:grid-cols-[798fr_458fr]" : "xl:grid-cols-[458fr_798fr]"]}>
-          {row.map((card) => (
-            <ServiceCard href={`/services/${card.service}`} title={card.title} description={card.description}>
-              <ServiceArt service={card.service} simple />
-            </ServiceCard>
-          ))}
-        </div>
+      cards.map((card) => (
+        <ServiceCard href={`/services/${card.service}`} title={card.title} description={card.description} class={card.span}>
+          <ServiceArt service={card.service} simple />
+        </ServiceCard>
       ))
     }
   </div>

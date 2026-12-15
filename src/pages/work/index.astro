@@ -1,8 +1,10 @@
 ---
 /**
- * Figma "Work — /work" (433:1519): Hero surface Hug (655:17553) · Projects
- * (584:3866) — one Card/Portfolio Variant2 strip per project, 48px under the
- * hero, 64px apart, each a full-bleed scroll area · CTA panel (584:4193).
+ * Figma "Work" (433:1519): Section/Hero Hug (655:17553) with the page heading
+ * as Intro right (H1 title, Body-lg intro at the right edge, 480 wide) ·
+ * Projects (584:3866), 96 top and bottom: one Card/Portfolio Variant2 strip
+ * per project, 64 apart, each a full-bleed scroll area. The footer's CTA band
+ * closes the page.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
@@ -10,49 +12,48 @@ import Footer from "../../components/site/Footer.astro";
 import HeroSurface from "../../components/ui/HeroSurface.astro";
 import SectionHeading from "../../components/ui/SectionHeading.astro";
 import PortfolioCard from "../../components/ui/PortfolioCard.astro";
-import CtaPanel from "../../components/ui/CtaPanel.astro";
-import { caseStudies, caseHref } from "../../data/work";
+import { projects } from "../../data/work";
 ---
 
-<BaseLayout title="Work" description="Selected Three Acts projects: an online shop, an artist’s portfolio and a workspace for AI agents.">
+<BaseLayout
+  title="Website and online store projects"
+  description="An online store for learning resources, an artist portfolio with a custom CMS, a desktop workspace for AI agents and live brand guidelines for studios."
+>
   <Header />
   <main id="main">
     <HeroSurface labelledby="work-title">
       <SectionHeading
+        layout="intro-right"
         id="work-title"
         level={1}
-        title="Selected work. Three builds, three problems."
-        intro="An online shop, an artist’s portfolio and a workspace for AI agents. See what each one needed to do and how we built it."
-        class="max-w-[720px]"
+        size="h1"
+        introSize="body-lg"
+        title="Selected work"
+        intro="Three projects with very different jobs to do. Each case study covers what it needed and how we designed and built it."
       />
     </HeroSurface>
 
     <!-- Full width: each strip's scroll area runs to both viewport edges and
          pads its covers in to the page column; titles sit in the column. -->
-    <section aria-label="Projects" class="bg-canvas pt-(--section-tight) pb-(--section-relaxed)">
+    <section aria-label="Projects" class="bg-canvas py-(--section-relaxed)">
       <div class="flex flex-col gap-16">
         {
-          caseStudies.map((study, i) => (
+          projects.map((project, i) => (
             <PortfolioCard
               variant="strip"
               headingLevel={2}
-              title={study.title}
-              summary={study.line}
-              href={caseHref(study.slug)}
+              title={project.title}
+              summary={project.line}
+              href={project.href}
               actionLabel="View case study"
-              media={[study.preview, ...study.strip]}
+              comingSoon={!project.href}
+              media={[project.preview, ...project.strip]}
               eager={i === 0}
             />
           ))
         }
       </div>
     </section>
-
-    <CtaPanel
-      variant="footer"
-      primary={{ label: "Start a project", href: "/contact?from=work#enquiry", source: "work" }}
-      email={{ source: "work" }}
-    />
   </main>
   <Footer />
 </BaseLayout>

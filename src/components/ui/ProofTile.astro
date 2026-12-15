@@ -1,0 +1,58 @@
+---
+/**
+ * Figma "Card/Proof tile" (56:64), Type = Quote / Result.
+ * surface/subtle, a border/subtle hairline (drawn inside, as Figma's stroke,
+ * so it doesn't move the content), radius 8, 24 padding; content spread top
+ * to bottom.
+ *
+ * quote   the quote in H3 with its opening mark hung 14 to the left, then the
+ *         attribution: a 46 avatar (radius 2), a 1 × 40 border/default rule
+ *         and the name (Label) over the role (Body-sm, text/secondary), 12
+ *         apart. Fills its row (min 420 in the Home bento).
+ * result  the figure in H1 at the top and the detail (Body-sm,
+ *         text/secondary) at the bottom; 260 tall from 1280 up.
+ */
+import { Image } from "astro:assets";
+import type { ProofQuote, ProofResult } from "../../data/proof";
+
+type Props =
+  | ({ type: "quote"; class?: string } & ProofQuote)
+  | ({ type: "result"; class?: string } & ProofResult);
+
+const props = Astro.props;
+const tile = "flex min-w-0 flex-col justify-between gap-6 rounded-md bg-surface-subtle p-6 inset-ring inset-ring-line";
+---
+
+{
+  props.type === "quote" ? (
+    <figure class:list={[tile, props.class]}>
+      <blockquote class="relative text-h3 text-pretty text-fg">
+        <span aria-hidden="true" class="absolute top-0 -left-3.5">
+          “
+        </span>
+        <p>{props.text}</p>
+      </blockquote>
+      <figcaption class="flex items-center gap-3">
+        <Image
+          src={props.avatar.image}
+          alt={props.avatar.alt}
+          width={46}
+          height={46}
+          densities={[1, 2]}
+          format="webp"
+          class="size-11.5 shrink-0 rounded-xs object-cover"
+        />
+        <span aria-hidden="true" class="h-10 w-px shrink-0 bg-line-default" />
+        <span class="flex min-w-0 flex-1 flex-col gap-1">
+          <span class="text-label text-fg">{props.name}</span>
+          <span class="text-body-sm text-pretty text-fg-muted">{props.role}</span>
+        </span>
+      </figcaption>
+    </figure>
+  ) : (
+    <div class:list={[tile, "min-h-[260px] min-w-[150px] xl:h-[260px]", props.class]}>
+      <p class="text-h1 text-pretty text-fg">{props.figure}</p>
+      <p class="text-body-sm text-pretty text-fg-muted">{props.body}</p>
+    </div>
+  )
+}

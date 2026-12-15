@@ -1,56 +1,77 @@
 ---
 /**
- * Figma Home › Section/Hero surface, Height Full (655:17468): the page heading
- * (Section/Heading Stacked, rendered as the page h1) bottom-aligned in the
- * full-height surface panel, with the two Button/Standard actions.
+ * Figma Home › Section/Hero, Height Full (655:17468). The Media slot is hidden
+ * in Figma, so the panel carries only its Content:
  *
- * "Start a project" opens the enquiry dialog on Home (data-enquiry); without JS
- * it goes to the contact page.
+ * Hero text  a 5-column grid (32 gaps): the page title (H1) across columns
+ *            1–3, the lead (Body-lg, text/secondary) and the two
+ *            Button/Standard actions (12 apart, 32 under the lead) in 4–5.
+ * Work strip six 474 × 316 project screens, 8 apart, starting on the page
+ *            column and running off the panel's right edge (the panel clips).
+ *
+ * The title sits 96 below the panel top and the strip 48 above its bottom
+ * edge, in the 800-tall panel. "Start a project" opens the enquiry dialog
+ * (data-enquiry); without JS it goes to the contact page.
  */
+import { Image } from "astro:assets";
 import HeroSurface from "../ui/HeroSurface.astro";
-import SectionHeading from "../ui/SectionHeading.astro";
 import Button from "../ui/Button.astro";
-import HeroIllustration from "./HeroIllustration.astro";
+
+import dmStorefront from "../../assets/work/designing-minds-preview.png";
+import rjPortfolio from "../../assets/work/richard-james-preview.png";
+import pfWorkspace from "../../assets/work/preflight-preview.png";
+import dmAccount from "../../assets/work/designing-minds-preview-store.png";
+import rjDetail from "../../assets/work/richard-james-preview-detail.png";
+import pfGoals from "../../assets/work/preflight-preview-workspace.png";
+
+// Figma layer order and names: "Designing Minds — storefront", "Richard James —
+// portfolio", "Preflight — workspace", "Designing Minds — account", "Richard
+// James — detail", "Preflight — goals".
+const strip = [
+  { image: dmStorefront, alt: "The Designing Minds storefront framed on a tablet over a South African landscape" },
+  { image: rjPortfolio, alt: "The Richard James gallery displayed on a desktop monitor" },
+  { image: pfWorkspace, alt: "A Preflight project dashboard showing migration goals and items that need attention" },
+  { image: dmAccount, alt: "Designing Minds storefront and catalogue shown against an illustrated landscape" },
+  { image: rjDetail, alt: "A detail from the Richard James artist portfolio displayed on a desktop monitor" },
+  { image: pfGoals, alt: "Preflight’s desktop workspace showing the agent list and project views" },
+];
 ---
 
-<HeroSurface height="full" labelledby="hero-title" class="home-hero">
-  <HeroIllustration slot="media" />
-  <SectionHeading
-    id="hero-title"
-    level={1}
-    title="Beautifully designed. Completely built."
-    intro="We design and build websites, online stores and web apps. From the first sketch to launch day, and long after it."
-    class="max-w-[720px]"
-  >
-    <Fragment slot="actions">
-      <Button href="/contact?from=hero#enquiry" class="self-start max-md:h-9" data-enquiry data-enquiry-source="hero">Start a project</Button>
-      <Button href="/work" variant="secondary" size="md">See our work</Button>
-    </Fragment>
-  </SectionHeading>
-</HeroSurface>
+<HeroSurface height="full" labelledby="hero-title" containerClass="flex flex-1 flex-col justify-between gap-12 md:gap-16">
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:gap-x-(--grid-gutter)">
+    <h1 id="hero-title" class="text-h1 text-pretty text-fg lg:col-span-3">Websites that keep up with your business</h1>
+    <div class="flex flex-col items-start gap-8 lg:col-span-2">
+      {/* Figma's Pretty wrap breaks this lead at ~420 of its 486.4 box ("stores / your team",
+          "on to / help them grow."); the browser's greedy wrap fills the box, so cap it at desktop. */}
+      <p class="text-body-lg text-pretty text-fg-muted xl:max-w-[434px]">
+        Three Acts is a web design and development studio. We build websites and online stores your team can run on its
+        own, then stay on to help them grow.
+      </p>
+      <div class="flex flex-wrap items-center gap-3">
+        <Button href="/contact?from=hero#enquiry" data-enquiry data-enquiry-source="hero">Start a project</Button>
+        <Button href="/work" variant="secondary">See the work</Button>
+      </div>
+    </div>
+  </div>
 
-<style>
-  @media (48rem <= width < 80rem) {
-    :global(.home-hero .hero-surface__panel) {
-      min-height: calc(100svh - var(--header-h) - 2 * var(--panel-inset));
+  <ul class="flex gap-2" aria-label="Recent work">
+    {
+      strip.map((item, i) => (
+        <li class="aspect-[3/2] w-[min(474px,72vw)] shrink-0 overflow-clip rounded-sm">
+          <Image
+            src={item.image}
+            alt={item.alt}
+            widths={[474, 948]}
+            sizes="(min-width: 659px) 474px, 72vw"
+            format="webp"
+            quality={90}
+            loading={i < 3 ? "eager" : "lazy"}
+            fetchpriority={i === 0 ? "high" : undefined}
+            decoding="async"
+            class="size-full object-cover"
+          />
+        </li>
+      ))
     }
-  }
-  @media (width < 48rem) {
-    :global(.home-hero .hero-surface__panel) {
-      min-height: auto;
-      padding-top: 0;
-    }
-    :global(.home-hero .hero-surface__media) {
-      overflow: clip;
-      border-radius: var(--radius-md);
-    }
-    :global(.home-hero .hero-surface__content) {
-      padding-top: clamp(170px, 53vw, 300px);
-    }
-  }
-  @media (width <= 360px) {
-    :global(.home-hero .hero-surface__content) {
-      padding-inline: 16px;
-    }
-  }
-</style>
+  </ul>
+</HeroSurface>

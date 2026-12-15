@@ -53,6 +53,8 @@ if (image && (widths.length === 0 || widths[widths.length - 1] < image.width)) w
         <Image
           src={image}
           alt={alt}
+          format="webp"
+          quality={95}
           widths={widths}
           sizes={sizes}
           loading={eager ? "eager" : "lazy"}

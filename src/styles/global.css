@@ -46,20 +46,20 @@
   --border-default: #e3e3df;
   --border-strong: #676767;
   --border-field: #8c8c8c;
-  --accent-default: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-pressed: #172554;
-  --accent-subtle: #dbeafe;
+  --accent-default: #3275ff;
+  --accent-hover: #0f58ee;
+  --accent-pressed: #083ca8;
+  --accent-subtle: #dce7ff;
   --accent-on-accent: #ffffff;
-  --focus-ring: #1d4ed8;
+  --focus-ring: #3275ff;
   --status-success: #15803d;
   --status-success-subtle: #dcfce7;
   --status-warning: #92400e;
   --status-warning-subtle: #fef3c7;
   --status-danger: #b91c1c;
   --status-danger-subtle: #fee2e2;
-  --status-info: #1d4ed8;
-  --status-info-subtle: #dbeafe;
+  --status-info: #3275ff;
+  --status-info-subtle: #dce7ff;
 
   /* Layout — Mobile */
   --gutter: 24px; /* container/padding-inline/md */
@@ -67,8 +67,8 @@
   --section-relaxed: 64px; /* container/padding-block/relaxed */
   --section-normal: 48px;
   --section-tight: 32px;
-  --header-h: 56px; /* Navigation/Header Mobile frame */
-  --panel-inset: 16px; /* Section/Hero surface outer padding */
+  --header-h: 48px; /* Navigation/Header Bar: 48 at every breakpoint */
+  --panel-inset: 16px; /* Section/Hero outer padding (spacing/md) */
   --container-content: 1264px; /* 1440 frame: content at x 88 */
   --container-wide: 1312px; /* header, footer, CTA panel (x 64 at 1440) */
 
@@ -83,7 +83,6 @@
     --section-relaxed: 80px;
     --section-normal: 56px;
     --section-tight: 40px;
-    --header-h: 68px;
   }
 }
 
@@ -115,20 +114,20 @@
   --border-subtle: #242424;
   --border-default: #676767;
   --border-strong: #e3e3df;
-  --accent-default: #93c5fd;
-  --accent-hover: #bfdbfe;
-  --accent-pressed: #dbeafe;
-  --accent-subtle: #172554;
+  --accent-default: #73a1ff;
+  --accent-hover: #c4d7ff;
+  --accent-pressed: #dce7ff;
+  --accent-subtle: #083ca8;
   --accent-on-accent: #1a1a1a;
-  --focus-ring: #93c5fd;
+  --focus-ring: #73a1ff;
   --status-success: #86efac;
   --status-success-subtle: #052e16;
   --status-warning: #fcd34d;
   --status-warning-subtle: #451a03;
   --status-danger: #fca5a5;
   --status-danger-subtle: #450a0a;
-  --status-info: #93c5fd;
-  --status-info-subtle: #172554;
+  --status-info: #73a1ff;
+  --status-info-subtle: #083ca8;
   color-scheme: dark;
 }
 
@@ -181,9 +180,14 @@
   --radius-xl: 16px;
   --radius-2xl: 24px;
 
+  /* Elevation/xs … lg */
   --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
-  --shadow-button: 0 1px 2px 0 rgb(16 24 40 / 0.14), inset 0 1px 0 0 rgb(255 255 255 / 0.18),
-    inset 0 -1px 0 0 rgb(0 0 0 / 0.16);
+  --shadow-sm: 0 1px 2px 0 rgb(16 24 40 / 0.06), 0 1px 3px 0 rgb(16 24 40 / 0.06);
+  --shadow-md: 0 2px 4px -2px rgb(16 24 40 / 0.04), 0 12px 24px -4px rgb(16 24 40 / 0.08);
+  --shadow-lg: 0 4px 8px -2px rgb(16 24 40 / 0.04), 0 24px 48px -12px rgb(16 24 40 / 0.12);
+  /* Elevation/button-primary — the Button/Standard primary fill and ring */
+  --shadow-button: inset 0 1px 1px 0 #ffffff26, 0 0 0 1px #2b64f8, 0 1px 5px -2px #141f5766,
+    0 2px 4px 0 #141f5766, 0 1px 1px 0 #141f5733;
 
   /* Readable measure used by intros and long-form copy (Figma 640) */
   --container-text: 640px;
@@ -324,12 +328,109 @@
   padding-block: var(--section-relaxed);
 }
 
+/*
+ * Figma "Button/Standard" (28:42). Shared by Button.astro and the React islands
+ * (enquiry form, call picker, dialog) so every button reads the same.
+ * 32 tall, 14 px sides, 8 px gap, radius/sm, Label type.
+ * Primary: blue gradient fill with Elevation/button-primary; Hover, Focus and
+ * Pressed use the deeper gradient; Pressed text is accent/subtle; Focus adds a
+ * 3 px ring. Secondary: surface/default with Elevation/button-secondary; Hover
+ * and Pressed fill surface/subtle; Focus takes the primary ring.
+ * Disabled: no elevation, a hairline border and text/secondary.
+ * The gradient and ring hexes are raw values on the Figma component.
+ */
+@layer components {
+  .btn {
+    --btn-ring: 0 1px 1px 0 #141f5733, 0 2px 4px 0 #141f5766, 0 1px 5px -2px #141f5766, 0 0 0 1px #2b64f8;
+    --btn-focus: 0 0 0 3px #1d4ed840;
+    --btn-inner: inset 0 1px 1px 0 #ffffff26;
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 32px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    font-weight: var(--text-label--font-weight);
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    outline: none;
+    transition:
+      background 150ms ease-out,
+      box-shadow 150ms ease-out,
+      color 150ms ease-out;
+  }
+  .btn-primary {
+    background: linear-gradient(to bottom, #3275ff, #285df5);
+    /* The blue is the same in both themes, so the label stays white rather than
+       taking a dark section's on-accent (#1a1a1a, meant for the lighter dark-theme accent). */
+    color: var(--color-white);
+    box-shadow: var(--btn-inner), var(--btn-ring);
+  }
+  .btn-primary:hover,
+  .btn-primary:focus-visible,
+  .btn-primary:active {
+    background: linear-gradient(to bottom, #285df5, #1448e0);
+  }
+  .btn-primary:active {
+    color: var(--accent-subtle);
+  }
+  /* Dark scopes swap accent-subtle for a deep blue; pressed keeps the light-theme tint. */
+  [data-theme="dark"] .btn-primary:active {
+    color: var(--accent-pressed);
+  }
+  .btn-secondary {
+    background: var(--surface-default);
+    color: var(--text-primary);
+    box-shadow:
+      var(--btn-inner),
+      0 1px 1px 0 #e3e3df33,
+      0 2px 4px 0 #e3e3df66,
+      0 1px 5px -2px #e3e3df66,
+      0 0 0 1px #e3e3df;
+  }
+  .btn-secondary:hover,
+  .btn-secondary:active {
+    background: var(--surface-subtle);
+  }
+  .btn:focus-visible {
+    box-shadow: var(--btn-inner), var(--btn-ring), var(--btn-focus);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    background: transparent;
+    color: var(--text-secondary);
+    box-shadow: none;
+    border: 1px solid var(--border-default);
+    cursor: not-allowed;
+  }
+  .btn-primary:disabled,
+  .btn-primary[aria-disabled="true"] {
+    background: var(--surface-subtle);
+    border-color: var(--border-subtle);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn {
+      transition: none;
+    }
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--header-h) + 16px);
+  }
+  /* GSAP ScrollSmoother eases the page itself; native smooth scrolling would double it. */
+  html.has-smooth-scroll {
+    scroll-behavior: auto;
   }
   @media (prefers-reduced-motion: reduce) {
     html {

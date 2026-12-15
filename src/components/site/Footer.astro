@@ -1,26 +1,45 @@
 ---
 /**
- * Figma "Navigation/Footer" (29:136). Flat near-black background, 64 top / 36 bottom
- * padding, 1312 wide (x 64 at 1440). Brand + tagline, then Studio / Services / Contact columns on a
- * 640 / 192 / 192 / 192 grid, then the legal row under a hairline:
- * © year, policies, and the Analytics preferences toggle (shown and bound by
- * Analytics.astro). Enquiry links keep their analytics data attributes.
+ * Figma "Navigation/Footer" (29:136), always in the Theme collection's Dark mode.
+ *
+ * CTA band (792:15802): H2 "What’s the next chapter / for your site?", a Body
+ * intro in text/secondary as wide as the title, then a primary Button/Standard
+ * and the "Book a 20-minute call" text link (8 above, 12 between). 64 top, 36
+ * bottom. Shown on every page except Contact, which is already the destination
+ * (pass `cta={false}`).
+ * A full-bleed surface/subtle hairline, then the footer: 48 top, 36 bottom,
+ * 48 between the columns and the legal row. Columns on a 640 / 192 / 192 / 192
+ * grid (32 × 24 gaps): brand + tagline (18 gap), Studio, Services, Contact
+ * (Eyebrow headings, Label links with 44 px targets). Legal row under a
+ * hairline, 12 above: © year, the policies and the Analytics preferences toggle
+ * (shown and bound by Analytics.astro).
+ * The LinkedIn and X icons sit in a Figma layer named "Social (not on site)",
+ * so they are not rendered.
+ * Content lines up with the page container (x 88 at 1440).
  */
-import CtaPanel from "../ui/CtaPanel.astro";
+import Button from "../ui/Button.astro";
 import { site } from "../../data/site";
 import { services } from "../../data/services";
 
+interface Props {
+  cta?: boolean;
+  /** The CTA band's primary button, where a page's Figma frame relabels it (service pages). */
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const { cta = true, ctaLabel = "Start a project", ctaHref } = Astro.props;
 const onContact = Astro.url.pathname.startsWith("/contact");
 const enquiryHref = onContact ? "#enquiry" : "/contact?from=footer#enquiry";
-const { showCta = false } = Astro.props;
+const callHref = onContact ? "#book-a-call" : "/contact?from=footer-call#book-a-call";
 const year = new Date().getFullYear();
 
 const serviceLinks = services.map(({ slug, title }) => ({ title, href: `/services/${slug}` }));
 const studioLinks = [
+  { title: "Work", href: "/work" },
   { title: "About", href: "/about" },
-  { title: "Case Studies", href: "/work" },
   { title: "Blog", href: "/blog" },
-  { title: "Frequently Asked Questions", href: "/faq" },
+  { title: "FAQ", href: "/faq" },
 ];
 const policyLinks = [
   { title: "Privacy", href: "/privacy" },
@@ -30,26 +49,40 @@ const policyLinks = [
 ];
 
 const link = "inline-flex min-h-11 items-center text-label text-fg";
-const heading = "pb-2 text-eyebrow text-white/75";
+const heading = "pb-2 text-eyebrow uppercase text-white/75";
 ---
 
-{showCta && (
-  <CtaPanel
-    variant="footer"
-    primary={{ label: "Start a project", href: enquiryHref, source: "footer" }}
-    email={{ source: "footer" }}
-    id="footer-cta-title"
-  />
-)}
+<div data-theme="dark">
+  {
+    cta && (
+      <section aria-labelledby="footer-cta-title" class="border-b border-surface-subtle">
+        <div class="container-page pt-(--section-normal) pb-9">
+          <div class="inline-grid gap-6">
+            <h2 id="footer-cta-title" class="text-h2 text-pretty">
+              What’s the next chapter <br class="max-md:hidden" />for your site?
+            </h2>
+            <p class="w-0 min-w-full text-body text-fg-muted">
+              Tell us where your site is now and where it needs to go. You’ll hear back within two working days.
+            </p>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-4 pt-2">
+              <Button href={ctaHref ?? enquiryHref} data-enquiry-link="footer">{ctaLabel}</Button>
+              <a href={callHref} class="inline-flex min-h-11 items-center py-1 text-label text-white" data-enquiry-link="footer-call">
+                Book a 20-minute call
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
-<footer data-theme="dark" class="pt-(--section-normal) pb-9">
-  <div class="container-wide flex flex-col gap-3 xl:gap-0">
+  <footer class="container-page flex flex-col gap-12 pt-(--section-tight) pb-9">
     <div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 xl:grid-cols-[640fr_192fr_192fr_192fr]">
       <div class="col-span-2 flex min-w-60 flex-col gap-4.5 md:col-span-3 xl:col-span-1">
-        <a href="/" class="-m-1 self-start rounded-sm p-1" aria-label={`${site.name} — home`}>
+        <a href="/" class="-m-1 self-start rounded-sm p-1" aria-label={`${site.name}, home`}>
           <img src="/brand/logo-inverse.svg" alt="" width="108" height="32" class="h-[32.4px] w-auto" />
         </a>
-        <p class="max-w-[283px] text-body-sm text-white/80">{site.tagline}</p>
+        <p class="max-w-[283px] text-body-sm text-pretty text-white/80">{site.tagline}</p>
       </div>
       <nav aria-labelledby="footer-studio">
         <h2 id="footer-studio" class={heading}>Studio</h2>
@@ -58,9 +91,7 @@ const heading = "pb-2 text-eyebrow text-white/75";
         </ul>
       </nav>
       <nav aria-labelledby="footer-services">
-        <h2 id="footer-services" class={heading}>
-          <a href="/services" aria-label="All services" class="underline-offset-4 hover:underline focus-visible:underline">Services</a>
-        </h2>
+        <h2 id="footer-services" class={heading}>Services</h2>
         <ul>
           {serviceLinks.map(({ href, title }) => <li><a href={href} class={link}>{title}</a></li>)}
         </ul>
@@ -68,17 +99,14 @@ const heading = "pb-2 text-eyebrow text-white/75";
       <nav aria-labelledby="footer-contact" class="col-span-2 md:col-span-1">
         <h2 id="footer-contact" class={heading}>Contact</h2>
         <ul>
-          <li>
-            <a href={enquiryHref} data-enquiry-link="footer" class={link}>Start a project</a>
-          </li>
-          <li>
-            <a href={`mailto:${site.email}`} data-enquiry-email="footer" class={link}>{site.email}</a>
-          </li>
+          <li><a href={enquiryHref} data-enquiry-link="footer" class={link}>Start a project</a></li>
+          <li><a href={callHref} data-enquiry-link="footer-call" class={link}>Book a 20-minute call</a></li>
+          <li><a href={`mailto:${site.email}`} data-enquiry-email="footer" class={link}>{site.email}</a></li>
         </ul>
       </nav>
     </div>
 
-    <div class="flex flex-wrap items-center gap-x-5 border-t border-line pt-3">
+    <div class="flex flex-wrap items-center gap-x-5 border-t border-surface-subtle pt-3">
       <p class="text-body-sm text-white/80">© {year} {site.name}</p>
       <nav aria-label="Site policies">
         <ul class="flex flex-wrap gap-x-4">
@@ -103,5 +131,5 @@ const heading = "pb-2 text-eyebrow text-white/75";
         Analytics preferences
       </button>
     </div>
-  </div>
-</footer>
+  </footer>
+</div>

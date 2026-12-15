@@ -19,8 +19,10 @@ interface Props {
  * is padded in by the page-column offset, so at rest the first cover sits on
  * the column, and scrolled covers travel off the viewport edge on both sides.
  *
- * Native scrolling handles touch, trackpads, the keyboard (the viewport is
- * always a focus stop) and the thin auto-hiding scrollbar. A left-button mouse
+ * Native scrolling handles touch, trackpads and the keyboard (the viewport is
+ * always a focus stop); there is no scrollbar. Shift + mouse wheel over the
+ * strip glides it sideways with GSAP and comes to rest on a cover's edge
+ * (jumps, without the glide, with reduced motion). A left-button mouse
  * or pen press that moves past a small threshold hands over to GSAP Draggable,
  * which drags with inertia (none with reduced motion) and ends on a cover's
  * edge; that press doesn't follow the link. Draggable only ever owns an
@@ -76,8 +78,49 @@ export default function PortfolioStrip({ label, children }: Props) {
     const endDrag = () => {
       delete viewport.dataset.dragging;
     };
-    // Any other input takes over from a throw that's still running.
-    const stopThrow = () => {
+
+    // Shift + wheel: each notch moves a running target; the strip eases after it,
+    // then settles on the nearest cover stop once the wheel goes quiet.
+    let glideTarget: number | undefined;
+    let settleTimer: number | undefined;
+    const endGlide = () => {
+      window.clearTimeout(settleTimer);
+      glideTarget = undefined;
+      gsap.killTweensOf(viewport);
+      delete viewport.dataset.gliding;
+    };
+    const glide = (x: number, duration: number, onComplete?: () => void) => {
+      // Scroll snapping would fight the tween, so it's off until the glide ends.
+      viewport.dataset.gliding = "";
+      gsap.to(viewport, { scrollLeft: x, duration, ease: "power3.out", overwrite: true, onComplete });
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (!event.shiftKey || event.ctrlKey || event.metaKey) return;
+      const max = maxScroll();
+      // Some systems already turn Shift + wheel into a sideways delta.
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (max <= 0 || !delta) return;
+      event.preventDefault();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
+      const target = Math.min(max, Math.max(0, (glideTarget ?? viewport.scrollLeft) + delta * unit));
+      if (reducedMotion.matches) {
+        viewport.scrollLeft = target;
+        return;
+      }
+      glideTarget = target;
+      glide(target, 0.6);
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        const stops = coverStops();
+        const rest = stops.reduce((best, stop) => (Math.abs(stop - target) < Math.abs(best - target) ? stop : best), stops[0]);
+        glideTarget = undefined;
+        glide(rest, 0.5, () => delete viewport.dataset.gliding);
+      }, 160);
+    };
+
+    // Any other input takes over from a throw or glide that's still running.
+    const stopThrow = (event: Event) => {
+      if (event.type !== "wheel" && (glideTarget !== undefined || gsap.isTweening(viewport))) endGlide();
       if (!gsap.isTweening(proxy)) return;
       gsap.killTweensOf(proxy);
       endDrag();
@@ -156,8 +199,8 @@ export default function PortfolioStrip({ label, children }: Props) {
     };
     const preventNativeDrag = (event: DragEvent) => event.preventDefault();
 
-    // Interrupts listen on the Root in the capture phase, so the scrollbar
-    // (a sibling of the viewport) stops a throw before it moves the row.
+    // Interrupts listen on the Root in the capture phase, so they stop a throw
+    // or a glide before anything else moves the row.
     const root = viewport.parentElement ?? viewport;
     const interrupts = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
 
@@ -167,12 +210,16 @@ export default function PortfolioStrip({ label, children }: Props) {
     viewport.addEventListener("pointerdown", onPointerDown);
     viewport.addEventListener("click", onClick, true);
     viewport.addEventListener("dragstart", preventNativeDrag);
+    // Not passive: Shift + wheel is taken over so the page doesn't scroll instead.
+    viewport.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       reducedMotion.removeEventListener("change", create);
       for (const type of interrupts) root.removeEventListener(type, stopThrow, { capture: true });
       viewport.removeEventListener("pointerdown", onPointerDown);
       viewport.removeEventListener("click", onClick, true);
       viewport.removeEventListener("dragstart", preventNativeDrag);
+      viewport.removeEventListener("wheel", onWheel);
+      endGlide();
       clearPress();
       gsap.killTweensOf(proxy);
       draggable?.kill();
@@ -181,9 +228,7 @@ export default function PortfolioStrip({ label, children }: Props) {
   }, []);
 
   return (
-    // pb-2 is the 8px between the covers and the title (Figma); the scrollbar
-    // sits inside it, so hovering from a cover to the track never leaves the root.
-    // The covers would paint over an outline on the full-bleed viewport, so the
+    // pb-2 is the 8px between the covers and the title (Figma). The covers would paint over an outline on the full-bleed viewport, so the
     // focus ring is an overlay above them, framing the page column.
     <ScrollArea.Root
       className="relative pb-2 [--strip-inset:max(var(--gutter),calc((100%_-_var(--container-content))/2))] after:pointer-events-none after:absolute after:inset-x-(--strip-inset) after:top-0 after:bottom-2 after:z-10 after:rounded-sm has-[[role=region]:focus-visible]:after:shadow-focus"
@@ -194,21 +239,13 @@ export default function PortfolioStrip({ label, children }: Props) {
         aria-label={label}
         // Always a focus stop: every strip overflows, and SSR can't measure it.
         tabIndex={0}
-        className="snap-x snap-proximity overscroll-x-contain scroll-px-(--strip-inset) focus-visible:outline-hidden data-dragging:cursor-grabbing data-dragging:snap-none data-dragging:select-none"
+        className="snap-x snap-proximity overscroll-x-contain scroll-px-(--strip-inset) focus-visible:outline-hidden data-dragging:cursor-grabbing data-dragging:snap-none data-dragging:select-none data-gliding:snap-none"
         style={{ overflowY: "hidden" } as CSSProperties}
       >
         <ScrollArea.Content className="flex gap-2 px-(--strip-inset) [&_a]:[-webkit-user-drag:none] [&_img]:[-webkit-user-drag:none]">
           {children}
         </ScrollArea.Content>
       </ScrollArea.Viewport>
-      <ScrollArea.Scrollbar
-        orientation="horizontal"
-        className="pointer-events-none bottom-0.5 h-1 opacity-0 transition-opacity duration-150 ease-out data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:opacity-100 motion-reduce:transition-none"
-        // Unset Base UI's inline bottom so the class places the track; align it to the page column.
-        style={{ bottom: undefined, insetInlineStart: "var(--strip-inset)", insetInlineEnd: "var(--strip-inset)" } as CSSProperties}
-      >
-        <ScrollArea.Thumb className="h-full rounded-full bg-line-strong" />
-      </ScrollArea.Scrollbar>
     </ScrollArea.Root>
   );
 }

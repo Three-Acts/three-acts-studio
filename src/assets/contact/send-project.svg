@@ -13,7 +13,7 @@
 <path id="Vector_11" d="M234.5 205.5H240L243.5 209V218.5H234.5V205.5Z" stroke-width="1.2" stroke-linejoin="round" stroke="#E3E3DF"/>
 <path id="Vector_12" d="M363.5 198.5H342.5C341.395 198.5 340.5 199.395 340.5 200.5V221.5C340.5 222.605 341.395 223.5 342.5 223.5H363.5C364.605 223.5 365.5 222.605 365.5 221.5V200.5C365.5 199.395 364.605 198.5 363.5 198.5Z" fill="white" stroke="#E3E3DF"/>
 <path id="Vector_13" d="M353 206V216M348 211H358" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E3DF"/>
-<path id="Vector_14" d="M546 197H522C520.895 197 520 197.895 520 199V223C520 224.105 520.895 225 522 225H546C547.105 225 548 224.105 548 223V199C548 197.895 547.105 197 546 197Z" fill="#1D4ED8"/>
+<path id="Vector_14" d="M546 197H522C520.895 197 520 197.895 520 199V223C520 224.105 520.895 225 522 225H546C547.105 225 548 224.105 548 223V199C548 197.895 547.105 197 546 197Z" fill="#3275FF"/>
 <path id="Vector_15" d="M527 211H541M536 216L541 211L536 206" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
 </g>
 </svg>

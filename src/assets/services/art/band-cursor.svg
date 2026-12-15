@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="26.25" height="33.0502" viewBox="0 0 26.25 33.0502" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Cursor" filter="url(#filter0_d_0_200)">
+<path id="Arrow" d="M6.625 4.62501V21.825L10.925 17.825L13.825 24.425L16.825 23.125L13.925 16.725H19.625L6.625 4.62501Z" fill="white" stroke-width="1.25" stroke-linejoin="round" stroke="#1A1A1A"/>
+</g>
+<defs>
+<filter id="filter0_d_0_200" x="-1.375" y="-1.37499" width="30" height="36" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2"/>
+<feGaussianBlur stdDeviation="3"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_200"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_200" result="shape"/>
+</filter>
+</defs>
+</svg>

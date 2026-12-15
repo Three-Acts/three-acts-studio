@@ -3,33 +3,38 @@ import { motion, type Transition, type Variants } from "motion/react";
 import { EASE_IN_OUT, EASE_OUT, ProcessFrame, svgId, useArtState } from "./ProcessFrame";
 
 /**
- * Act I · Strategy (Figma 118:2, animated 118:156).
+ * Act I · Strategy (Figma "Media/Process/Strategy" 806:24913; motion from 118:156).
  *
- * Rest: a 9×5 field of identical dots; every 0.9s one random dot brightens to near-white
- * with a soft glow (0.25s) and fades back (1.6s). Nothing is pre-selected.
- * Hover: pops stop, the other dots fall to 35%, rings scale in from 40% around three picks
- * (0.28s apart, labelled 01–03) and one right-angle route draws through them (0.9s).
+ * The field is two interleaved 44px lattices on the Art grid's lines and cell
+ * centres (7×4 + 6×3 dots), as the component draws them.
+ * Rest: every 0.9s one random dot brightens to near-white with a soft glow
+ * (0.25s) and fades back (1.6s). Nothing is pre-selected.
+ * Hover (and the reduced-motion still): pops stop, the other dots fall to 35%,
+ * rings scale in from 40% around three picks (0.28s apart, labelled 01–03) and
+ * one right-angle route draws through them (0.9s): the component's frame.
  */
 
 // Figma "Field" (264×150) sits at (56, 43) inside the 376×236 Art frame.
 const FIELD = { x: 56, y: 43, w: 264, h: 150 };
-const COLS = 9;
-const ROWS = 5;
 const DOT_R = 2.5;
 const DOT = "#3A3A3A";
-const DOTS = Array.from({ length: COLS * ROWS }, (_, i) => ({
-  cx: 12 + 30 * Math.floor(i / ROWS),
-  cy: 15 + 30 * (i % ROWS),
-}));
+// Dot centres in Field space: lattice A on the grid crossings, lattice B on the cell centres.
+const lattice = (x0: number, y0: number, cols: number, rows: number) =>
+  Array.from({ length: cols * rows }, (_, i) => ({
+    cx: x0 + 44 * Math.floor(i / rows),
+    cy: y0 + 44 * (i % rows),
+  }));
+const DOTS = [...lattice(10.5, 19.5, 7, 4), ...lattice(32.5, 41.5, 6, 3)];
+// Labels sit over their picks as placed in the component (02 is a pixel higher).
 const PICKS = [
-  { cx: 42, cy: 105, label: "01" },
-  { cx: 132, cy: 45, label: "02" },
-  { cx: 222, cy: 75, label: "03" },
+  { cx: 54.5, cy: 107.5, label: "01", dy: 14.5 },
+  { cx: 120.5, cy: 41.5, label: "02", dy: 13.5 },
+  { cx: 230.5, cy: 63.5, label: "03", dy: 14.5 },
 ];
 const isPick = (d: { cx: number; cy: number }) =>
   PICKS.some((p) => p.cx === d.cx && p.cy === d.cy);
 const PLAIN_DOTS = DOTS.filter((d) => !isPick(d));
-const ROUTE = "M42 105H117V45H192.143V75H222";
+const ROUTE = "M54.5 107.5H120.5V41.5H186.5V63.5H230.5";
 const BLUE = "#4C7DFF";
 
 const POP_EVERY = 900;
@@ -195,7 +200,7 @@ export default function StrategyArt({ className }: { className?: string }) {
             />
             <motion.text
               x={p.cx}
-              y={p.cy - 16}
+              y={p.cy - p.dy}
               textAnchor="middle"
               dominantBaseline="central"
               className="font-mono"

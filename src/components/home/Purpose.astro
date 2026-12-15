@@ -1,0 +1,19 @@
+---
+/**
+ * Figma Home › Purpose (559:13373): Section/Layout (Default) holding a centred
+ * Section/Heading (Layout4): H2 title (≤ 640, one sentence per line) and a
+ * Body-sm intro (≤ 480, text/secondary), 16 apart. 96 above and below; the
+ * Showreel follows with no top padding.
+ */
+import Section from "../ui/Section.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+---
+
+<Section id="purpose" labelledby="purpose-title">
+  <SectionHeading
+    layout="centered"
+    id="purpose-title"
+    title={"Your business moved on.\nYour website didn’t."}
+    intro="The person who could update it left, and your new service never made it onto the page. Anyone comparing you with competitors sees the business you used to be. Three Acts exists to close that gap."
+  />
+</Section>

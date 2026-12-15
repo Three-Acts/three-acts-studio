@@ -1,25 +1,48 @@
 ---
 /**
- * Figma "Section/Wrapper" (48:10622) — Theme Default / Surface / Dark.
- * Block padding container/padding-block/relaxed (64 / 80 / 96); content in the
- * 1264 page container. Theme remaps the semantic colours for everything inside.
+ * Figma "Section/Layout" (48:10622): Theme Default / Surface / Dark.
+ * Block padding container/padding-block/relaxed (96 / 80 / 64); content in the
+ * 1264 page container (x 88 at 1440). Theme remaps the semantic colours for
+ * everything inside.
+ *
+ * pad  which block edges carry the relaxed padding. Page instances drop one edge
+ *      where Figma sets it to spacing/none (a page heading straight under the
+ *      header is "top"; the section after it then starts 96 below).
  */
 interface Props {
   id?: string;
   theme?: "default" | "surface" | "dark";
+  pad?: "both" | "top" | "bottom" | "none";
   class?: string;
   containerClass?: string;
   labelledby?: string;
+  label?: string;
 }
 
-const { id, theme = "default", class: className, containerClass, labelledby } = Astro.props;
+const {
+  id,
+  theme = "default",
+  pad = "both",
+  class: className,
+  containerClass,
+  labelledby,
+  label,
+} = Astro.props;
+
+const padClass = {
+  both: "section-pad",
+  top: "pt-(--section-relaxed)",
+  bottom: "pb-(--section-relaxed)",
+  none: "",
+}[pad];
 ---
 
 <section
   id={id}
   data-theme={theme === "default" ? undefined : theme}
   aria-labelledby={labelledby}
-  class:list={["section-pad bg-canvas text-fg", className]}
+  aria-label={label}
+  class:list={[padClass, "bg-canvas text-fg", className]}
 >
   <div class:list={["container-page", containerClass]}>
     <slot />

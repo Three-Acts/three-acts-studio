@@ -1,0 +1,61 @@
+---
+/**
+ * Figma centred heading and three icon cards ("Working with what you have",
+ * "Not a migration", "Requests", "Search in builds and migrations"):
+ * Section/Heading (Layout4, centred), then 48 below it three cards with 8px
+ * gaps. Card: surface/subtle, radius/sm, 24 padding; a 24px Phosphor duotone
+ * icon with 12 below it, the title (H6, as h3) and a line (Body-sm,
+ * text/secondary, ≤ 480), 4 apart. Stacks below 1024.
+ */
+import Section from "../ui/Section.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import type { IconName, Service } from "../../data/services";
+import penNib from "../../assets/services/icons/pen-nib.svg";
+import wrench from "../../assets/services/icons/wrench.svg";
+import fileText from "../../assets/services/icons/file-text.svg";
+import notePencil from "../../assets/services/icons/note-pencil.svg";
+import browser from "../../assets/services/icons/browser.svg";
+import hardDrives from "../../assets/services/icons/hard-drives.svg";
+import chats from "../../assets/services/icons/chats.svg";
+import lifebuoy from "../../assets/services/icons/lifebuoy.svg";
+import receipt from "../../assets/services/icons/receipt.svg";
+import rocketLaunch from "../../assets/services/icons/rocket-launch.svg";
+import signpost from "../../assets/services/icons/signpost.svg";
+
+interface Props {
+  iconCards: Service["iconCards"];
+}
+
+const { iconCards } = Astro.props;
+const id = "service-icon-cards-title";
+const icons: Record<IconName, ImageMetadata> = {
+  "pen-nib": penNib,
+  wrench,
+  "file-text": fileText,
+  "note-pencil": notePencil,
+  browser,
+  "hard-drives": hardDrives,
+  chats,
+  lifebuoy,
+  receipt,
+  "rocket-launch": rocketLaunch,
+  signpost,
+};
+---
+
+<Section labelledby={id}>
+  <SectionHeading id={id} layout="centered" title={iconCards.title} intro={iconCards.intro} titleClass="xl:text-wrap!" introClass="xl:text-wrap!" />
+  <div class="grid grid-cols-1 gap-2 pt-12 lg:grid-cols-3">
+    {
+      iconCards.cards.map((card) => (
+        <article class="flex flex-col gap-1 rounded-sm bg-surface-subtle p-6">
+          <div class="pb-3">
+            <img src={icons[card.icon].src} alt="" width="24" height="24" class="size-6" />
+          </div>
+          <h3 class="text-h6 max-xl:text-pretty text-fg">{card.title}</h3>
+          <p class="max-w-[480px] text-body-sm max-xl:text-pretty text-fg-muted">{card.body}</p>
+        </article>
+      ))
+    }
+  </div>
+</Section>

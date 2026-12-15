@@ -1,15 +1,16 @@
 ---
 /**
- * Figma "Section/Hero surface" (615:3870) — Height Full / Hug.
- * A surface/subtle panel directly under the header, inset 16px left/right/bottom,
- * radius 8. The section itself has no block padding.
+ * Figma "Section/Hero" (615:3870): Height Full / Hug.
+ * A surface/subtle panel directly under the header, inset 16 px left, right and
+ * bottom (spacing/md), radius/md. The section itself has no block padding.
  *
- * hug   top padding relaxed + tight (96 + 48 at desktop → title at y 212 under the
- *       68px header), bottom padding tight (48).
- * full  fills the viewport below the header (800 at 1440×900), content
- *       bottom-aligned 48 above the panel edge.
+ * hug   96 top (spacing/4xl; 80 / 64 on tablet / mobile), 48 bottom
+ *       (container/padding-block/tight). Title at y 144 under the 48 px header.
+ * full  800 tall from 768 up (hero/height/full), content bottom-aligned 48
+ *       above the panel edge. Hugs its content on phones.
  *
- * Content sits in the 1264 page container, so at 1440 it lines up with x 88.
+ * Content sits in the 1264 page container, so at 1440 it lines up with x 88
+ * (16 inset + 48 panel padding + 24 content padding in Figma).
  */
 interface Props {
   height?: "full" | "hug";
@@ -40,6 +41,7 @@ const { height = "hug", id, labelledby, class: className, containerClass } = Ast
     flex-direction: column;
     padding-bottom: var(--section-tight);
     position: relative;
+    overflow: clip;
   }
   .hero-surface__media {
     position: absolute;
@@ -51,11 +53,15 @@ const { height = "hug", id, labelledby, class: className, containerClass } = Ast
     z-index: 1;
   }
   .is-hug {
-    padding-top: calc(var(--section-relaxed) + var(--section-tight));
+    padding-top: var(--section-relaxed);
   }
   .is-full {
     justify-content: flex-end;
-    min-height: calc(100svh - var(--header-h) - var(--panel-inset));
     padding-top: var(--section-relaxed);
+  }
+  @media (width >= 48rem) {
+    .is-full {
+      min-height: 800px; /* hero/height/full */
+    }
   }
 </style>

@@ -1,0 +1,64 @@
+---
+/**
+ * Figma SV "Card — Quoted by AI tools" art (AI answer), 755.2 wide. The answer
+ * is centred in its cover, so `h` is the cover height (584 in the Search
+ * Visibility frame, where the cover fills the card beside two stacked ones).
+ */
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import mark from "../../../assets/services/art/sv-assistant-mark.svg";
+
+interface Props {
+  h?: number;
+}
+
+const { h = 584 } = Astro.props;
+const mono = "font-mono text-[11em] leading-14 whitespace-nowrap";
+const bar = "h-6 shrink-0 rounded-xs bg-surface-strong";
+const marker = "size-6 shrink-0 rounded-[1px]";
+const source = "flex w-full items-center gap-12 overflow-clip rounded-sm border border-line p-12";
+---
+
+<ArtCanvas w={755.2} h={h}>
+  <ArtBackdrop grids={[[-262, h / 2 - 320], [-262, h / 2]]} fade={[120, 120, 96, 96]} />
+  <div class="absolute top-[calc(50%+0.5*var(--spacing))] left-98 flex w-560 -translate-y-1/2 flex-col gap-24 overflow-clip rounded-md border border-line-default bg-surface p-32">
+    <div class="flex w-full items-start justify-end overflow-clip">
+      <span class="flex overflow-clip rounded-md border border-line bg-surface-subtle px-16 py-12">
+        <span class="text-[14em] leading-20 whitespace-nowrap text-fg">Which replacement parts fit model 300?</span>
+      </span>
+    </div>
+    <div class="flex w-full items-start gap-12 overflow-clip">
+      <img src={mark.src} alt="" class="size-24 shrink-0" />
+      <div class="flex min-w-px flex-1 flex-col gap-6 overflow-clip pt-2">
+        <span class="text-[14em] text-fg">Model 300 takes the same filter and door seal as the 200 series.</span>
+        <span class="flex items-center gap-8">
+          <span class="text-[14em] whitespace-nowrap text-fg">Both are listed on</span>
+          <span class="flex items-center gap-8 overflow-clip rounded-xs border border-accent bg-accent-subtle px-8 py-2">
+            <span class:list={[marker, "bg-accent"]}></span>
+            <span class:list={[mono, "text-accent"]}>yoursite.com</span>
+          </span>
+        </span>
+      </div>
+    </div>
+    <div class="flex w-full flex-col gap-12 overflow-clip">
+      <span class:list={[mono, "text-fg-muted"]}>Sources</span>
+      <div class="flex w-full flex-col gap-8 overflow-clip">
+        <div class={source}>
+          <span class:list={[marker, "bg-surface-strong"]}></span>
+          <span class:list={[mono, "text-fg-muted"]}>yoursite.com</span>
+          <span class:list={[bar, "w-180"]}></span>
+        </div>
+        <div class={source}>
+          <span class:list={[marker, "bg-surface-strong"]}></span>
+          <span class:list={[bar, "w-76"]}></span>
+          <span class:list={[bar, "w-150"]}></span>
+        </div>
+        <div class={source}>
+          <span class:list={[marker, "bg-surface-strong"]}></span>
+          <span class:list={[bar, "w-64"]}></span>
+          <span class:list={[bar, "w-196"]}></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</ArtCanvas>

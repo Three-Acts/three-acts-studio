@@ -1,29 +1,40 @@
 ---
 /**
- * Figma "Navigation/Header" (29:43) — Desktop / Mobile.
- * Desktop (≥ 768): logo 100×30, links Services · Portfolio · Resources (Link/Text,
- * 44px targets) and a small primary "Start a project"; 68 tall, 1312 wide
- * (x 64 at 1440), no bottom border.
- * Mobile: logo 72×22 and a small secondary "Start a project"; 56 tall with a
- * border/subtle hairline. The primary links live in the footer on mobile.
+ * Figma "Navigation/Header" (29:43).
+ * Desktop (≥ 768): full width, Bar 48 tall with container/padding-inline/sm
+ * (24 at 1440) and 4 px block padding. Logo 79.5×24; Work · Services · About ·
+ * Notes as Link/Text (Label, 44 px targets, 24 gaps) and a primary Button/Standard.
+ * Mobile: logo 66.6×20, the primary button and a 40×40 menu toggle (8 gap).
+ * Menu=Open (917:1549): a full-height sheet. Its bar holds the logo and the
+ * close toggle (24 gap, hairline under it); H3 link rows with hairlines; then
+ * Start a project (Primary) and Book a 20-minute call (Secondary), full width
+ * and 40 tall, pinned to the bottom, and the studio email (Body-sm, text/secondary).
+ * The sheet is a modal <dialog>: focus starts on the close toggle and stays
+ * inside; Escape closes it. Hairlines sit inside each row's height, as Figma's
+ * inside strokes do (56 bar, 68 rows).
  */
 import Button from "../ui/Button.astro";
 import { nav, site } from "../../data/site";
+import menuIcon from "../../assets/icons/menu.svg";
+import closeIcon from "../../assets/icons/close.svg";
 
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 const onContact = current.startsWith("/contact");
 const startHref = onContact ? "#enquiry" : "/contact?from=header";
+// The mobile menu's links carry their own source, so the lead keeps it after landing on Contact.
+const menuStartHref = onContact ? "#enquiry" : "/contact?from=menu";
+const menuCallHref = onContact ? "#book-a-call" : "/contact?from=menu-call#book-a-call";
 
 const ariaCurrent = (href: string) =>
   current === href ? "page" : current.startsWith(href + "/") ? "location" : undefined;
 ---
 
-<header class="sticky top-0 z-50 bg-canvas max-md:border-b max-md:border-line">
-  <div class="container-wide flex h-(--header-h) items-center justify-between gap-6">
-    <a href="/" class="-m-1 flex shrink-0 items-center rounded-sm p-1" aria-label={`${site.name} — home`}>
-      <img src="/brand/logo.svg" alt="" width="100" height="30" class="h-[22px] w-auto md:h-[30px]" />
+<header class="sticky top-0 z-50 bg-canvas">
+  <div class="site-bar flex h-(--header-h) items-center justify-between py-1">
+    <a href="/" class="-m-1 flex shrink-0 items-center rounded-sm p-1" aria-label={`${site.name}, home`}>
+      <img src="/brand/logo.svg" alt="" width="80" height="24" class="h-5 w-auto md:h-6" />
     </a>
-    <nav aria-label="Primary" class="flex items-center gap-6">
+    <nav aria-label="Primary" class="flex items-center gap-2 md:gap-6">
       <ul class="hidden items-center gap-6 md:flex">
         {
           nav.map((item) => (
@@ -39,8 +50,103 @@ const ariaCurrent = (href: string) =>
           ))
         }
       </ul>
-      <Button href={startHref} class="max-md:hidden" data-enquiry-link="header">Start a project</Button>
-      <Button href={startHref} variant="secondary" class="md:hidden" data-enquiry-link="header">Start a project</Button>
+      <Button href={startHref} data-enquiry-link="header">Start a project</Button>
+      <button
+        type="button"
+        class="flex size-10 cursor-pointer items-center justify-center rounded-sm md:hidden"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-controls="site-menu"
+        data-menu-open
+      >
+        <img src={menuIcon.src} width="24" height="24" alt="" />
+      </button>
     </nav>
   </div>
+
+  <dialog id="site-menu" class="site-menu" aria-label="Menu">
+    <div class="flex h-full flex-col">
+      <div class="site-bar flex items-center gap-6 border-b border-line pt-2 pb-[7px]">
+        <a href="/" class="-m-1 flex shrink-0 items-center rounded-sm p-1" aria-label={`${site.name}, home`}>
+          <img src="/brand/logo.svg" alt="" width="72" height="22" class="h-[21.6px] w-auto" />
+        </a>
+        <button
+          type="button"
+          class="flex size-10 cursor-pointer items-center justify-center rounded-sm"
+          aria-label="Close menu"
+          autofocus
+          data-menu-close
+        >
+          <img src={closeIcon.src} width="24" height="24" alt="" />
+        </button>
+      </div>
+      <div class="site-bar flex flex-1 flex-col justify-between pb-8">
+        <ul>
+          {
+            nav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="flex border-b border-line pt-4 pb-[15px] text-h3 text-fg"
+                  aria-current={ariaCurrent(item.href)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="flex flex-col gap-6">
+          <div class="flex flex-col gap-3">
+            <Button href={menuStartHref} block data-enquiry-link="menu">Start a project</Button>
+            <Button href={menuCallHref} variant="secondary" block data-enquiry-link="menu-call">Book a 20-minute call</Button>
+          </div>
+          <a href={`mailto:${site.email}`} class="self-start text-body-sm text-fg-muted" data-enquiry-email="menu">{site.email}</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </header>
+
+<style>
+  /* container/padding-inline/sm: 16 / 20 / 24 */
+  .site-bar {
+    padding-inline: 16px;
+  }
+  @media (width >= 48rem) {
+    .site-bar {
+      padding-inline: 20px;
+    }
+  }
+  @media (width >= 80rem) {
+    .site-bar {
+      padding-inline: 24px;
+    }
+  }
+  .site-menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--background-default);
+    color: var(--text-primary);
+  }
+  .site-menu::backdrop {
+    background: transparent;
+  }
+</style>
+
+<script>
+  const menu = document.getElementById("site-menu") as HTMLDialogElement | null;
+  document.querySelector("[data-menu-open]")?.addEventListener("click", () => menu?.showModal());
+  menu?.querySelector("[data-menu-close]")?.addEventListener("click", () => menu.close());
+  // Same-page links (Contact's #enquiry) should close the sheet before jumping.
+  menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => menu.close()));
+  // The sheet is mobile only: close it if the window grows past the breakpoint.
+  matchMedia("(width >= 48rem)").addEventListener("change", (e) => e.matches && menu?.close());
+</script>

@@ -1,0 +1,42 @@
+---
+/**
+ * The illustrated main points of a service page (Figma "Sites and tools",
+ * "Where everything ends up", "Small jobs", "What changes"): a stacked
+ * Section/Heading, then the cards 48 below it with 8px gaps.
+ *
+ * thirds  three equal cards (416 at 1440)
+ * bento   the 5-column grid: narrow cards span 2 columns (500.8), wide ones 3
+ *         (755.2); a tall card spans 3 columns and both rows on the right.
+ * Cards stack below 1024.
+ */
+import Section from "../ui/Section.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import ArtCard from "./ArtCard.astro";
+import FeatureArt from "./FeatureArt.astro";
+import type { Service } from "../../data/services";
+
+interface Props {
+  features: Service["features"];
+}
+
+const { features } = Astro.props;
+const id = "service-features-title";
+const span = {
+  narrow: "lg:col-span-2",
+  wide: "lg:col-span-3",
+  tall: "lg:col-span-3 lg:col-start-3 lg:row-span-2 lg:row-start-1",
+};
+---
+
+<Section labelledby={id}>
+  <SectionHeading id={id} title={features.title} intro={features.intro} titleClass="xl:text-wrap!" introClass="xl:text-wrap!" />
+  <div class:list={["grid grid-cols-1 gap-2 pt-12", features.layout === "thirds" ? "lg:grid-cols-3" : "lg:grid-cols-5"]}>
+    {
+      features.cards.map((card) => (
+        <ArtCard title={card.title} body={card.body} fill={card.span === "tall"} class={card.span && span[card.span]}>
+          <FeatureArt art={card.art} h={card.cover} />
+        </ArtCard>
+      ))
+    }
+  </div>
+</Section>

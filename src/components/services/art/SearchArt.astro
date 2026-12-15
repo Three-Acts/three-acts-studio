@@ -1,0 +1,90 @@
+---
+/**
+ * Figma SV "Card — Found by search" (Search results) and "Card — Answers
+ * buyers want" (Product page) art, 500.8 wide. The window is centred 21px
+ * below the middle of its cover, so `h` is the cover height (240 in the
+ * Search Visibility frame).
+ */
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import dot from "../../../assets/services/art/dot.svg";
+import searchIcon from "../../../assets/services/art/sv-search.svg";
+
+interface Props {
+  variant: "results" | "answer";
+  h?: number;
+}
+
+const { variant, h = 240 } = Astro.props;
+const strong = "rounded-[1px] bg-surface-strong";
+const faint = "rounded-[1px] bg-line";
+const marker = "size-6 shrink-0 rounded-[1px] bg-accent";
+const tag = "font-mono text-[11em] leading-14 whitespace-nowrap text-accent uppercase";
+---
+
+<ArtCanvas w={500.8} h={h}>
+  <ArtBackdrop grids={[[-390, h / 2 - 160]]} fade={[80, 80, 56, 70]} />
+  <div
+    class:list={[
+      "absolute top-[calc(50%+21*var(--spacing))] left-90 flex w-320 -translate-y-1/2 flex-col overflow-clip rounded-sm border border-line-default bg-surface",
+      variant === "answer" && "h-186",
+    ]}
+  >
+    <div class="flex h-20 w-full shrink-0 items-center gap-4 overflow-clip border-b border-line pl-8">
+      {[0, 1, 2].map(() => <img src={dot.src} alt="" class="size-4 shrink-0" />)}
+    </div>
+    {
+      variant === "results" ? (
+        <div class="flex w-full flex-col gap-12 overflow-clip px-16 py-12">
+          <div class="flex h-22 w-full items-center gap-6 overflow-clip rounded-sm border border-line-default px-8">
+            <img src={searchIcon.src} alt="" class="size-10 shrink-0" />
+            <span class:list={[strong, "h-5 w-104"]} />
+          </div>
+          <div class="flex w-full flex-col gap-8 overflow-clip">
+            {[false, true, false].map((yours) =>
+              yours ? (
+                <div class="flex w-full items-start gap-8 overflow-clip rounded-xs border border-accent bg-accent-subtle p-6">
+                  <span class={marker} />
+                  <span class="flex flex-col gap-4 overflow-clip">
+                    <span class={tag}>yoursite.com</span>
+                    <span class="h-6 w-148 rounded-[1px] bg-[#c4d7ff]" />
+                    <span class="h-4 w-176 rounded-[1px] bg-[#c4d7ff]" />
+                  </span>
+                </div>
+              ) : (
+                <div class="flex w-full items-start gap-8 overflow-clip px-7">
+                  <span class:list={[strong, "size-6 shrink-0"]} />
+                  <span class="flex flex-col gap-4 overflow-clip">
+                    <span class:list={[faint, "h-4 w-44"]} />
+                    <span class:list={[strong, "h-6 w-132"]} />
+                    <span class:list={[faint, "h-4 w-176"]} />
+                  </span>
+                </div>
+              ),
+            )}
+          </div>
+        </div>
+      ) : (
+        <div class="flex w-full flex-col gap-12 overflow-clip px-16 py-12">
+          <div class="flex w-full items-start gap-14 overflow-clip">
+            <span class="h-68 w-92 shrink-0 rounded-xs bg-surface-subtle" />
+            <span class="flex flex-col gap-6 overflow-clip">
+              <span class:list={[strong, "h-6 w-104"]} />
+              <span class:list={[strong, "h-6 w-72"]} />
+              <span class:list={[faint, "h-5 w-36"]} />
+              <span class="h-14 w-56 rounded-xs bg-surface-strong" />
+            </span>
+          </div>
+          <div class="flex w-full items-center gap-8 overflow-clip rounded-xs border border-accent bg-accent-subtle px-8 py-7">
+            <span class={marker} />
+            <span class={tag}>Fits models 200–450</span>
+          </div>
+          <div class="flex flex-col gap-5 overflow-clip">
+            <span class:list={[faint, "h-4 w-236"]} />
+            <span class:list={[faint, "h-4 w-180"]} />
+          </div>
+        </div>
+      )
+    }
+  </div>
+</ArtCanvas>

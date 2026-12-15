@@ -1,0 +1,56 @@
+---
+/**
+ * Figma PM band "Visual" (1101:5889 instance): the old site stays live while
+ * the switch-over checklist passes. 745.6 × 460, dark band.
+ * Raw values are the Figma primitives the art references (white alphas,
+ * blue/700 #3275ff); the mono text is JetBrains Mono in Figma, Geist Mono here.
+ */
+import BandVisual from "./BandVisual.astro";
+import liveDot from "../../../assets/services/art/band-live-dot.svg";
+import liveRoute from "../../../assets/services/art/band-live-route.svg";
+import nextRoute from "../../../assets/services/art/band-next-route.svg";
+import tick from "../../../assets/services/art/band-check-tick.svg";
+
+const checks = ["Redirects", "Forms", "Checkout", "Analytics"];
+const mono = "font-mono text-[12em] leading-16 whitespace-nowrap text-fg-muted";
+const site = "flex shrink-0 items-center gap-8 overflow-clip rounded-md border border-[#ffffff1a] bg-surface px-16 py-10";
+---
+
+<BandVisual w={745.6} h={460} grid={{ x: 21, y: 10, step: 44 }}>
+  <div class="flex w-456 flex-col gap-24">
+    <div class="flex w-full items-center">
+      <span class={site}>
+        <img src={liveDot.src} alt="" class="size-6" />
+        <span class={mono}>old site</span>
+      </span>
+      <span class="flex min-w-px flex-1 items-center gap-12 px-12">
+        <span class="relative h-0 min-w-px flex-1"><img src={liveRoute.src} alt="" class="absolute inset-x-0 -top-px block h-px w-full max-w-none" /></span>
+        <span class="relative h-30 w-56 shrink-0 rounded-md border border-[#3275ff] bg-[#3275ff1f] drop-shadow-[0_0_12px_#3275ff59]">
+          <span class="absolute top-3 left-29 size-22 rounded-sm border border-dashed border-[#3275ffb3]"></span>
+          <span class="absolute top-3 left-3 size-22 rounded-sm bg-white shadow-[0_0_12px_0_#3275ffcc,0_0_0_3px_#3275ff40]"></span>
+        </span>
+        <span class="relative h-0 min-w-px flex-1"><img src={nextRoute.src} alt="" class="absolute inset-x-0 -top-px block h-px w-full max-w-none" /></span>
+      </span>
+      <span class={site}>
+        <span class={mono}>new site</span>
+        <span class="flex overflow-clip rounded-sm border border-[#ffffff29] bg-[#ffffff0a] px-6 py-px font-mono text-[11em] leading-16 whitespace-nowrap text-fg">ready</span>
+      </span>
+    </div>
+    <div class="flex w-full flex-col overflow-clip rounded-md border border-[#ffffff1a] bg-surface shadow-[0_20px_44px_-18px_#00000073]">
+      <div class="flex items-center overflow-clip border-b border-[#ffffff14] px-24 py-14">
+        <span class="text-[14em] leading-20 font-medium whitespace-nowrap text-fg">Switch-over</span>
+      </div>
+      {
+        checks.map((label, i) => (
+          <div class:list={["flex items-center justify-between overflow-clip px-24 py-12", i < checks.length - 1 && "border-b border-[#ffffff0f]"]}>
+            <span class="flex items-center gap-12 overflow-clip">
+              <img src={tick.src} alt="" class="size-16" />
+              <span class="text-[14em] leading-20 whitespace-nowrap text-fg">{label}</span>
+            </span>
+            <span class={mono}>passed</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</BandVisual>

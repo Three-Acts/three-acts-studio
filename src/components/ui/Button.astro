@@ -1,23 +1,22 @@
 ---
 /**
- * Figma "Button/Standard" (28:42) — Type Primary / Secondary × State
- * Default / Hover / Focus / Pressed / Disabled — and "Button/Large primary" (28:9).
+ * Figma "Button/Standard" (28:42): Type Primary / Secondary × State
+ * Default / Hover / Focus / Pressed / Disabled. The styling lives in the
+ * `.btn` classes in global.css so the React islands share it.
  *
- * size   sm  32 tall, radius 4, 14px inline padding (Button/Standard as built; header, heroes, headings)
- *        md  36 tall, radius 4 (the Standard spec height; use sparingly)
- *        lg  44 tall, radius 8, 20px inline padding (Large primary; CTA panel + forms)
- * Label 14/20 Medium. Renders <a> when `href` is set, otherwise <button>.
- * Any extra attribute (data-enquiry, data-enquiry-link, aria-*) is passed through.
+ * One size, 32 tall. `block` stretches it to the full width at 40 tall, as in
+ * the open mobile menu (Navigation/Header · Mobile · Menu=Open).
+ * Renders <a> when `href` is set, otherwise <button>. Any extra attribute
+ * (data-enquiry, data-enquiry-link, aria-*) is passed through.
  */
 import type { HTMLAttributes } from "astro/types";
 
 type Variant = "primary" | "secondary";
-type Size = "sm" | "md" | "lg";
 
 interface Props extends Omit<HTMLAttributes<"a">, "class" | "type"> {
   href?: string;
   variant?: Variant;
-  size?: Size;
+  block?: boolean;
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
   class?: string;
@@ -26,34 +25,14 @@ interface Props extends Omit<HTMLAttributes<"a">, "class" | "type"> {
 const {
   href,
   variant = "primary",
-  size = "sm",
+  block = false,
   type = "button",
   disabled = false,
   class: className,
   ...rest
 } = Astro.props;
 
-const base =
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap text-label select-none transition-[background-color,border-color,color,box-shadow] duration-150 ease-out focus-visible:outline-hidden focus-visible:shadow-focus";
-
-const sizes: Record<Size, string> = {
-  sm: "h-8 rounded-sm px-3.5",
-  md: "h-9 rounded-sm px-3.5",
-  lg: "h-11 rounded-md px-5",
-};
-
-const variants: Record<Variant, string> = {
-  primary: disabled
-    ? "border border-line bg-surface-subtle text-fg-muted"
-    : "bg-accent text-on-accent shadow-button hover:bg-accent-hover active:bg-accent-pressed",
-  secondary: disabled
-    ? "border border-line-default text-fg-muted"
-    : "border border-line-default bg-surface text-fg shadow-xs hover:bg-surface-subtle active:bg-surface-subtle focus-visible:border-accent",
-};
-
-const classes = [base, sizes[size], variants[variant], disabled && "cursor-not-allowed", className]
-  .filter(Boolean)
-  .join(" ");
+const classes = ["btn", `btn-${variant}`, block && "w-full h-10!", className].filter(Boolean).join(" ");
 ---
 
 {

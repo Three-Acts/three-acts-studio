@@ -1,0 +1,55 @@
+---
+/**
+ * The backdrop of the service-page picture cards: one or more Figma
+ * "Media/Art grid" (814:109) tiles, 1280 × 320, then the four surface/subtle
+ * fades that melt the grid into the card. Use inside an ArtCanvas; positions
+ * and sizes are Figma pixels on that canvas.
+ *
+ * grids  top-left corner of each grid tile
+ * fade   widths of the left / right fades and heights of the top / bottom fades
+ * box    height of the area the fades frame, from the top (default: the whole
+ *        canvas). The Design & Development arts are drawn 280 tall at the top
+ *        of a taller cover, with their fades on that 280 box only.
+ */
+import grid from "../../../assets/services/simple-art-grid.svg";
+
+interface Props {
+  grids: readonly (readonly [number, number])[];
+  fade: readonly [left: number, right: number, top: number, bottom: number];
+  box?: number;
+}
+
+const { grids, fade, box } = Astro.props;
+const [left, right, top, bottom] = fade;
+const px = (n: number) => `calc(${n} * var(--spacing))`;
+---
+
+{
+  grids.map(([x, y]) => (
+    <img
+      src={grid.src}
+      alt=""
+      width="1280"
+      height="320"
+      class="absolute h-320 w-1280 max-w-none"
+      style={`left: ${px(x)}; top: ${px(y)}`}
+    />
+  ))
+}
+{
+  box === undefined ? (
+    <>
+      <span class="absolute inset-y-0 left-0 bg-linear-to-r from-surface-subtle to-surface-subtle/0" style={`width: ${px(left)}`} />
+      <span class="absolute inset-y-0 right-0 bg-linear-to-r from-surface-subtle/0 to-surface-subtle" style={`width: ${px(right)}`} />
+      <span class="absolute inset-x-0 top-0 bg-linear-to-b from-surface-subtle to-surface-subtle/0" style={`height: ${px(top)}`} />
+      <span class="absolute inset-x-0 bottom-0 bg-linear-to-b from-surface-subtle/0 to-surface-subtle" style={`height: ${px(bottom)}`} />
+    </>
+  ) : (
+    <>
+      <span class="absolute top-0 left-0 bg-linear-to-r from-surface-subtle to-surface-subtle/0" style={`width: ${px(left)}; height: ${px(box)}`} />
+      <span class="absolute top-0 right-0 bg-linear-to-r from-surface-subtle/0 to-surface-subtle" style={`width: ${px(right)}; height: ${px(box)}`} />
+      <span class="absolute inset-x-0 top-0 bg-linear-to-b from-surface-subtle to-surface-subtle/0" style={`height: ${px(top)}`} />
+      <span class="absolute inset-x-0 bg-linear-to-b from-surface-subtle/0 to-surface-subtle" style={`top: ${px(box - bottom)}; height: ${px(bottom)}`} />
+    </>
+  )
+}

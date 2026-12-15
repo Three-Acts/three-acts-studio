@@ -1,0 +1,24 @@
+---
+/**
+ * The small white window used across the service-page pictures: hairline
+ * border, radius/xs, a 20px chrome row with the three-dot asset and an optional
+ * Geist Mono 8px label. Position and width it with spacing utilities, which
+ * read as Figma pixels inside an ArtCanvas (`top-88 left-92 w-212`).
+ */
+import dots from "../../../assets/services/art/chrome-dots.svg";
+
+interface Props {
+  label?: string;
+  class?: string;
+}
+
+const { label, class: className } = Astro.props;
+---
+
+<div class:list={["absolute flex flex-col overflow-clip rounded-xs border border-line bg-surface", className]}>
+  <div class="flex h-20 w-full shrink-0 items-center gap-12 overflow-clip border-b border-line px-8">
+    <img src={dots.src} alt="" width="20" height="4" class="h-4 w-20 shrink-0" />
+    {label && <span class="font-mono text-[8em] leading-10 whitespace-nowrap text-fg-muted">{label}</span>}
+  </div>
+  <slot />
+</div>

@@ -1,0 +1,51 @@
+---
+/** Figma PM "Card — Pages and old links" art (Redirect map), 755.2 × 320. */
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import MiniWindow from "./MiniWindow.astro";
+import line from "../../../assets/services/art/pm-connector.svg";
+import lineAccent from "../../../assets/services/art/pm-connector-accent.svg";
+
+const oldPaths = ["/shop/desk-chair", "/about-us", "/contact.php", "/services"];
+const newPaths = ["/products/desk-chair", "/about", "/contact", "/services"];
+// Connectors in Figma layer order: top, label, highlighted.
+const connectors = [
+  { top: 121, label: "Redirected", on: false },
+  { top: 145, label: "Redirected", on: false },
+  { top: 193, label: "Kept", on: false },
+  { top: 169, label: "Redirected", on: true },
+];
+const row = "flex h-24 items-center px-12 font-mono text-[9em] leading-12 whitespace-nowrap";
+const u = (n: number) => `calc(${n} * var(--spacing))`;
+---
+
+<ArtCanvas w={755.2} h={320}>
+  <ArtBackdrop grids={[[-262, -0.5]]} fade={[140, 140, 64, 80]} />
+  <MiniWindow label="old site" class="top-87.5 left-92 w-212">
+    <div class="flex w-full flex-col py-6">{oldPaths.map((p) => <span class:list={[row, "text-fg-muted"]}>{p}</span>)}</div>
+  </MiniWindow>
+  <MiniWindow label="new site" class="top-99.5 left-451 w-212">
+    <div class="flex w-full flex-col py-6">{newPaths.map((p) => <span class:list={[row, "text-fg"]}>{p}</span>)}</div>
+  </MiniWindow>
+  {
+    connectors.map(({ top, label, on }) => (
+      <div class="absolute left-299 h-32 w-157" style={`top: ${u(top)}`}>
+        {on ? (
+          <img src={lineAccent.src} alt="" class="absolute top-4.75 left-5 h-13.5 w-147 max-w-none" />
+        ) : (
+          <img src={line.src} alt="" class="absolute top-5 left-5 h-13 w-147 max-w-none" />
+        )}
+        <span class:list={["absolute top-3 left-2 size-5", on ? "bg-accent" : "bg-[#9e9ea0]"]} />
+        <span class:list={["absolute top-15 left-150 size-5", on ? "bg-accent" : "bg-[#9e9ea0]"]} />
+        <span
+          class:list={[
+            "absolute -top-3 left-17 flex overflow-clip rounded-xs border px-6 py-2 font-mono text-[9em] leading-11 whitespace-nowrap",
+            on ? "border-accent bg-accent-subtle text-accent" : "border-line bg-surface-subtle text-fg-muted",
+          ]}
+        >
+          {label}
+        </span>
+      </div>
+    ))
+  }
+</ArtCanvas>

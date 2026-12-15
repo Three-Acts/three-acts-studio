@@ -1,0 +1,41 @@
+---
+/**
+ * Figma SC "Card — What piles up" art (Request pile), 500.8 wide. The art is
+ * centred in its cover, so `h` is the cover height (400 in the Site Care frame).
+ */
+interface Props {
+  h?: number;
+}
+const { h = 400 } = Astro.props;
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import unread from "../../../assets/services/art/sc-unread.svg";
+
+// Centre of each request in the 430 × 234 pile, and its tilt (Figma layer order, bottom first).
+const requests = [
+  { text: "A broken link a customer mentioned", age: "3 mo", x: 195, y: 204.25, turn: 1.1 },
+  { text: "A software update you keep putting off", age: "2 mo", x: 239.25, y: 157.5, turn: -0.5 },
+  { text: "A contact form sending to an old inbox", age: "1 mo", x: 211.25, y: 119.25, turn: 0.7 },
+  { text: "A product to add", age: "3 wks", x: 246, y: 73.25, turn: -1 },
+  { text: "A price that needs changing", age: "2 wks", x: 201.25, y: 34, turn: 0.4 },
+];
+const u = (n: number) => `calc(${n} * var(--spacing))`;
+---
+
+<ArtCanvas w={500.8} h={h}>
+  <ArtBackdrop grids={[[-390.4, h / 2 - 320], [-390.4, h / 2]]} fade={[140, 140, 64, 80]} />
+  <div class="absolute top-1/2 left-35 h-234 w-430 -translate-y-1/2">
+    {
+      requests.map(({ text, age, x, y, turn }) => (
+        <div
+          class="absolute flex -translate-1/2 items-center gap-12 overflow-clip rounded-md border border-line bg-canvas px-16 py-14 shadow-md"
+          style={`left: ${u(x)}; top: ${u(y)}; rotate: ${turn}deg`}
+        >
+          <img src={unread.src} alt="" class="size-6 shrink-0" />
+          <span class="text-[14em] leading-20 tracking-[-0.005em] whitespace-nowrap text-fg">{text}</span>
+          <span class="font-mono text-[12em] leading-20 whitespace-nowrap text-fg-muted">{age}</span>
+        </div>
+      ))
+    }
+  </div>
+</ArtCanvas>

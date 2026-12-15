@@ -1,0 +1,51 @@
+---
+/** Figma D&D "Card — Stores, memberships and donations" cover art (Browse by grade), 416 × 280. */
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import ArtChrome from "./ArtChrome.astro";
+
+const bar = "absolute left-0 rounded-xs bg-surface-strong";
+const filters = [
+  { label: "All", on: false },
+  { label: "New in", on: true },
+  { label: "Popular", on: false },
+  { label: "Sale", on: false },
+];
+// Products on a 56 × 58 step; `on` = matches the selected filter.
+const products = [
+  [9, 53, false], [65, 53, true], [121, 53, false], [177, 53, false],
+  [9, 111, true], [65, 111, false], [121, 111, true], [177, 111, false],
+] as const;
+
+/** Cover height; the picture is drawn in the top 280. */
+interface Props {
+  h?: number;
+}
+
+const { h = 280 } = Astro.props;
+---
+
+<ArtCanvas w={416} h={h}>
+  <ArtBackdrop grids={[[-432, -20]]} fade={[72, 72, 40, 48]} box={280} />
+  <div class="absolute top-40 left-88 h-176 w-240 overflow-clip rounded-xs border border-line bg-surface">
+    <ArtChrome w={240} label="shop" />
+    <div class="absolute top-29 left-9 flex gap-4 overflow-clip">
+      {
+        filters.map(({ label, on }) => (
+          <span class:list={["rounded-xs border bg-surface px-5 py-2 font-mono text-[8em] whitespace-nowrap", on ? "border-accent text-accent" : "border-line text-fg-muted"]}>
+            {label}
+          </span>
+        ))
+      }
+    </div>
+    {
+      products.map(([x, y, on]) => (
+        <span class:list={["absolute h-52 w-50", !on && "opacity-40"]} style={`left: calc(${x} * var(--spacing)); top: calc(${y} * var(--spacing))`}>
+          <span class:list={["absolute top-0 left-0 h-34 w-50 rounded-xs", on ? "bg-accent-subtle" : "border border-line bg-surface-subtle"]} />
+          <span class:list={[bar, "top-40 h-4 w-34"]} />
+          <span class:list={[bar, "top-48 h-4 w-18"]} />
+        </span>
+      ))
+    }
+  </div>
+</ArtCanvas>

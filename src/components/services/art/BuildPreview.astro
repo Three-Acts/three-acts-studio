@@ -1,0 +1,93 @@
+---
+/**
+ * Figma D&D band "Visual" (1099:6045 instance): a working preview in a dark
+ * browser, with a client comment ("Can this be shorter?"), a resolved pin and
+ * a click on the focused "Get a quote" button. 745.6 × 496.
+ *
+ * Fills use the Figma primitives the art references (color/neutral/400 #9e9ea0,
+ * /500 #8c8c8c, /600 #676767, /800 #242424, blue/700 #3275ff, blue/950 #083ca8),
+ * which have no tokens in code apart from neutral-700.
+ */
+import BandVisual from "./BandVisual.astro";
+import windowControls from "../../../assets/services/art/band-window-controls.svg";
+import commentPin from "../../../assets/services/art/band-comment-pin.svg";
+import click from "../../../assets/services/art/band-click.svg";
+import tick from "../../../assets/services/art/band-tick.svg";
+import cursor from "../../../assets/services/art/band-cursor.svg";
+import productShadow from "../../../assets/services/art/band-product-shadow.svg";
+
+const bar = "rounded-xs bg-neutral-700";
+---
+
+<BandVisual w={745.6} h={496} grid={{ x: 37, y: 8, step: 48 }}>
+  <div class="flex w-600 flex-col overflow-clip rounded-md border border-[#ffffff1f] bg-surface shadow-[0_22px_44px_-20px_#0000008c]">
+    <div class="flex items-center justify-between border-b border-[#ffffff14] bg-surface-subtle px-12 py-8">
+      <img src={windowControls.src} alt="" class="h-7 w-64" />
+      <span class="flex h-20 w-200 items-center justify-center rounded-sm bg-surface font-mono text-[10em] leading-[1.2] text-fg-muted">preview</span>
+      <span class="h-7 w-64"></span>
+    </div>
+    <div class="flex flex-col gap-32 px-32 pt-24 pb-32">
+      <div class="flex items-center justify-between">
+        <span class="flex items-center gap-8">
+          <span class="size-10 rounded-xs bg-[#9e9ea0]"></span>
+          <span class="h-6 w-40 rounded-xs bg-[#676767]"></span>
+        </span>
+        <span class="flex items-center gap-16">
+          {[0, 1, 2, 3].map(() => <span class:list={[bar, "h-4 w-24"]} />)}
+        </span>
+      </div>
+      <div class="isolate flex items-center justify-between">
+        <div class="relative isolate z-2 flex w-240 flex-col gap-24">
+          <div class="relative z-4 flex flex-col gap-8">
+            <span class="h-14 w-176 rounded-xs bg-[#9e9ea0]"></span>
+            <span class="h-14 w-120 rounded-xs bg-[#9e9ea0]"></span>
+            <span class="absolute -top-19 left-175 size-20">
+              <img src={commentPin.src} alt="" class="absolute -inset-2 block size-24 max-w-none" />
+            </span>
+            <span class="absolute -top-26 left-201 flex items-center rounded-md border border-[#ffffff1f] bg-[#242424] px-12 py-8 drop-shadow-[0_8px_10px_#00000080]">
+              <span class="font-sans text-[12em] leading-[1.3333] whitespace-nowrap text-fg">Can this be shorter?</span>
+            </span>
+          </div>
+          <div class="relative z-3 flex flex-col gap-8">
+            <span class:list={[bar, "h-4 w-232"]}></span>
+            <span class:list={[bar, "h-4 w-220"]}></span>
+            <span class:list={[bar, "h-4 w-156"]}></span>
+          </div>
+          <div class="relative z-2 flex gap-8">
+            <span class="flex h-20 w-40 items-center justify-center rounded-xs border border-[#676767] bg-[#242424]">
+              <span class="h-4 w-16 rounded-xs bg-[#8c8c8c]"></span>
+            </span>
+            <span class="flex h-20 w-40 items-center justify-center rounded-xs bg-[#242424]"><span class:list={[bar, "h-4 w-16"]}></span></span>
+            <span class="flex h-20 w-40 items-center justify-center rounded-xs bg-[#242424]"><span class:list={[bar, "h-4 w-16"]}></span></span>
+          </div>
+          <div class="relative z-1 flex">
+            <span class="flex items-center justify-center rounded-sm bg-[#3275ff] px-24 py-8 drop-shadow-[0_6px_11px_#3275ff73]">
+              <span class="font-sans text-[12em] leading-[1.3333] font-medium whitespace-nowrap text-white">Get a quote</span>
+            </span>
+            <span class="absolute -top-4 -left-4 h-40 w-123 rounded-md border-[1.5px] border-[#083ca8]"></span>
+            <img src={click.src} alt="" class="absolute top-11 left-94 size-18" />
+            <span class="absolute -top-21 left-116 flex size-20 items-center justify-center rounded-full rounded-bl-none border-2 border-surface bg-[#3275ff] drop-shadow-[0_0_6px_#3275ff99]">
+              <img src={tick.src} alt="" class="size-12" />
+            </span>
+            <span class="absolute top-18 left-101 h-24 w-18">
+              <img src={cursor.src} alt="" class="absolute block max-w-none" style="left: -25.69%; top: -10.94%; width: 145.83%; height: 137.71%" />
+            </span>
+          </div>
+        </div>
+        <div class="relative z-1 flex w-216 flex-col gap-8">
+          <div class="flex h-196 flex-col items-center justify-center gap-8 overflow-clip rounded-sm bg-[#242424]">
+            <span class="size-84 rounded-md border border-[#ffffff14] bg-linear-to-b from-[#ffffff1f] to-[#ffffff08]"></span>
+            <span class="relative h-8 w-84">
+              <img src={productShadow.src} alt="" class="absolute block max-w-none" style="left: -7.14%; top: -75%; width: 114.29%; height: 250%" />
+            </span>
+          </div>
+          <div class="flex gap-8">
+            <span class="h-40 min-w-px flex-1 rounded-sm border border-neutral-700 bg-[#242424]"></span>
+            <span class="h-40 min-w-px flex-1 rounded-sm bg-[#242424]"></span>
+            <span class="h-40 min-w-px flex-1 rounded-sm bg-[#242424]"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BandVisual>

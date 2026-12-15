@@ -1,19 +1,34 @@
 ---
 /**
- * Figma "Case study — /work/designing-minds" (433:1580), applied to every case:
- * Hero (587:3829) — Section/Heading Stacked at y 164 (no hero surface), 48px,
- * then the cover as a full-width 2/1 Media/Artwork (3/2 below 768) · The brief
- * (587:4088) — the project's own brief, Body in a centred 640 column ·
- * "What we built" (587:4355) — a gallery of full-width and 2-up 9/10 artworks,
- * 8px apart (a layer name, not a visible label) · enquiry CTA.
+ * Figma case studies (Design page): Designing Minds 433:1580, Richard James
+ * 1085:46027, Preflight 1085:46173 and Brand House 1085:46319 share one layout.
+ *
+ * Hero (587:3829)          Section/Layout on white, 96 top / 64 bottom.
+ *                          Section/Heading Stacked (H1, Body-lg intro ≤ 480),
+ *                          then 48 to a 2/1 Media/Artwork cover.
+ * The brief (587:4088)     0 top / 64 bottom. A 2+3 row: H2 "The brief" in
+ *                          grid columns 1–2; the Body brief (≤ 640) in columns
+ *                          3–5, then the project's Link/Text 16 below when it
+ *                          has one (Designing Minds, Richard James).
+ * What we built (587:4355) 0 top / 64 bottom. No visible title (aria-label).
+ *                          Two columns 8 apart: a 9/10 pair, two 16/9 fulls,
+ *                          a 9/10 pair, a 16/9 full.
+ * Then Navigation/Footer with its CTA band. No quote section on any of them.
+ *
+ * Images: the cover fills the hero slot (at `heroPosition`), and the
+ * project's `gallery` rows fill the "What we built" slots in order, a pair
+ * into a pair slot and a full into a full slot, always at Figma's slot ratio.
+ * A slot with no real image left shows Figma's artwork placeholder
+ * (decorative, empty alt), as does all of Brand House.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
 import Footer from "../../components/site/Footer.astro";
+import Section from "../../components/ui/Section.astro";
 import SectionHeading from "../../components/ui/SectionHeading.astro";
 import Artwork from "../../components/ui/Artwork.astro";
-import CtaPanel from "../../components/ui/CtaPanel.astro";
-import { caseStudies } from "../../data/work";
+import placeholder from "../../assets/work/artwork-placeholder.png";
+import { caseStudies, type ProjectMedia } from "../../data/work";
 
 export function getStaticPaths() {
   return caseStudies.map((study) => ({ params: { slug: study.slug }, props: { study } }));
@@ -24,16 +39,31 @@ interface Props {
 }
 const { study } = Astro.props;
 
+// §5.1 of the restructure notes: "{Client}: {line}".
+const metaTitle = `${study.title}: ${study.line.charAt(0).toLowerCase()}${study.line.slice(1)}`;
+
+const empty: ProjectMedia = { image: placeholder, alt: "" };
+const pairs = study.gallery.flatMap((row) => (row.layout === "pair" ? [row.items] : []));
+const fulls = study.gallery.flatMap((row) => (row.layout === "full" ? [row.item] : []));
+
+// "What we built" slots, as every case-study frame draws them.
+type Slot = { ratio: "16/9" | "9/10"; media: ProjectMedia };
+const slots = (["pair", "full", "full", "pair", "full"] as const).flatMap<Slot>((slot) =>
+  slot === "full"
+    ? [{ ratio: "16/9", media: fulls.shift() ?? empty }]
+    : (pairs.shift() ?? [empty, empty]).map((media) => ({ ratio: "9/10", media })),
+);
+
 const full = "(min-width: 1328px) 1264px, calc(100vw - 48px)";
 const half = "(min-width: 1328px) 628px, (min-width: 640px) calc(50vw - 32px), calc(100vw - 48px)";
 ---
 
-<BaseLayout title={study.title} description={study.summary}>
+<BaseLayout title={metaTitle} description={study.summary}>
   <Header />
   <main id="main">
-    <section aria-labelledby="case-title" class="bg-canvas pt-(--section-relaxed) pb-(--section-normal)">
-      <div class="container-page flex flex-col gap-12">
-        <SectionHeading id="case-title" level={1} title={`${study.title}.`} intro={study.summary} introSize="body-sm" />
+    <Section pad="top" labelledby="case-title" class="pb-(--section-normal)">
+      <SectionHeading id="case-title" level={1} size="h1" introSize="body-lg" title={study.title} intro={study.summary} />
+      <div class="pt-12">
         <Artwork
           ratio="2/1"
           image={study.cover.image}
@@ -44,40 +74,31 @@ const half = "(min-width: 1328px) 628px, (min-width: 640px) calc(50vw - 32px), c
           class="max-md:aspect-[3/2]"
         />
       </div>
-    </section>
+    </Section>
 
-    <div class="bg-canvas pb-(--section-normal)">
-      <div class="container-page">
-        <div class="mx-auto max-w-(--container-text) text-body text-pretty text-fg">
-          <p>{study.brief}</p>
-          {study.link && <a class="mt-4 inline-block text-label text-fg underline underline-offset-4" href={study.link.href}>{study.link.label} ↗</a>}
+    <Section pad="none" labelledby="case-brief" class="pb-(--section-normal)">
+      <div class="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-8 lg:grid-cols-5 lg:gap-y-0">
+        <SectionHeading id="case-brief" title="The brief" class="lg:col-span-2" />
+        <div class="flex flex-col items-start gap-4 lg:col-span-3">
+          <p class="max-w-(--container-text) text-body text-fg">{study.brief}</p>
+          {study.link && <a class="inline-flex min-h-11 items-center py-1 text-label text-fg" href={study.link.href}>{study.link.label}</a>}
         </div>
       </div>
-    </div>
+    </Section>
 
-    <section aria-label="What we built" class="bg-canvas pb-(--section-normal)">
-      <div class="container-page flex flex-col gap-2">
+    <Section pad="none" label="What we built" class="pb-(--section-normal)">
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {
-          study.gallery.map((row) =>
-            row.layout === "full" ? (
-              <Artwork ratio={row.ratio} image={row.item.image} alt={row.item.alt} position={row.item.position} sizes={full} />
+          slots.map(({ ratio, media }) =>
+            ratio === "16/9" ? (
+              <Artwork ratio={ratio} image={media.image} alt={media.alt} position={media.position} sizes={full} class="sm:col-span-2" />
             ) : (
-              <div class="grid gap-2 sm:grid-cols-2">
-                {row.items.map((item) => (
-                  <Artwork ratio="9/10" image={item.image} alt={item.alt} position={item.position} sizes={half} />
-                ))}
-              </div>
+              <Artwork ratio={ratio} image={media.image} alt={media.alt} position={media.position} sizes={half} />
             ),
           )
         }
       </div>
-    </section>
-
-    <CtaPanel
-      variant="footer"
-      primary={{ label: "Start a project", href: "/contact?from=work#enquiry", source: "work" }}
-      email={{ source: "work" }}
-    />
+    </Section>
   </main>
   <Footer />
 </BaseLayout>

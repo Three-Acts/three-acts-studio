@@ -1,0 +1,43 @@
+---
+/**
+ * The shell of the dark "How it runs" band pictures (Figma "Visual" in each
+ * service page's band): a surface/subtle panel, radius/md, with a faint white
+ * line grid (7 % opacity) and a radial vignette that fades the grid out from
+ * 30 % of the way to the edges. The picture itself is centred in it.
+ *
+ * w, h   panel size in Figma pixels (745.6 wide at 1440)
+ * grid   first vertical and horizontal line offsets, the line step, the line
+ *        opacity (white, 7 % unless the frame says otherwise) and where the
+ *        vignette starts (30 % unless the frame says otherwise)
+ */
+import ArtCanvas from "./ArtCanvas.astro";
+
+interface Props {
+  w: number;
+  h: number;
+  grid: { x: number; y: number; step: number; alpha?: number; clear?: number };
+}
+
+const { w, h, grid } = Astro.props;
+const { alpha = 0.07, clear = 30 } = grid;
+const lines = (start: number, end: number) =>
+  Array.from({ length: Math.ceil((end - start) / grid.step) }, (_, i) => start + i * grid.step);
+const u = (n: number) => `calc(${n} * var(--spacing))`;
+---
+
+<ArtCanvas w={w} h={h}>
+  <div class="absolute inset-0 overflow-clip rounded-md bg-surface-subtle">
+    {lines(grid.x, w).map((x) => <span class="absolute inset-y-0 w-px bg-white" style={`left: ${u(x)}; opacity: ${alpha}`} />)}
+    {lines(grid.y, h).map((y) => <span class="absolute inset-x-0 h-px bg-white" style={`top: ${u(y)}; opacity: ${alpha}`} />)}
+    <span class="band-visual__vignette absolute inset-0" style={`--clear: ${clear}%`}></span>
+  </div>
+  <div class="absolute inset-0 flex items-center justify-center">
+    <slot />
+  </div>
+</ArtCanvas>
+
+<style>
+  .band-visual__vignette {
+    background: radial-gradient(50% 50% at 50% 50%, rgb(36 36 36 / 0) var(--clear), var(--surface-subtle) 100%);
+  }
+</style>

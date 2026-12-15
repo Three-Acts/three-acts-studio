@@ -59,23 +59,48 @@ const entries = {
   },
 } satisfies Record<string, Faq>;
 
-/** Home › "Before we begin." */
-export const homeFaqs: Faq[] = [entries.timeline, entries.pricing, entries.workingTogether, entries.afterLaunch];
+/**
+ * Home › "Before we begin" (Figma 453:3949), verbatim from the four FAQ item
+ * instances (closed items' Answer properties included). The timeline answer
+ * on Home differs from the shared `entries.timeline`, so it is written here.
+ */
+export const homeFaqs: Faq[] = [
+  {
+    q: "How long does a project take?",
+    a: "A focused marketing site usually takes 3 to 6 weeks. Online stores and larger sites are planned in phases, and you get a realistic timeline before we start.",
+  },
+  entries.pricing,
+  {
+    q: "Who will I be working with?",
+    a: "With Craig, the founder of Three Acts, who designs and builds every site. There are no account managers or hand-offs at any stage.",
+  },
+  {
+    q: "Will we be able to update the site ourselves?",
+    a: "Yes. We plan the site around what your team edits regularly, such as pages, products or memberships, and walk you through those changes at handover. We’ll also tell you which changes still need technical help.",
+  },
+];
 
-/** About › "Working with us." */
+/**
+ * About › "Working with us." (Figma 1054:41693), verbatim from the four FAQ
+ * item instances. The closed timeline item keeps the Section/FAQ item
+ * component's own answer (not overridden on About).
+ */
 export const aboutFaqs: Faq[] = [
   {
     q: "How does a project start?",
-    a: "Send a short note or ask for a 20-minute call through our contact page. Either way, you’ll hear from the people who’d build your site.",
+    a: "With a 20-minute call or a short note through our contact page. Either way, you’ll hear from the people who’d build your site.",
   },
-  entries.timeline,
+  {
+    q: "How long does a project take?",
+    a: "It depends on scope. A focused marketing site is typically 3–6 weeks; custom applications are planned in phases. You get a realistic timeline before we start.",
+  },
   {
     q: "Do you only build new sites?",
     a: "No. We also move sites off platforms that no longer fit, look after sites that are already live, and help teams keep their sites current and easier to find.",
   },
   {
     q: "Can our team update the site ourselves?",
-    a: entries.selfUpdates.a,
+    a: "Yes, that’s the point. We build editing tools around how your team works and show you how to use them at handover.",
   },
 ];
 
@@ -87,32 +112,107 @@ export const servicesFaqs: Faq[] = [
   entries.searchAndAi,
 ];
 
-/** Contact › "Before you get in touch." */
+/** Contact › "Before you get in touch" (Figma 806:32024: three items, first open). */
 export const contactFaqs: Faq[] = [
   {
     q: "Do I need a finished brief?",
-    a: "A few lines on what you’d like to change are enough. If there’s a current site, a deadline or something your team needs to be able to update, include that too.",
+    a: "No. A few lines on what you’d like to change are enough. We’ll work out the rest together on the call.",
   },
   {
     q: "How quickly will you get back to me?",
-    a: "We’ll reply within two working days with honest next steps.",
+    a: "Within two working days. If you book a call, the invite and video link arrive straight away.",
   },
-  entries.pricing,
-  entries.afterLaunch,
+  {
+    q: "What does a project cost?",
+    a: "Every project starts with a fixed quote. After the call, we send the cost and a timeline before any work begins.",
+  },
 ];
 
-/** FAQ page groups, in Figma order. */
+/**
+ * FAQ page groups (Figma FAQ 433:1702), in Figma order. Shared entries are reused
+ * only where the FAQ page's wording is identical; where the FAQ page words an
+ * answer differently (timeline, moving platforms, self-updates) it gets its own
+ * entry here. Answers in [brackets] are Figma placeholders for Craig to write.
+ */
 export const faqGroups: { title: string; items: Faq[] }[] = [
   {
-    title: "Getting started.",
-    items: [entries.projectTypes, entries.firstEnquiry, entries.costAndTimeline],
+    title: "Getting started",
+    items: [
+      entries.projectTypes,
+      {
+        q: "Who will I be working with?",
+        a: "With Craig, the founder of Three Acts, who designs and builds every site. There are no account managers or hand-offs at any stage.",
+      },
+      entries.firstEnquiry,
+      {
+        q: "Do we need our content ready before we start?",
+        a: "No. We plan the pages around what your customers need to know, then work with you on the words and images for each one. You don’t need finished copy for the first call.",
+      },
+      {
+        q: "Where are you based, and do you work with clients elsewhere?",
+        a: "[Owner to answer: location and the regions/time zones you work with.]",
+      },
+      {
+        q: "What happens if you’re unavailable?",
+        a: "[Owner to answer: cover arrangements.]",
+      },
+    ],
   },
   {
-    title: "Building and moving.",
-    items: [entries.existingDesigns, entries.movingPlatforms, entries.selfUpdates],
+    title: "Cost and timelines",
+    items: [
+      entries.pricing,
+      entries.costAndTimeline,
+      {
+        q: entries.timeline.q,
+        a: "A focused marketing site usually takes 3 to 6 weeks. Online stores and larger sites are planned in phases, and you get a realistic timeline before we start.",
+      },
+      {
+        q: "What does a typical project cost?",
+        a: "[Owner to answer: a “from” figure, e.g. “Focused marketing sites start from …”.]",
+      },
+    ],
   },
   {
-    title: "After launch.",
-    items: [entries.someoneElsesSite, entries.searchAndAi],
+    title: "Building and moving",
+    items: [
+      entries.existingDesigns,
+      {
+        q: "Which platform will you build on?",
+        a: "The one that suits what your team edits and how often. We recommend a platform after the first call and explain the trade-offs before you decide. If your current platform works, we can build on it.",
+      },
+      {
+        q: entries.movingPlatforms.q,
+        a: "Not necessarily. We can move your current design across as it is, tidy it up on the way or redesign it, and we agree which before quoting.",
+      },
+      {
+        q: "Will we lose our search rankings?",
+        a: "Usually not, if every important old link redirects to its new home. Rankings can fluctuate for a while after URLs change, so we map those redirects and check them, along with forms and analytics, before and after the switch.",
+      },
+      {
+        q: "Will we be able to update the site ourselves?",
+        a: "Yes. We plan the site around what your team edits regularly, such as projects, products or pages, and walk you through those changes at handover. We’ll also tell you which changes still need technical help.",
+      },
+      {
+        q: "Who owns the site when it’s finished?",
+        a: "[Owner to answer: ownership of the site, code, domain and accounts at handover.]",
+      },
+    ],
+  },
+  {
+    title: "Care and search",
+    items: [
+      entries.afterLaunch,
+      entries.someoneElsesSite,
+      {
+        q: "What counts as routine care?",
+        a: "Small content and layout updates, fixes to forms and links, and agreed upkeep for the tools your site runs on. Major redesigns, new features and round-the-clock emergency cover aren’t part of routine care.",
+      },
+      entries.searchAndAi,
+      {
+        q: "What is answer engine optimisation (AEO)?",
+        a: "Answer engine optimisation (AEO) is making your pages easy for AI tools, like ChatGPT, Perplexity and Google’s AI answers, to find, understand and quote. In practice that means clear answers to real buyer questions, well-structured pages and the technical basics search engines already need.",
+      },
+    ],
   },
 ];

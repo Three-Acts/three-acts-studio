@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="139" height="74" viewBox="0 0 139 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Connector">
+<path id="Line" d="M5 5.5H70.5V69.5H134" stroke="#3275FF"/>
+<rect id="Node" x="2" y="3" width="5" height="5" fill="#3275FF"/>
+<rect id="Node_2" x="132" y="67" width="5" height="5" fill="#3275FF"/>
+</g>
+</svg>
