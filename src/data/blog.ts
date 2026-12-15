@@ -11,8 +11,9 @@ type Article = {
   summary: string;
   /** Byline under the intro: "By {author} · {published} · {readTime}". */
   author: string;
-  /** Figma placeholder until Craig supplies real dates (notes §5.2: no BlogPosting markup until then). */
-  published: string;
+  status: "draft" | "published";
+  /** Reviewed display date; drafts need no date. */
+  published?: string;
   readTime: string;
   intro: string;
   sections: readonly ArticleSection[];
@@ -26,7 +27,7 @@ export const articles: readonly Article[] = [
     title: "Can your team update your site without you?",
     summary: "One routine edit is enough to find out where your publishing process gets stuck.",
     author: "Craig",
-    published: "[Publish date]",
+    status: "draft",
     readTime: "3 min read",
     intro: "The real test of a website handover is what happens the next time a price changes, a project goes live, or a product needs a new photo. Pick one of those jobs and watch someone do it without talking them through it. You’ll see where the site makes sense and where your team is relying on a workaround.",
     sections: [
@@ -69,7 +70,7 @@ export const articles: readonly Article[] = [
     title: "Fix, move or rebuild? Start with what’s broken.",
     summary: "Three ways to improve an existing site, and how to tell which one your problem actually calls for.",
     author: "Craig",
-    published: "[Publish date]",
+    status: "draft",
     readTime: "3 min read",
     intro: "A site that looks dated might still bring in enquiries. A new-looking site might make it impossible for someone to find the right product. Before choosing a redesign, name the thing your customer or your team can’t do. That tells you far more about the work you need.",
     sections: [
@@ -106,7 +107,7 @@ export const articles: readonly Article[] = [
     title: "Can buyers find you when they ask AI?",
     summary: "Ask an AI tool what your buyers ask, then check three things on your pages before you write anything new.",
     author: "Craig",
-    published: "[Publish date]",
+    status: "draft",
     readTime: "3 min read",
     intro: "More buyers now put the question they used to type into a search box to an AI tool instead. The answer often names a few businesses and links to the pages it drew on. Before you write anything new to show up there, find out what those tools already say, and whether your own pages give them something to work with.",
     sections: [
@@ -144,3 +145,10 @@ export const articles: readonly Article[] = [
     },
   },
 ];
+
+// Use the same publication gate for both the listing and static detail routes.
+// Astro only adds generated public routes to the sitemap.
+export const publishedArticles = articles.filter(
+  (article): article is Article & { status: "published"; published: string } =>
+    article.status === "published" && Boolean(article.published?.trim()),
+);

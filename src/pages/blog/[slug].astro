@@ -17,14 +17,14 @@ import SectionHeading from "../../components/ui/SectionHeading.astro";
 import Artwork from "../../components/ui/Artwork.astro";
 import Button from "../../components/ui/Button.astro";
 import LongForm from "../../components/ui/LongForm.astro";
-import { articles } from "../../data/blog";
+import { publishedArticles } from "../../data/blog";
 import placeholder from "../../assets/blog/placeholder.png";
 
 export function getStaticPaths() {
-  return articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
+  return publishedArticles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
 }
 
-type Props = { article: (typeof articles)[number] };
+type Props = { article: (typeof publishedArticles)[number] };
 const { article } = Astro.props;
 const { cta } = article;
 const sections = article.sections.map(({ title, paragraphs, checklist }) => ({

@@ -1,18 +1,4 @@
-/**
- * Home › "Results and kind words" (Figma 559:13217): the proof shown in the
- * Results bento, copied verbatim from the Figma frame.
- *
- * quote    Card/Proof tile, Type = Quote: a real, approved quote (Amy van
- *          Niekerk, Designing Minds) with the client's logo as the avatar.
- * results  Card/Proof tile, Type = Result.
- * video    "Proof tile (treated)": the testimonial video tile.
- *
- * LAUNCH BLOCKERS: the results and the video are Figma placeholders, built as
- * drawn on instruction ("[Result]", "[Client name]", "[Role @ Company]", the
- * bracketed details, and the "7,400+" figure, whose detail is itself a
- * placeholder). Replace them with verified figures (each linked to the case
- * study that evidences it) and a real, captioned video before launch.
- */
+/** Public proof uses reviewed placements and verified results only. */
 import type { ImageMetadata } from "astro";
 import designingMindsLogo from "../assets/home/proof-avatar-designing-minds.png";
 
@@ -28,12 +14,6 @@ export interface ProofResult {
   body: string;
 }
 
-export interface ProofVideo {
-  name: string;
-  role: string;
-  time: string;
-}
-
 export const quote: ProofQuote = {
   text: "I would highly recommend Craig to anyone looking for a website developer who genuinely cares about delivering quality work and ensuring his clients are happy with the end result.",
   name: "Amy van Niekerk",
@@ -41,13 +21,11 @@ export const quote: ProofQuote = {
   avatar: { image: designingMindsLogo, alt: "" },
 };
 
-export const results: readonly ProofResult[] = [
-  { figure: "7,400+", body: "[Adoption or time-saved figure from a live project.]" },
-  { figure: "[Result]", body: "[Outcome after launch, such as a change in conversion or revenue. Verified figures only.]" },
-];
-
-export const video: ProofVideo = {
-  name: "[Client name]",
-  role: "[Role @ Company]",
-  time: "0:00 / 0:30",
+// Review the exact wording and placement before enabling either surface.
+export const quotePlacements: { home: boolean; about: boolean } = {
+  home: false,
+  about: false,
 };
+
+// Add verified, approved business figures here. A mock video is not proof.
+export const results: readonly ProofResult[] = [];

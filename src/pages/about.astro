@@ -8,7 +8,7 @@
  *   each a 400-tall clipped Media/About art over H5 + Body copy.
  * Who you’ll work with (1064:4796) — Dark, 5-column band (2 + 3): heading and
  *   three points beside a video-call window (the portrait is still a silhouette).
- * Kind words (1065:5008) — H2, then a 5-column proof grid (8 apart): the quote
+ * Selected work (1065:5008) — H2, then a 5-column proof grid (8 apart): the optional quote
  *   (Card/Proof tile, 3 columns) and a Designing Minds work card (2 columns).
  * How I work (950:6003) — no top padding: four icon cards.
  * FAQ — Working with us (1054:41693).
@@ -25,7 +25,7 @@ import Button from "../components/ui/Button.astro";
 import FaqGroup from "../components/ui/FaqGroup.astro";
 import ProofTile from "../components/ui/ProofTile.astro";
 import { aboutFaqs } from "../data/faq";
-import { quote } from "../data/proof";
+import { quote, quotePlacements } from "../data/proof";
 import receiptIcon from "../assets/about/receipt.svg";
 import browserIcon from "../assets/about/browser.svg";
 import chatsIcon from "../assets/about/chats.svg";
@@ -42,7 +42,7 @@ import dmHome from "../assets/about/designing-minds-home.png";
 import dmAvatar from "../assets/about/proof-avatar-designing-minds.png";
 
 // The Home quote, with the light-surface logo (dark hands) About draws as the avatar.
-const aboutQuote = { ...quote, avatar: { image: dmAvatar, alt: "" } };
+const aboutQuote = quotePlacements.about ? { ...quote, avatar: { image: dmAvatar, alt: "" } } : null;
 
 const sides = [
   {
@@ -185,13 +185,13 @@ const expectations = [
       </div>
     </Section>
 
-    <Section labelledby="kind-words-title" containerClass="flex flex-col gap-12">
-      <SectionHeading id="kind-words-title" title="Kind words" />
-      <div class="grid grid-cols-1 gap-x-2 gap-y-6 lg:grid-cols-5">
-        <ProofTile type="quote" {...aboutQuote} class="min-w-[300px] px-10 py-8 inset-ring-transparent max-sm:min-w-0 max-sm:px-6 max-sm:py-6 lg:col-span-3" />
+    <Section labelledby="selected-work-title" containerClass="flex flex-col gap-12">
+      <SectionHeading id="selected-work-title" title={aboutQuote ? "Kind words" : "Selected work"} />
+      <div class:list={["grid grid-cols-1 gap-x-2 gap-y-6", aboutQuote ? "lg:grid-cols-5" : "mx-auto w-full max-w-[640px]"]}>
+        {aboutQuote && <ProofTile type="quote" {...aboutQuote} class="min-w-[300px] px-10 py-8 inset-ring-transparent max-sm:min-w-0 max-sm:px-6 max-sm:py-6 lg:col-span-3" />}
 
         <!-- Work card: Designing Minds, coloured by its own watercolour texture. -->
-        <article class="relative flex h-[520px] min-w-0 flex-col justify-end overflow-clip rounded-md bg-[#f6f1e7] p-6 lg:col-span-2">
+        <article class:list={["relative flex h-[520px] min-w-0 flex-col justify-end overflow-clip rounded-md bg-[#f6f1e7] p-6", aboutQuote && "lg:col-span-2"]}>
           <div class="pointer-events-none absolute inset-0" aria-hidden="true">
             <div class="absolute -inset-x-[15.97%] -inset-y-[15.38%] blur-[14px]">
               <Image src={dmTexture} alt="" format="webp" class="absolute inset-0 size-full max-w-none object-cover" />

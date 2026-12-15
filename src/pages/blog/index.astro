@@ -12,7 +12,7 @@ import Footer from "../../components/site/Footer.astro";
 import Section from "../../components/ui/Section.astro";
 import SectionHeading from "../../components/ui/SectionHeading.astro";
 import PortfolioCard from "../../components/ui/PortfolioCard.astro";
-import { articles } from "../../data/blog";
+import { publishedArticles } from "../../data/blog";
 import placeholder from "../../assets/blog/placeholder.png";
 
 const cover = [{ image: placeholder, alt: "" }];
@@ -36,22 +36,28 @@ const sizes = "(min-width: 1328px) 416px, (min-width: 768px) 33vw, 100vw";
       />
     </Section>
 
-    <Section label="Articles">
-      <div class="grid grid-cols-1 gap-x-2 gap-y-6 md:grid-cols-3">
-        {
-          articles.map((article) => (
-            <PortfolioCard
-              href={`/blog/${article.slug}`}
-              headingLevel={2}
-              title={article.title}
-              summary={article.summary}
-              media={cover}
-              sizes={sizes}
-            />
-          ))
-        }
-      </div>
-    </Section>
+    {publishedArticles.length ? (
+      <Section label="Articles">
+        <div class="grid grid-cols-1 gap-x-2 gap-y-6 md:grid-cols-3">
+          {
+            publishedArticles.map((article) => (
+              <PortfolioCard
+                href={`/blog/${article.slug}`}
+                headingLevel={2}
+                title={article.title}
+                summary={article.summary}
+                media={cover}
+                sizes={sizes}
+              />
+            ))
+          }
+        </div>
+      </Section>
+    ) : (
+      <Section label="Articles">
+        <p class="text-body text-fg-muted">No articles published yet.</p>
+      </Section>
+    )}
   </main>
   <Footer />
 </BaseLayout>
