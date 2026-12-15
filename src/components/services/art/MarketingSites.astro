@@ -1,0 +1,45 @@
+---
+/** Figma D&D "Card — Marketing sites" cover art (Best work first), 416 × 280. */
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import ArtChrome from "./ArtChrome.astro";
+
+const bar = "absolute rounded-xs bg-surface-strong";
+const work = [9, 74, 139];
+
+/** Cover height; the picture is drawn in the top 280. */
+interface Props {
+  h?: number;
+}
+
+const { h = 280 } = Astro.props;
+---
+
+<ArtCanvas w={416} h={h}>
+  <ArtBackdrop grids={[[-432, -20]]} fade={[72, 72, 40, 48]} box={280} />
+  <div class="absolute top-40 left-104 h-192 w-208 overflow-clip rounded-xs border border-line bg-surface">
+    <ArtChrome w={208} label="home" />
+    <span class:list={[bar, "top-29 left-9 h-5 w-22"]}></span>
+    <span class:list={[bar, "top-29 left-145 h-4 w-12"]}></span>
+    <span class:list={[bar, "top-29 left-161 h-4 w-12"]}></span>
+    <span class:list={[bar, "top-29 left-177 h-4 w-20"]}></span>
+    <span class="absolute top-43 left-9 h-64 w-188 rounded-xs border border-line-default"></span>
+    {
+      work.map((x) => (
+        <>
+          <span class="absolute top-115 h-34 w-58 rounded-xs border border-line bg-surface-subtle" style={`left: calc(${x} * var(--spacing))`} />
+          <span class:list={[bar, "top-155 h-4 w-30"]} style={`left: calc(${x} * var(--spacing))`} />
+        </>
+      ))
+    }
+    <span class="absolute top-167 left-9 h-14 w-70 rounded-xs bg-accent">
+      <span class="absolute top-1.5 left-6 font-mono text-[8em] whitespace-nowrap text-surface">Get in touch</span>
+    </span>
+  </div>
+  <div class="absolute top-76 left-122 h-64 w-188 rounded-xs border border-accent bg-surface drop-shadow-[0_8px_10px_#00000012]">
+    <span class="absolute top-5 left-5 h-52 w-104 rounded-xs bg-accent-subtle"></span>
+    <span class:list={[bar, "top-11 left-117 h-5 w-52"]}></span>
+    <span class:list={[bar, "top-23 left-117 h-4 w-40"]}></span>
+    <span class:list={[bar, "top-33 left-117 h-4 w-30"]}></span>
+  </div>
+</ArtCanvas>

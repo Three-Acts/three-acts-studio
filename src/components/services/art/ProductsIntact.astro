@@ -1,0 +1,43 @@
+---
+/** Figma PM "Card — Products and their details" art (Product move), 500.8 × 320. */
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import MiniWindow from "./MiniWindow.astro";
+import connector from "../../../assets/services/art/pm-product-connector.svg";
+
+const bar = "rounded-xs bg-surface-strong";
+---
+
+<ArtCanvas w={500.8} h={320}>
+  <ArtBackdrop grids={[[-389.25, -0.5]]} fade={[100, 100, 64, 80]} />
+  <MiniWindow label="old site" class="top-71.5 left-39.75 w-156">
+    <div class="flex w-full gap-8 overflow-clip p-10">
+      <div class="flex h-72 w-64 shrink-0 flex-col gap-6 overflow-clip">
+        <span class="h-46 w-full rounded-xs border border-line bg-surface-subtle"></span>
+        <span class:list={[bar, "h-4 w-40"]}></span>
+        <span class:list={[bar, "h-4 w-22"]}></span>
+      </div>
+      <span class="h-72 w-64 shrink-0 rounded-xs border border-dashed border-line-default"></span>
+    </div>
+  </MiniWindow>
+  <MiniWindow label="new site" class="top-135.5 left-304.75 w-156">
+    <div class="flex w-full gap-8 overflow-clip p-10">
+      <span class="h-72 w-64 shrink-0 rounded-xs border border-dashed border-accent"></span>
+      <div class="flex h-72 w-64 shrink-0 flex-col gap-6 overflow-clip">
+        <span class="h-46 w-full rounded-xs border border-line bg-surface-subtle"></span>
+        <span class:list={[bar, "h-4 w-40"]}></span>
+        <span class:list={[bar, "h-4 w-22"]}></span>
+      </div>
+    </div>
+  </MiniWindow>
+  <img src={connector.src} alt="" class="absolute top-132.5 left-180.75 h-74 w-139 max-w-none" />
+  <div class="absolute top-117.5 left-206.75 flex w-88 flex-col gap-6 overflow-clip rounded-xs border border-accent bg-surface p-8 shadow-[0_8px_20px_0_#00000012]">
+    <span class="h-44 w-full rounded-xs bg-accent-subtle"></span>
+    <span class:list={[bar, "h-5 w-52"]}></span>
+    <span class="flex gap-4 overflow-clip">
+      <span class="flex overflow-clip rounded-xs border border-accent bg-surface px-4 py-px font-mono text-[9em] leading-11 whitespace-nowrap text-fg">Oak</span>
+      <span class="flex overflow-clip rounded-xs border border-line bg-surface px-4 py-px font-mono text-[9em] leading-11 whitespace-nowrap text-fg-muted">Walnut</span>
+    </span>
+    <span class:list={[bar, "h-5 w-28"]}></span>
+  </div>
+</ArtCanvas>

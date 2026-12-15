@@ -1,365 +1,198 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { Field } from "@base-ui/react/field";
-import { Form } from "@base-ui/react/form";
-import { CheckboxGroup } from "@base-ui/react/checkbox-group";
-import { Checkbox } from "@base-ui/react/checkbox";
-
 import { getEnquirySource, trackEnquiry } from "../../lib/enquiry-tracking";
+import CallPicker from "../contact/CallPicker";
+import EnquiryForm from "../contact/EnquiryForm";
+import clock from "../../assets/contact/clock.svg";
+import video from "../../assets/contact/step-video-camera.svg";
+import file from "../../assets/contact/file-text.svg";
 
 type Props = {
-  inline?: boolean;
   email: string;
   endpoint?: string;
   topics: readonly string[];
   serviceTopics?: { slug: string; title: string }[];
 };
 
-type Status = "idle" | "submitting" | "sent" | "mailto" | "error";
+// Figma overlays: "Send your project" (909:3954) and "Book a call" (909:4028).
+const copy = {
+  project: {
+    title: "Send us your project",
+    intro: "Tell us what you’d like to build or change. A few lines are enough.",
+    duration: "Reply within two working days",
+    detail: "No finished brief needed",
+    icon: file,
+    prompt: "Rather talk?",
+    link: "Book a 20-minute call.",
+  },
+  call: {
+    // U+2011 (non-breaking hyphen), as in Figma, keeps "20‑minute" on one line.
+    title: "Book a 20\u2011minute call",
+    intro: "A short video call about your site and what you’d like to change. Bring a brief, a rough idea or just a question.",
+    duration: "20 minutes",
+    detail: "Video call, link sent with the invite",
+    icon: video,
+    prompt: "Rather write first?",
+    link: "Send us your project.",
+  },
+};
 
-const steps = [
-  { title: "We read it", body: "A real person reads every enquiry and replies within two working days." },
-  { title: "We clarify", body: "A few short questions by email — or a 20-minute call if that’s easier." },
-  { title: "You get a plan", body: "Scope, timeline and a fixed quote. No obligation." },
-];
+type Mode = keyof typeof copy;
 
-const HASH = "#start-project";
-
-/**
- * The "Start a project" form. Two modes:
- * - `inline` — the Contact page form (Figma Contact 634:4669, columns 3–5). Prefills the
- *   topic from `?service=<slug>` and the analytics source from `?from=<source>`.
- * - dialog (default) — mounted once on Home; any element with `data-enquiry` opens it
- *   (the links lead to /contact when JS is unavailable). Deep link: /#start-project.
- *
- * Fields follow the Figma form components: Form/Input (435:43), Form/Textarea (435:49)
- * and Form/Topic chip (435:59); the submit is Button/Large primary (28:9).
- * Submits JSON to `endpoint`; without one it opens a pre-filled email draft instead.
- */
-export default function EnquiryDialog({ email, endpoint, topics, serviceTopics, inline = false }: Props) {
+export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }: Props) {
   const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState<Status>("idle");
-  const [selected, setSelected] = useState<string[]>([]);
-  const [firstName, setFirstName] = useState("");
+  const [mode, setMode] = useState<Mode>("project");
+  const [slot, setSlot] = useState<Date>();
+  const [source, setSource] = useState("unknown");
+  const [topic, setTopic] = useState<string>();
+  const [sending, setSending] = useState(false);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const statusRef = useRef<HTMLParagraphElement | null>(null);
-  const source = useRef(inline ? "contact" : "unknown");
-  const topicsId = useId();
-  const submissionPending = useRef(false);
-  const started = useRef(false);
-  const [ready, setReady] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const isCall = mode === "call";
+  const content = copy[mode];
 
   useEffect(() => {
-    if (inline) {
-      const query = new URLSearchParams(location.search);
-      source.current = getEnquirySource(query.get("from"), "contact");
-      const service = serviceTopics?.find(({ slug }) => slug === query.get("service"));
-      if (service && topics.includes(service.title)) setSelected([service.title]);
-    }
-    setReady(true);
-  }, [inline, serviceTopics, topics]);
+    const query = new URLSearchParams(location.search);
+    const service = serviceTopics?.find(({ slug }) => slug === query.get("service"));
+    setTopic(service?.title);
 
-  const openFrom = useCallback((el: HTMLElement | null, from: string) => {
-    returnFocus.current = el;
-    source.current = getEnquirySource(from);
-    started.current = false;
-    setStatus((s) => (s === "sent" || s === "mailto" ? "idle" : s));
-    setOpen(true);
-    trackEnquiry("enquiry_open", source.current);
-  }, []);
-
-  useEffect(() => {
-    if (inline) return;
-    const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const trigger = (e.target as Element | null)?.closest<HTMLElement>("[data-enquiry]");
-      if (!trigger) return;
-      e.preventDefault();
-      openFrom(trigger, trigger.dataset.enquirySource ?? "link");
-    };
-    const onHash = () => {
-      if (window.location.hash === HASH) openFrom(null, "deep-link");
-    };
-    document.addEventListener("click", onClick);
-    window.addEventListener("hashchange", onHash);
-    onHash();
-    return () => {
-      document.removeEventListener("click", onClick);
-      window.removeEventListener("hashchange", onHash);
-    };
-  }, [openFrom, inline]);
-
-  const done = status === "sent" || status === "mailto";
-
-  // Inline: the form is replaced by the confirmation, so move focus to it.
-  useEffect(() => {
-    if (inline && done) statusRef.current?.focus();
-  }, [inline, done]);
-
-  const onOpenChange = (next: boolean) => {
-    setOpen(next);
-    if (!next && window.location.hash === HASH) {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
-  };
-
-  const submit = async (values: Record<string, unknown>) => {
-    if (submissionPending.current) return;
-    // Honeypot: bots fill every field.
-    if (values.website_url) {
-      setStatus("sent");
-      return;
-    }
-    const name = String(values.name ?? "").trim();
-    const payload = {
-      name,
-      email: String(values.email ?? "").trim(),
-      company: "", // field removed from the form; kept so the endpoint contract is unchanged
-      topics: selected,
-      message: String(values.message ?? "").trim(),
-      source: source.current,
-      page: window.location.origin + window.location.pathname,
-    };
-    if (!payload.name || !payload.email || !payload.message) return;
-    setFirstName(name.split(/\s+/)[0] ?? "");
-
-    if (!endpoint) {
-      const body = [
-        payload.message,
-        "",
-        payload.topics.length ? `Looking for: ${payload.topics.join(", ")}` : "",
-        "",
-        `— ${payload.name} (${payload.email})`,
-      ]
-        .filter((line, i, arr) => line !== "" || arr[i - 1] !== "")
-        .join("\n");
-      const href = `mailto:${email}?subject=${encodeURIComponent(`New project — ${payload.name}`)}&body=${encodeURIComponent(body)}`;
-      trackEnquiry("enquiry_email_click", source.current, "draft");
-      setStatus("mailto");
-      window.location.href = href;
-      return;
+    function show(next: Mode, trigger: HTMLElement | null, from: string) {
+      // A link inside the (now closed) mobile menu can't take focus back; the menu toggle can.
+      returnFocus.current = trigger?.closest("dialog") ? document.querySelector<HTMLElement>("[data-menu-open]") : trigger;
+      setSource(from);
+      setMode(next);
+      setSlot(undefined);
+      setOpen(true);
     }
 
-    submissionPending.current = true;
-    setStatus("submitting");
-    try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (res.status !== 201) throw new Error(String(res.status));
-      const receipt = await res.json() as { ok?: boolean; id?: string };
-      if (receipt.ok !== true || typeof receipt.id !== "string" || !receipt.id) {
-        throw new Error("Enquiry acceptance not confirmed");
+    function onClick(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const selector = serviceTopics ? 'a[href="#enquiry"], a[href="#book-a-call"]' : "[data-enquiry]";
+      const trigger = (event.target as Element | null)?.closest<HTMLAnchorElement>(selector);
+      // The overlay's own "Rather talk?" switch is handled in place.
+      if (!trigger || trigger.closest("[data-enquiry-switch]")) return;
+      event.preventDefault();
+      const linked = trigger.dataset.enquiryLink ?? trigger.dataset.enquirySource ?? null;
+      // Contact's own cards keep the source the visitor arrived with (?from=header, menu…).
+      const from = linked === "contact" ? getEnquirySource(query.get("from"), "contact") : getEnquirySource(linked);
+      show(trigger.hash === "#book-a-call" ? "call" : "project", trigger, from);
+      trackEnquiry("enquiry_open", from);
+    }
+
+    function onHashChange() {
+      if (serviceTopics && (location.hash === "#enquiry" || location.hash === "#book-a-call")) {
+        show(location.hash === "#book-a-call" ? "call" : "project", null, getEnquirySource(query.get("from"), "contact"));
+      } else if (location.hash === "#start-project") {
+        show("project", null, "deep-link");
+        trackEnquiry("enquiry_open", "deep-link");
       }
-      trackEnquiry("generate_lead", source.current, "form");
-      setStatus("sent");
-    } catch {
-      setStatus("error");
-    } finally {
-      submissionPending.current = false;
     }
-  };
 
-  const fields = (
-    <>
-      {done ? (
-        <ol className={inline ? "flex flex-col gap-4" : "flex flex-col gap-4 md:hidden"}>
-          {steps.map((s) => (
-            <Step key={s.title} {...s} />
-          ))}
-        </ol>
-      ) : (
-        <Form method="post" onFormSubmit={(values) => submit(values as Record<string, unknown>)}>
-          <fieldset disabled={!ready} className="flex min-w-0 flex-col gap-6" onFocusCapture={() => {
-            if (started.current) return;
-            started.current = true;
-            trackEnquiry("enquiry_form_start", source.current);
-          }}>
-            {/* Form/Input × 2 — Your name | Email */}
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-(--grid-gutter)">
-              <Field.Root name="name" className={fieldClass}>
-                <Field.Label className={labelClass}>Your name</Field.Label>
-                <Field.Control required autoComplete="name" maxLength={120} className={inputClass} />
-                <Field.Error match="valueMissing" className={errorClass}>
-                  Please add your name.
-                </Field.Error>
-              </Field.Root>
-              <Field.Root name="email" className={fieldClass}>
-                <Field.Label className={labelClass}>Email</Field.Label>
-                <Field.Control required type="email" autoComplete="email" maxLength={254} inputMode="email" className={inputClass} />
-                <Field.Error match="valueMissing" className={errorClass}>
-                  We need an email to reply to.
-                </Field.Error>
-                <Field.Error match="typeMismatch" className={errorClass}>
-                  That email doesn’t look quite right.
-                </Field.Error>
-              </Field.Root>
-            </div>
+    if (service && !location.hash) show("project", null, getEnquirySource(query.get("from"), "contact"));
+    onHashChange();
+    // Intercept before the document-level link tracker to count each open once.
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [serviceTopics]);
 
-            {/* Form/Topic chip — optional, several can be selected */}
-            <div className="flex flex-col gap-2">
-              <p id={topicsId} className={labelClass}>What can we help with?</p>
-              <CheckboxGroup
-                aria-labelledby={topicsId}
-                value={selected}
-                onValueChange={setSelected}
-                className="flex flex-wrap gap-2"
-              >
-                {topics.map((t) => (
-                  <Checkbox.Root key={t} value={t} className={chipClass}>
-                    {t}
-                  </Checkbox.Root>
-                ))}
-              </CheckboxGroup>
-            </div>
+  useEffect(() => {
+    if (!open) return;
+    popup.current?.scrollTo(0, 0);
+    title.current?.focus({ preventScroll: true });
+  }, [open, mode, slot]);
 
-            {/* Form/Textarea */}
-            <Field.Root name="message" className={fieldClass}>
-              <Field.Label className={labelClass}>Tell us about it</Field.Label>
-              <Field.Control
-                required
-                render={<textarea rows={4} />}
-                maxLength={4000}
-                placeholder="What would you like to build or change?"
-                className={`${inputClass} h-30 min-h-30 resize-y py-3`}
-              />
-              <Field.Error match="valueMissing" className={errorClass}>
-                A sentence or two is enough.
-              </Field.Error>
-            </Field.Root>
+  function onOpenChange(next: boolean) {
+    if (sending) return;
+    setOpen(next);
+    if (next) return;
 
-            {/* Honeypot — hidden from people, irresistible to bots. */}
-            <Field.Root name="website_url" className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
-              <Field.Label>Leave this empty</Field.Label>
-              <Field.Control tabIndex={-1} autoComplete="off" />
-            </Field.Root>
-
-            {status === "error" && (
-              <p role="alert" className="rounded-md bg-danger-subtle px-4 py-3 text-body-sm text-danger">
-                Something went wrong sending that. Please try again, or email us at{" "}
-                <a className="underline underline-offset-2" href={`mailto:${email}`} data-enquiry-email={source.current}>
-                  {email}
-                </a>
-                .
-              </p>
-            )}
-
-            <div>
-              {/* Button/Large primary. Without an endpoint the label says what happens. */}
-              <button type="submit" disabled={status === "submitting"} className={submitClass}>
-                {status === "submitting" ? "Sending…" : endpoint ? "Send enquiry" : "Open email draft"}
-              </button>
-            </div>
-          </fieldset>
-        </Form>
-      )}
-    </>
-  );
-
-  if (inline) {
-    return (
-      <div className="flex flex-col gap-6">
-        <p
-          ref={statusRef}
-          role="status"
-          tabIndex={-1}
-          className={done ? "text-h5 text-fg outline-hidden" : "sr-only"}
-        >
-          {status === "sent" && `${firstName ? `Thanks, ${firstName}. ` : ""}Your enquiry is with us.`}
-          {status === "mailto" && (
-            <>
-              Your email draft is ready. Send it from your email app, or email us at{" "}
-              <a className="underline underline-offset-4" href={`mailto:${email}`} data-enquiry-email={source.current}>
-                {email}
-              </a>
-              .
-            </>
-          )}
-        </p>
-        {fields}
-      </div>
-    );
+    const url = new URL(location.href);
+    if (["#start-project", "#enquiry", "#book-a-call"].includes(url.hash)) url.hash = "";
+    if (topic) url.searchParams.delete("service");
+    history.replaceState(history.state, "", url);
   }
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-[90] bg-[rgb(12_16_20/0.48)] backdrop-blur-[2px] transition-opacity duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
+        {/* Figma Overlay layer: black 20 % with a 6 px background blur (CSS 5 px renders the same softness). */}
+        <Dialog.Backdrop className="fixed inset-0 z-[90] bg-black/20 backdrop-blur-[5px]" />
+        {/* 1024 wide; 64 top, 32 sides and bottom; a 7-column grid (32 gaps): intro 2, booker or form 5. */}
         <Dialog.Popup
+          ref={popup}
+          initialFocus={title}
           finalFocus={returnFocus}
-          className="fixed inset-x-0 bottom-0 z-[91] flex max-h-[92dvh] flex-col overflow-y-auto rounded-t-md bg-canvas text-fg shadow-2xl outline-none transition-[transform,opacity] duration-300 ease-wipe data-[ending-style]:translate-y-6 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-6 data-[starting-style]:opacity-0 motion-reduce:transition-none sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[min(760px,92dvh)] sm:w-[min(880px,calc(100vw-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-md sm:data-[ending-style]:-translate-y-[calc(50%-12px)] sm:data-[starting-style]:-translate-y-[calc(50%-12px)]"
+          className="fixed top-1/2 left-1/2 z-[91] grid max-h-[94dvh] w-[min(1024px,calc(100%-24px))] -translate-1/2 grid-cols-1 gap-6 overflow-y-auto overscroll-contain rounded-sm border border-line bg-surface px-4 pt-14 pb-5 text-fg shadow-[0_24px_48px_#11111129] outline-none sm:w-[min(1024px,calc(100%-48px))] sm:px-8 sm:pt-16 sm:pb-8 lg:grid-cols-7 lg:gap-8"
         >
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_300px]">
-            <div className="flex flex-col gap-6 p-6 sm:p-8">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex flex-col gap-2">
-                  <Dialog.Title className="text-h3">{done ? "Thank you." : "Start a project."}</Dialog.Title>
-                  <Dialog.Description className="text-body-sm text-fg-muted">
-                    {status === "sent" &&
-                      `${firstName ? `Thanks, ${firstName} — ` : ""}your enquiry is with us. We’ll reply within two working days.`}
-                    {status === "mailto" && (
-                      <>
-                        Your email app should have opened with your message ready to send. If it didn’t, email us at{" "}
-                        <a className="text-fg underline underline-offset-4" href={`mailto:${email}`}>
-                          {email}
-                        </a>
-                        .
-                      </>
-                    )}
-                    {!done &&
-                      "Tell us a little about what you’re imagining. A few lines is plenty — we’ll ask the right questions next."}
-                  </Dialog.Description>
-                </div>
-                <Dialog.Close
-                  aria-label="Close"
-                  className="-mt-1 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface-subtle hover:text-fg focus-visible:outline-hidden focus-visible:shadow-focus"
-                >
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                    <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                  </svg>
-                </Dialog.Close>
+          <Dialog.Close
+            aria-label="Close"
+            disabled={sending}
+            className="absolute top-[15px] right-[15px] grid size-8 cursor-pointer place-items-center rounded-xs border border-line-default bg-surface sm:right-8"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Dialog.Close>
+          <div className="flex flex-col gap-6 lg:col-span-2 lg:gap-12">
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-2">
+                <Dialog.Title ref={title} tabIndex={-1} className="text-h3 text-balance outline-none">{content.title}</Dialog.Title>
+                <Dialog.Description className="text-body text-fg-muted">{content.intro}</Dialog.Description>
               </div>
-
-              {fields}
+              <div className="flex flex-col gap-3 text-body-sm text-pretty">
+                <p className="flex items-center gap-2">
+                  <img alt="" width="20" height="20" src={clock.src} className="shrink-0" />
+                  {content.duration}
+                </p>
+                <p className="flex items-center gap-2">
+                  <img alt="" width="20" height="20" src={content.icon.src} className="shrink-0" />
+                  {content.detail}
+                </p>
+              </div>
             </div>
-
-            <aside
-              aria-labelledby={`${topicsId}-next`}
-              className="hidden flex-col gap-4 border-l border-line bg-surface-subtle p-6 sm:p-8 md:flex"
-            >
-              <h3 id={`${topicsId}-next`} className="text-h6 text-fg">What happens next</h3>
-              <ol className="flex flex-col gap-4">
-                {steps.map((s) => (
-                  <Step key={s.title} {...s} />
-                ))}
-              </ol>
-            </aside>
+            <p className="border-t border-line pt-4 text-body-sm text-pretty text-fg-muted">
+              {content.prompt}{" "}
+              {/* A link (not a button) so it wraps mid-phrase as Figma draws it. */}
+              <a
+                href={isCall ? "#enquiry" : "#book-a-call"}
+                data-enquiry-switch
+                aria-disabled={sending || undefined}
+                className="text-fg underline decoration-from-font [text-underline-position:from-font]"
+                onClick={(event) => {
+                  event.preventDefault();
+                  if (!sending) setMode(isCall ? "project" : "call");
+                }}
+              >
+                {content.link}
+              </a>
+            </p>
+          </div>
+          <div className="min-w-0 lg:col-span-5">
+            {/* Preserve a draft while the visitor checks call times. */}
+            <div hidden={isCall}>
+              <EnquiryForm {...{ email, endpoint, topics, source, topic, setSending }} />
+            </div>
+            {isCall && (
+              <>
+                <div hidden={!!slot}>
+                  <CallPicker onSelect={setSlot} />
+                </div>
+                {slot && (
+                  <EnquiryForm
+                    {...{ email, endpoint, topics, source, slot, setSending }}
+                    changeTime={() => setSlot(undefined)}
+                  />
+                )}
+              </>
+            )}
           </div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
-
-function Step({ title, body }: { title: string; body: string }) {
-  return (
-    <li className="flex flex-col gap-1">
-      <span className="text-label text-fg">{title}</span>
-      <span className="text-body-sm text-fg-muted">{body}</span>
-    </li>
-  );
-}
-
-/* Figma form components (435:43 / 435:49 / 435:59): label row 8px above a 40px field. */
-const fieldClass = "flex min-w-0 flex-col gap-2";
-const labelClass = "text-label text-fg";
-const inputClass =
-  "h-10 w-full rounded-md border border-line-field bg-surface px-4 text-body text-fg shadow-xs outline-hidden transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-fg-muted hover:border-line-strong focus:border-accent focus:shadow-focus data-[invalid]:border-danger motion-reduce:transition-none";
-const errorClass = "text-body-sm text-danger";
-const chipClass =
-  "inline-flex h-8 cursor-pointer items-center rounded-full bg-surface-field px-3 text-body-sm whitespace-nowrap text-fg transition-colors duration-150 ease-out select-none hover:bg-surface-strong focus-visible:outline-hidden focus-visible:shadow-focus data-[checked]:bg-fg data-[checked]:text-fg-inverse motion-reduce:transition-none";
-/* Mirrors ui/Button.astro size="lg" variant="primary" (Button/Large primary). */
-const submitClass =
-  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-accent px-5 text-label whitespace-nowrap text-on-accent shadow-button transition-[background-color,box-shadow] duration-150 ease-out select-none hover:bg-accent-hover focus-visible:outline-hidden focus-visible:shadow-focus active:bg-accent-pressed disabled:cursor-progress disabled:opacity-70";

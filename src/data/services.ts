@@ -1,304 +1,527 @@
 /**
- * The four services. `services` keeps the order used across the site (footer,
- * enquiry topics, JSON-LD): Design & Development, Platform Migrations, Site Care,
- * Search Visibility. The Services index lists them in its own Figma order.
+ * The four services. `services` keeps the order used across the site (Services
+ * index, footer, enquiry topics, JSON-LD): Design & Development, Platform
+ * Migrations, Site Care, Search Visibility.
  *
- * Design & Development copy is verbatim from the Figma Service frame (433:1458);
- * the other three follow the same template with their own content.
+ * Copy is verbatim from the Figma frames: Services (433:1397) for `summary` and
+ * `items`, and the "— v2" service frames (1054:37724, 1054:38029, 1054:38391,
+ * 1054:38639) for everything else. Closed FAQ answers aren't drawn in Figma, so
+ * they come from docs/service-pages-copy.md. "20‑minute" in running text uses a
+ * non-breaking hyphen (U+2011), as that doc asks.
  *
- * summary   Services index row + Home card line (Figma Services frame, verbatim)
- * intro     Service page hero, beside the art
- * sections  The long-form column: four H3-styled sections of paragraphs and lists
- * cta       The service's CTA panel ("\n" in the title is the designed line break)
+ * Every service page has the same sections in the same order; what differs is
+ * carried here: the feature cards' layout and pictures, the band picture and
+ * the icons.
+ *
+ * metaTitle / description   <title> and meta description (docs/site-restructure-notes.md 5.1)
+ * summary / items           Services index row (Section/Service Row, list shown)
+ * hero                      Page hero beside the service art: intro, primary and secondary button
+ * features                  Illustrated main points. `layout` "thirds" is three equal cards;
+ *                           "bento" is the 5-column grid with 8px gaps, cards 2 ("narrow")
+ *                           or 3 ("wide") columns wide; a "tall" card spans two rows at the
+ *                           right. `cover` is the picture height in Figma pixels at 1440:
+ *                           the height each picture is drawn for (280 Design & Development,
+ *                           400 Site Care, 240 Search Visibility with a 584 tall card,
+ *                           320 Platform Migrations), so cards hug their art. The frames
+ *                           now stretch these covers to 541.33 / 1186.67, which left empty
+ *                           bands; Craig asked for the hugging heights (15 Dec 2026).
+ * band                      The dark "How it runs" band: copy, three steps, picture
+ * iconCards                 Centred heading and three icon cards
+ * faqs                      "Common questions", first item open
+ * cta                       The footer CTA band's primary button label
  */
 export type ServiceSlug = "design-development" | "platform-migrations" | "site-care" | "search-visibility";
 
-export type ServiceBlock = { type: "paragraph"; text: string } | { type: "list"; items: readonly string[] };
+export type FeatureArt =
+  | "marketing-sites"
+  | "stores"
+  | "tools"
+  | "old-links"
+  | "products-intact"
+  | "checkout-tested"
+  | "pages-retired"
+  | "backlog"
+  | "care-log"
+  | "search-results"
+  | "buyer-answers"
+  | "ai-answer";
 
-export type ServiceSection = {
-  heading: string;
-  blocks: readonly ServiceBlock[];
+export type BandArt = "build-preview" | "switch-over" | "health-check" | "title-change";
+
+export type IconName =
+  | "pen-nib"
+  | "wrench"
+  | "file-text"
+  | "note-pencil"
+  | "browser"
+  | "hard-drives"
+  | "chats"
+  | "lifebuoy"
+  | "receipt"
+  | "rocket-launch"
+  | "signpost";
+
+export type FeatureCard = {
+  title: string;
+  body: string;
+  art: FeatureArt;
+  /** Bento only: "narrow" = 2 of 5 columns, "wide" = 3; "tall" = 3 columns over two rows, on the right. */
+  span?: "narrow" | "wide" | "tall";
+  /** Picture height at 1440 (Figma px). A tall card's picture fills the rest of its card. */
+  cover: number;
 };
+
+export type Faq = { q: string; a: string };
 
 export type Service = {
   slug: ServiceSlug;
   title: string;
-  summary: string;
+  metaTitle: string;
   description: string;
-  intro: string;
-  sections: readonly ServiceSection[];
-  cta: { title: string; lead: string; label: string };
+  summary: string;
+  items: readonly [string, string, string];
+  hero: {
+    intro: string;
+    primary: string;
+    secondary: { label: string; to: "work" | "call" };
+  };
+  features: {
+    title: string;
+    intro: string;
+    layout: "thirds" | "bento";
+    cards: readonly FeatureCard[];
+  };
+  band: {
+    title: string;
+    intro: string;
+    steps: readonly { title: string; body: string }[];
+    art: BandArt;
+  };
+  iconCards: {
+    title: string;
+    intro: string;
+    cards: readonly { icon: IconName; title: string; body: string }[];
+  };
+  faqs: readonly Faq[];
+  cta: string;
 };
 
 export const services: readonly Service[] = [
   {
     slug: "design-development",
     title: "Design & Development",
+    metaTitle: "Website design and development",
+    description:
+      "Marketing sites, catalogues and online stores your team can update on its own. Fixed quote; a focused site typically takes 3 to 6 weeks.",
     summary:
       "A site that helps customers take the next step, and lets your team handle everyday updates on their own.",
-    description:
-      "Three Acts designs and builds marketing sites, catalogues and storefronts with editing tools your team can use.",
-    intro:
-      "Make it easier to ask for a quote, choose the right product or book a service, and just as easy for your team to update a price or publish new work.",
-    sections: [
+    items: ["Marketing sites", "Stores, memberships and donations", "Editing tools and integrations"],
+    hero: {
+      intro:
+        "We design and build websites people can enquire, buy, join or donate through, and that your team can update.",
+      primary: "Discuss your build",
+      secondary: { label: "See the work", to: "work" },
+    },
+    features: {
+      title: "From a simple site to the tools that run it",
+      intro: "We start with the page where people get stuck, then build around it.",
+      layout: "thirds",
+      cards: [
+        {
+          title: "Marketing sites",
+          body: "Clear pages that explain what you do, with a way to get in touch on every one.",
+          art: "marketing-sites",
+          cover: 280,
+        },
+        {
+          title: "Stores, memberships and donations",
+          body: "Sites people buy, join or give through, with checkout and payments built in.",
+          art: "stores",
+          cover: 280,
+        },
+        {
+          title: "Tools behind the site",
+          body: "Custom editors, member areas and quote forms, so your team can manage the site day to day.",
+          art: "tools",
+          cover: 280,
+        },
+      ],
+    },
+    band: {
+      title: "You see it working before launch",
+      intro: "You approve real pages in your browser, not pictures of pages, so launch day holds no surprises.",
+      steps: [
+        {
+          title: "Agree what the site must do",
+          body: "Before any design, we agree what visitors come to do and the pages that support it.",
+        },
+        {
+          title: "Click through working previews",
+          body: "Previews go up from the start, so you react to real layouts, wording and forms.",
+        },
+        {
+          title: "Launch and hand over",
+          body: "We test every enquiry, checkout and form with you, launch, then show your team the ropes.",
+        },
+      ],
+      art: "build-preview",
+    },
+    iconCards: {
+      title: "You don’t always need a rebuild",
+      intro: "We start from what you already have, and only rebuild what needs it.",
+      cards: [
+        {
+          icon: "pen-nib",
+          title: "Designs already made",
+          body: "From your agency or in-house team? We’ll build from them as they are.",
+        },
+        {
+          icon: "wrench",
+          title: "A site that mostly works",
+          body: "The fix might be one page or one form, not a rebuild. We’ll check first.",
+        },
+        {
+          icon: "file-text",
+          title: "Content you already have",
+          body: "We’ll work from your words and images, and tell you what’s missing.",
+        },
+      ],
+    },
+    faqs: [
       {
-        heading: "Who it’s for",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "For businesses that need a new site, or whose current site gets in the way: customers can’t find the right product, enquiries arrive without the details you need, or small changes wait on a developer.",
-          },
-        ],
+        q: "What does a build cost, and how long does it take?",
+        a: "Every build gets a fixed quote once we’ve agreed the scope, usually after a 20‑minute call. A focused marketing site typically takes 3 to 6 weeks. Larger sites and stores launch in phases, most important part first.",
       },
       {
-        heading: "What we build",
-        blocks: [
-          {
-            type: "list",
-            items: [
-              "Marketing and portfolio sites that explain what you do and give visitors a clear next step.",
-              "Catalogues and storefronts that help buyers find, compare, buy or enquire about the right product.",
-              "Editing tools and integrations, from a custom content editor to a quote form that tells sales which product the customer viewed.",
-            ],
-          },
-        ],
+        q: "Will we be able to update the site ourselves?",
+        a: "Yes. We plan the site around what your team edits most, like pages, products or memberships, and walk you through it at handover. We’ll also tell you what still needs technical help.",
       },
       {
-        heading: "Working with what you have",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "Already have designs from your agency or internal team? We can build from those. Already have a site that mostly works? Let’s see if the problem is one page or workflow before we scope a rebuild.",
-          },
-        ],
+        q: "Which platform will you build on?",
+        a: "The one that suits what your team edits and how often. We recommend one after the first call and explain the trade-offs. If your current platform works, we can build on it.",
       },
       {
-        heading: "How a build runs",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "Every build is planned around what people come to your site to do, not around a template. It runs in three stages:",
-          },
-          {
-            type: "list",
-            items: [
-              "Find the real problem: we agree the actions the site must support and the pages and content each one needs.",
-              "Design and build together: you see working previews early, so you can react to real layouts, wording and forms while there’s still room to change them.",
-              "Hand over a site you can run: we test the actions that matter with you before launch, then walk your team through the updates they’ll make.",
-            ],
-          },
-        ],
+        q: "Do we need our content ready before we start?",
+        a: "No. We plan the pages around what your customers need to know, then work with you on the words and images. You don’t need finished copy for the first call.",
       },
     ],
-    cta: {
-      title: "What should your\nsite do better?",
-      lead: "Tell us which action customers should be able to take and what your team needs to edit.",
-      label: "Discuss your build",
-    },
+    cta: "Discuss your build",
   },
   {
     slug: "platform-migrations",
     title: "Platform Migrations",
+    metaTitle: "Website platform migration",
+    description:
+      "Move to a platform that fits, with a redirect map for important links, tested workflows and a fallback plan. Fixed quote before anything moves.",
     summary:
       "Move to a platform that fits, with a plan for your content, your important links and the way your team works.",
-    description:
-      "Move to a better-fit platform with a plan for your content, redirects, integrations and launch checks.",
-    intro:
-      "Move because your current platform makes something important harder, not because a new one looks better on paper. Before anything moves, we agree what to keep, change or retire.",
-    sections: [
+    items: ["Content, products and media", "Redirect maps for important links", "Workflows tested before the switch"],
+    hero: {
+      intro:
+        "We move your website, store or membership site to a platform that fits, with every old link, product and form still working.",
+      primary: "Plan a migration",
+      secondary: { label: "Book a 20-minute call", to: "call" },
+    },
+    features: {
+      title: "Where everything ends up",
+      intro: "Before the migration starts, we agree what to keep, change or retire.",
+      layout: "bento",
+      cards: [
+        {
+          title: "Old links still work",
+          body: "Every old link lands on a live page, even links in emails from years ago.",
+          art: "old-links",
+          span: "wide",
+          cover: 320,
+        },
+        {
+          title: "Products arrive intact",
+          body: "Each product keeps its images, variants, prices and descriptions.",
+          art: "products-intact",
+          span: "narrow",
+          cover: 320,
+        },
+        {
+          title: "Checkout works on day one",
+          body: "Forms and checkout are rebuilt and tested before the switch-over.",
+          art: "checkout-tested",
+          span: "narrow",
+          cover: 320,
+        },
+        {
+          title: "Unused pages are retired",
+          body: "Pages nobody visits are retired with your sign-off, so you don’t pay to move them.",
+          art: "pages-retired",
+          span: "wide",
+          cover: 320,
+        },
+      ],
+    },
+    band: {
+      title: "Your old site stays live",
+      intro: "Customers use your current site until the new one passes every check.",
+      steps: [
+        {
+          title: "Rebuild on the new platform",
+          body: "We move your content, products and media across, and give every old link a new home.",
+        },
+        {
+          title: "Test it in a preview",
+          body: "You try forms, checkout and publishing in a working preview before anything switches.",
+        },
+        {
+          title: "Switch over, then check",
+          body: "We agree a rollback plan where the setup allows, then check redirects, forms and analytics.",
+        },
+      ],
+      art: "switch-over",
+    },
+    iconCards: {
+      title: "You might not need a new platform",
+      intro: "Some problems can be fixed where you are. We’ll tell you which on the first call.",
+      cards: [
+        {
+          icon: "note-pencil",
+          title: "Editing is the only problem",
+          body: "We’ll check whether it can be fixed on your current platform first.",
+        },
+        {
+          icon: "browser",
+          title: "The design is the only problem",
+          body: "Then a redesign may be all you need.",
+        },
+        {
+          icon: "hard-drives",
+          title: "Hosting is the only problem",
+          body: "Then you need new hosting, not a migration. We’ll say so first.",
+        },
+      ],
+    },
+    faqs: [
       {
-        heading: "Who it’s for",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "For businesses whose platform has become the constraint: publishing is harder than it should be, or a workflow or integration you rely on doesn’t fit. If editing is the only problem, we’ll check whether it can be fixed where you are first.",
-          },
-        ],
+        q: "What does a migration cost, and how long does it take?",
+        a: "Every migration gets a fixed quote once we’ve mapped what you have. The timeline depends on how much content, how many products and which integrations we need to move. We agree a switch-over date before work begins.",
       },
       {
-        heading: "What we move",
-        blocks: [
-          {
-            type: "list",
-            items: [
-              "Content, products and media, with an inventory of what can move and what can be retired.",
-              "Important links, with a redirect map that shows where old links should land if URLs change.",
-              "Day-to-day workflows, like publishing a page, sending a quote request or completing checkout.",
-            ],
-          },
-        ],
+        q: "Does a migration mean redesigning everything?",
+        a: "Not necessarily. We can move your design across as it is, tidy it up on the way or redesign it. We agree which before quoting.",
       },
       {
-        heading: "Keeping what works",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "A platform move doesn’t have to mean a redesign. We keep the parts that serve you well wherever the new platform allows. Some data or integrations may not transfer directly, and search rankings can fluctuate after URL changes. If you only need new hosting, we won’t scope a platform rebuild.",
-          },
-        ],
+        q: "Will we lose our search rankings?",
+        a: "Usually not, if every important old link redirects to its new home. Rankings can wobble for a while after URLs change, so we check redirects, forms and analytics before and after the switch.",
       },
       {
-        heading: "How a move runs",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "Every move is planned around the things your business can’t afford to lose. It runs in three stages:",
-          },
-          {
-            type: "list",
-            items: [
-              "Map what you have: we inventory the content, products and media that can move, and agree where old links should land if URLs change.",
-              "Test before switching: you try the things your business depends on in a working preview, from publishing a page to completing checkout.",
-              "Launch with a fallback: we agree what would make us pause or roll back where the setup allows, then check that redirects, forms, analytics and customer journeys still work.",
-            ],
-          },
-        ],
+        q: "Can you move our products, orders and members too?",
+        a: "We can usually move products, content and media. Order history, customer and member accounts, and some integrations depend on what both platforms support, so we agree what we move, rebuild or retire first.",
       },
     ],
-    cta: {
-      title: "What’s forcing\nthe move?",
-      lead: "Send your URL, current platform and the one workflow or integration you can’t lose.",
-      label: "Plan a migration",
-    },
+    cta: "Plan a migration",
   },
   {
     slug: "site-care",
     title: "Site Care",
-    summary: "Ongoing updates, fixes and small improvements, even if someone else built your site.",
+    metaTitle: "Website maintenance and site care",
     description:
-      "Ongoing site support from Three Acts: agreed updates, fixes and improvements for new builds and existing sites.",
-    intro:
-      "A price needs updating, or a contact form is sending messages to the wrong inbox. Site Care gives you a place to bring those jobs, whether we built the site or take it over.",
-    sections: [
+      "Updates, fixes and small improvements for your website, even if someone else built it. Agreed scope and cost, with no open-ended hours.",
+    summary: "Ongoing updates, fixes and small improvements, even if someone else built your site.",
+    items: ["Content and layout updates", "Fixes to forms and links", "Sites someone else built"],
+    hero: {
+      intro:
+        "Website maintenance for the small jobs that pile up, like price changes, broken forms and updates, whoever built your site.",
+      primary: "Discuss site care",
+      secondary: { label: "Book a 20-minute call", to: "call" },
+    },
+    features: {
+      title: "Small jobs that pile up",
+      intro: "A live site needs small changes every month. Care gives them somewhere to go.",
+      layout: "bento",
+      cards: [
+        {
+          title: "Your backlog",
+          body: "Jobs wait for weeks or months, because none seems worth a project.",
+          art: "backlog",
+          span: "narrow",
+          cover: 400,
+        },
+        {
+          title: "Your care log",
+          body: "Every fix is tested and logged with the date and what we checked.",
+          art: "care-log",
+          span: "wide",
+          cover: 400,
+        },
+      ],
+    },
+    band: {
+      title: "Care starts with a health check",
+      intro: "We find what’s already broken before care begins, so you start clean.",
+      steps: [
+        {
+          title: "We check the site",
+          body: "We go through forms, links, checkout, software updates and hosting, page by page.",
+        },
+        {
+          title: "We agree what to fix",
+          body: "You get a list of what we found, and we agree what to fix first, before care begins.",
+        },
+        {
+          title: "Care begins",
+          body: "We agree what’s included, what it costs and how you’ll send requests to us.",
+        },
+      ],
+      art: "health-check",
+    },
+    iconCards: {
+      title: "What happens when you send a request",
+      intro: "Tell us what needs changing and on which page.",
+      cards: [
+        {
+          icon: "chats",
+          title: "Routine requests",
+          body: "We make the fix, test it and tell you what we changed.",
+        },
+        {
+          icon: "lifebuoy",
+          title: "Urgent requests",
+          body: "A broken form or checkout gets fixed before any routine change.",
+        },
+        {
+          icon: "receipt",
+          title: "Bigger requests",
+          body: "If it’s more than routine care, we say so and quote it before we start.",
+        },
+      ],
+    },
+    faqs: [
       {
-        heading: "Who it’s for",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "For teams whose site mostly works but keeps collecting small jobs: a price to change, a product to add, a form that stopped reaching the right person. None of those should need a new project.",
-          },
-        ],
+        q: "What does care cost?",
+        a: "Before care starts, we agree what’s included and what it costs, so there are no open-ended hours. If something falls outside it, we quote it before doing it.",
       },
       {
-        heading: "What we take on",
-        blocks: [
-          {
-            type: "list",
-            items: [
-              "Small content and layout updates, such as changing prices or adding a product to an existing catalogue.",
-              "Fixes to forms, links and other parts of the site you rely on.",
-              "Agreed upkeep for the tools your site runs on, when we can safely support them.",
-            ],
-          },
-          {
-            type: "paragraph",
-            text: "Major redesigns, new features and round-the-clock emergency cover aren’t part of routine care.",
-          },
-        ],
+        q: "Can you look after a site someone else built?",
+        a: "Yes, if we can support the setup and get the right access. The health check comes first, so we know the platform, hosting and existing issues before agreeing what care covers.",
       },
       {
-        heading: "Taking over an existing site",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "Someone else built your site? We can take it on if we can support the setup and get the right access. We check the platform, hosting and existing issues first, then tell you what we’d need to sort out before taking it on.",
-          },
-        ],
+        q: "What counts as routine care?",
+        a: "Small content and layout updates, fixes to forms and links, and agreed upkeep for the tools your site runs on. Major redesigns, new features and round-the-clock emergency cover aren’t included.",
       },
       {
-        heading: "How a request runs",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "We agree what’s included, how to send requests and what to expect before work begins. Then each request runs in three steps:",
-          },
-          {
-            type: "list",
-            items: [
-              "Tell us what needs to change: where it’s happening and what should happen instead, like the inbox your form messages should reach.",
-              "We make the fix: if it’s in scope, we make the change and test it, for example by sending a test enquiry.",
-              "You hear what changed: we tell you what we changed and what we checked.",
-            ],
-          },
-        ],
+        q: "How quickly do you handle a request?",
+        a: "[Owner to answer.]",
       },
     ],
-    cta: {
-      title: "What would you like\noff your plate?",
-      lead: "Send your site and an example of a change or fix you keep putting off.",
-      label: "Discuss site care",
-    },
+    cta: "Discuss site care",
   },
   {
     slug: "search-visibility",
     title: "Search Visibility",
+    metaTitle: "SEO and AEO for websites",
+    description:
+      "Help buyers find the pages that matter in search and AI tools: technical SEO, clearer answers and answer engine optimisation (AEO).",
     summary:
       "Help buyers find the pages that matter in search and AI tools, and track the visits and enquiries that follow.",
-    description:
-      "Improve how people find your business in search and AI answers with technical SEO, clearer content and useful measurement.",
-    intro:
-      "Be easier to find when buyers are ready to act, in search and in AI tools, starting with the questions they ask and the pages that should answer them.",
-    sections: [
+    items: ["Technical SEO fixes", "Clearer answers for buyers", "Visibility in AI tools (AEO)"],
+    hero: {
+      intro:
+        "SEO and answer engine optimisation (AEO) that help buyers find the right page in Google, ChatGPT and other AI tools.",
+      primary: "Discuss search visibility",
+      secondary: { label: "Book a 20-minute call", to: "call" },
+    },
+    features: {
+      title: "Buyers don’t search in your words",
+      intro: "They type “replacement parts”. Your page says “spares”. We close gaps like that in three ways.",
+      layout: "bento",
+      cards: [
+        {
+          title: "Found by search",
+          body: "Fix what hides pages from search, like broken links or a page blocked by accident.",
+          art: "search-results",
+          span: "narrow",
+          cover: 240,
+        },
+        {
+          title: "Answers buyers want",
+          body: "Add what buyers look for, like compatible models, delivery areas or lead times.",
+          art: "buyer-answers",
+          span: "narrow",
+          cover: 240,
+        },
+        {
+          title: "Answers AI tools can quote",
+          body: "Clear, self-contained answers to real buyer questions, so AI tools like ChatGPT can find and quote them.",
+          art: "ai-answer",
+          span: "tall",
+          cover: 584,
+        },
+      ],
+    },
+    band: {
+      title: "Measured against where you started",
+      intro: "We start with pages that already get visits, and measure every change.",
+      steps: [
+        {
+          title: "Find the gaps",
+          body: "We look at the words buyers use, where you rank for them and which pages get visits.",
+        },
+        {
+          title: "Fix the pages",
+          body: "We fix what hides those pages and add the answers buyers are looking for.",
+        },
+        {
+          title: "Measure the change",
+          body: "We compare impressions, visits and, where tracked, enquiries against the baseline.",
+        },
+      ],
+      art: "title-change",
+    },
+    iconCards: {
+      title: "Search basics in every service",
+      intro: "If we build, migrate or look after your site, you won’t start from zero.",
+      cards: [
+        {
+          icon: "rocket-launch",
+          title: "Building a new site",
+          body: "Every build includes basic search setup. Search Visibility goes deeper.",
+        },
+        {
+          icon: "signpost",
+          title: "Migrating to a new platform",
+          body: "We redirect every important old link and check it after the switch-over.",
+        },
+        {
+          icon: "wrench",
+          title: "Looking after your site",
+          body: "Site Care fixes broken links, which can stop search finding your pages.",
+        },
+      ],
+    },
+    faqs: [
       {
-        heading: "Who it’s for",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "For businesses whose buyers can’t find the pages that answer their questions, even though the products or services are there. Every new build includes basic search setup; this service goes deeper and can continue as ongoing improvement.",
-          },
-        ],
+        q: "What does search work cost?",
+        a: "Search work starts with a fixed-scope review of the pages that matter and a ranked list of fixes. You choose what we change first, and it can continue as ongoing work once there’s a baseline.",
       },
       {
-        heading: "What we work on",
-        blocks: [
-          {
-            type: "list",
-            items: [
-              "Priority pages that search engines can find and index, without broken links or important pages accidentally hidden from search.",
-              "Clearer answers to the details buyers look for, such as compatible models, delivery areas or how to request a quote.",
-              "Answer engine optimisation (AEO): clear, well-supported answers that AI tools can find and use, as well as traditional search.",
-            ],
-          },
-        ],
+        q: "What is answer engine optimisation (AEO)?",
+        a: "Answer engine optimisation (AEO) is making your pages easy for AI tools like ChatGPT, Perplexity and Google’s AI answers to find, understand and quote. It comes down to clear answers to real buyer questions, well-structured pages and the technical basics search already needs.",
       },
       {
-        heading: "Where we start",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "Someone searches for “replacement parts for this model.” Your catalogue carries them, but the page only says “spares.” We start with gaps like that: a real buyer question, a page that should answer it and one useful change to make first.",
-          },
-        ],
-      },
-      {
-        heading: "How the work runs",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "The work is planned around the pages that matter to your business. It runs in three stages:",
-          },
-          {
-            type: "list",
-            items: [
-              "Find the gaps: you get a ranked list of fixes for the pages that matter and an agreed scope for what we’ll change first.",
-              "Make the changes: we fix what keeps priority pages from being found and add the answers buyers are looking for.",
-              "Measure against a baseline: we compare search impressions, visits and, where tracking is in place, enquiries or sales.",
-            ],
-          },
-          {
-            type: "paragraph",
-            text: "We don’t guarantee rankings or appearances in AI answers. Spot checks in AI answers are snapshots, not proof of consistent visibility.",
-          },
-        ],
+        q: "Do you guarantee rankings?",
+        a: "No, nobody can honestly guarantee rankings or appearances in AI answers. We improve what makes your pages findable and measure the change against a baseline. Spot checks in AI answers are snapshots, not proof.",
       },
     ],
-    cta: {
-      title: "What do you wish\ncustomers found you for?",
-      lead: "Send your URL and one product or service you want more of the right customers to discover.",
-      label: "Discuss search visibility",
-    },
+    cta: "Discuss search visibility",
   },
 ];
 
 /** The enquiry form's topic chips: the four service titles (Figma Form/Topic chip ×4). */
 export const enquiryTopics = services.map(({ title }) => title);
+
+/** Answers still waiting on Craig ("[Owner to answer.]"): shown as drawn, never put in structured data. */
+export const isPlaceholder = (text: string) => text.trimStart().startsWith("[");
+
+/**
+ * Every service-page FAQ question. Notes 5.2: each question is marked up once
+ * across the site, on its service page, so the FAQ page's FAQPage JSON-LD can
+ * leave these out.
+ */
+export const serviceFaqQuestions: ReadonlySet<string> = new Set(services.flatMap(({ faqs }) => faqs.map(({ q }) => q)));

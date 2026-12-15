@@ -1,0 +1,46 @@
+---
+/** Figma PM "Card — Pages nobody uses" art (Retired posts), 755.2 × 320. */
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import tick from "../../../assets/services/art/tick-accent.svg";
+
+const bar = "rounded-xs bg-surface-strong";
+// Figma layer order: 2018, 2019, empty slot, 2017, then the set-aside post on top.
+const posts = [
+  { label: "2018", left: 122, top: 62 },
+  { label: "2019", left: 254, top: 62 },
+  { label: "2017", left: 518, top: 62 },
+  { label: "0 visits", left: 386, top: 114, faded: true },
+];
+const u = (n: number) => `calc(${n} * var(--spacing))`;
+---
+
+<ArtCanvas w={755.2} h={320}>
+  <ArtBackdrop grids={[[-262.75, -0.5]]} fade={[140, 140, 64, 80]} />
+  <div class="absolute -top-0.5 left-0 h-320 w-755">
+    <span class="absolute top-62 left-386 h-118 w-116 rounded-xs border border-dashed border-line-default"></span>
+    {
+      posts.map(({ label, left, top, faded }) => (
+        <div
+          class:list={["absolute flex w-116 flex-col gap-7 overflow-clip rounded-xs border border-line bg-surface p-8", faded && "opacity-40"]}
+          style={`left: ${u(left)}; top: ${u(top)}`}
+        >
+          <span class="h-46 w-full rounded-xs border border-line bg-surface-subtle" />
+          <span class="font-mono text-[8em] leading-10 whitespace-nowrap text-[#9e9ea0]">{label}</span>
+          <span class="flex flex-col gap-4 overflow-clip">
+            <span class:list={[bar, "h-5 w-84"]} />
+            <span class:list={[bar, "h-5 w-58"]} />
+          </span>
+          <span class="flex flex-col gap-3 overflow-clip">
+            <span class:list={[bar, "h-3 w-92"]} />
+            <span class:list={[bar, "h-3 w-70"]} />
+          </span>
+        </div>
+      ))
+    }
+    <span class="absolute top-242 left-355 flex items-center gap-5 overflow-clip rounded-xs border border-accent bg-accent-subtle px-8 py-3">
+      <img src={tick.src} alt="" class="size-10" />
+      <span class="font-mono text-[9em] leading-11 whitespace-nowrap text-fg">Retired, with your sign-off</span>
+    </span>
+  </div>
+</ArtCanvas>

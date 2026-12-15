@@ -7,13 +7,13 @@ import dmGradeCards from "../assets/work/designing-minds-grade-cards.webp";
 import dmBundleCard from "../assets/work/designing-minds-bundle-card.webp";
 import dmDownload from "../assets/work/designing-minds-download.webp";
 import dmBrand from "../assets/work/designing-minds-brand.webp";
-import dmPreview from "../assets/work/designing-minds-preview.webp";
-import dmStorePreview from "../assets/work/designing-minds-preview-store.webp";
+import dmPreview from "../assets/work/designing-minds-preview.png";
+import dmStorePreview from "../assets/work/designing-minds-preview-store.png";
 import rjGallery from "../assets/work/richard-james-gallery.png";
 import rjWork from "../assets/work/richard-james.png";
 import rjMobile from "../assets/work/richard-james-mobile-framed.png";
-import rjPreview from "../assets/work/richard-james-preview.webp";
-import rjDetailPreview from "../assets/work/richard-james-preview-detail.webp";
+import rjPreview from "../assets/work/richard-james-preview.png";
+import rjDetailPreview from "../assets/work/richard-james-preview-detail.png";
 import pfApproval from "../assets/work/preflight-approval.webp";
 import pfProject from "../assets/work/preflight-project.webp";
 import pfAgentList from "../assets/work/preflight-agent-list.webp";
@@ -22,8 +22,12 @@ import pfQuestion from "../assets/work/preflight-question.webp";
 import pfGoal from "../assets/work/preflight-goal.webp";
 import pfProjectDetails from "../assets/work/preflight-project-details.webp";
 import pfMascots from "../assets/work/preflight-mascots.webp";
-import pfPreview from "../assets/work/preflight-preview.webp";
-import pfWorkspacePreview from "../assets/work/preflight-preview-workspace.webp";
+import pfPreview from "../assets/work/preflight-preview.png";
+import pfWorkspacePreview from "../assets/work/preflight-preview-workspace.png";
+import bhEditor from "../assets/work/brand-house-editor.png";
+import bhLaptop from "../assets/work/brand-house-laptop.png";
+import bhOnboarding from "../assets/work/brand-house-onboarding.png";
+import artworkPlaceholder from "../assets/work/artwork-placeholder.png";
 
 /** A real project image, shown in a Media/Artwork frame (object-fit: cover). */
 export type ProjectMedia = { image: ImageMetadata; alt: string; position?: string };
@@ -40,23 +44,34 @@ export type GalleryRow =
 type CaseStudy = {
   slug: string;
   title: string;
-  /** Few words under the title on the Work index (Card/Portfolio body). */
+  /** The line under the title on the Work index (Card/Portfolio Variant2 body). */
   line: string;
-  /** One-line intro under the case-study title; also the page description. */
+  /** Intro under the case-study title (Figma Hero 587:3829); also the page description. */
   summary: string;
-  /** The project's own brief, the centred paragraph under the hero artwork. */
+  /** The project's own brief, in columns 3–5 of The brief row (587:4088). */
   brief: string;
-  /** The case-study hero artwork. */
+  /** The case-study hero artwork, shown in Figma's 2/1 cover slot. */
   cover: ProjectMedia;
   /** The lead artwork on Home and in the Work strip. */
   preview: ProjectMedia;
-  /** Object position for the cover in the case-study hero. */
+  /** Object position for `cover` in the case-study hero. */
   heroPosition?: string;
-  /** Further artwork after `preview` in the Work index strip. */
+  /** Further covers after `preview` in the Work index strip (Figma 584:3866). */
   strip: readonly ProjectMedia[];
+  /**
+   * "What we built" images. The page fills Figma's fixed slots (pair, full,
+   * full, pair, full) with these rows in order, a pair into a pair slot and a
+   * full into a full slot, at the slot's ratio; slots left over show Figma's
+   * placeholder.
+   */
   gallery: readonly GalleryRow[];
+  /** The Link/Text under the brief, for projects with a public site. */
   link?: { href: string; label: string };
 };
+
+// The empty Media/Artwork slot drawn as the third Work strip cover (Figma's
+// image placeholder). Decorative, so no alt text.
+const placeholder: ProjectMedia = { image: artworkPlaceholder, alt: "" };
 
 // Case-study tiles from each project's Figma file: full tiles are 16/9 and
 // pairs 9/10, so the gallery shows them uncropped. Strip covers (3/2) use
@@ -89,11 +104,23 @@ const pf = {
   mascots: { image: pfMascots, alt: "Six Preflight agent mascots in different shapes and colours" },
 } satisfies Record<string, ProjectMedia>;
 
+// Declared before `caseStudies`, whose Brand House entry spreads it in.
+/** Brand House's list/card fields (Figma Work 584:3866), spread into its case-study entry. */
+export const brandHouseCard = {
+  title: "Brand House",
+  line: "Teach your agent how your brand kooks",
+  preview: { image: bhEditor, alt: "Brand House’s Colour page in the editor, with the share dialog open beside it" },
+  strip: [
+    { image: bhLaptop, alt: "Brand House on a laptop, showing the welcome page of a brand guide" },
+    { image: bhOnboarding, alt: "Setting up a brand in Brand House: who it is for, with a preview of the brand guidelines beside it" },
+  ],
+} satisfies Omit<ProjectCard, "slug" | "href">;
+
 export const caseStudies: readonly CaseStudy[] = [
   {
     slug: "designing-minds",
     title: "Designing Minds",
-    line: "CAPS-aligned learning resources",
+    line: "An online shop for CAPS-aligned learning resources, Grades 3 to 7",
     summary: "An online shop of printable tests and summaries for Grades 3 to 7.",
     brief: "Designing Minds sells printable tests and summaries for South African learners. A parent shopping for a specific grade, subject or term needs a direct route to the right resource, then a clear way to get the files they bought.",
     cover: dm.shelf,
@@ -101,7 +128,7 @@ export const caseStudies: readonly CaseStudy[] = [
     heroPosition: "center 70%",
     strip: [
       { image: dmStorePreview, alt: "Designing Minds storefront and catalogue shown against the same illustrated landscape" },
-      dm.home, dm.bundleCard, dm.download,
+      placeholder,
     ],
     gallery: [
       { layout: "pair", items: [dm.practiceBooks, dm.termCovers] },
@@ -115,7 +142,7 @@ export const caseStudies: readonly CaseStudy[] = [
   {
     slug: "richard-james",
     title: "Richard James",
-    line: "Artist portfolio and custom CMS",
+    line: "A cinematic artist portfolio with a custom CMS",
     summary: "A cinematic artist portfolio with a chronological gallery and a custom CMS.",
     brief: "An artist’s site has to do two jobs. Visitors need enough context to move through the work without the interface getting in the way. Editors need a practical way to add work as the portfolio grows.",
     cover: rj.gallery,
@@ -123,17 +150,18 @@ export const caseStudies: readonly CaseStudy[] = [
     heroPosition: "50% 30%",
     strip: [
       { image: rjDetailPreview, alt: "A detail from the Richard James artist portfolio displayed on a desktop monitor" },
-      rj.work, rj.mobile,
+      placeholder,
     ],
     gallery: [
       { layout: "full", ratio: "8/5", item: rj.work },
       { layout: "full", ratio: "8/5", item: rj.mobile },
     ],
+    link: { href: "https://www.richardjamesart.com", label: "Visit the site" },
   },
   {
     slug: "preflight",
     title: "Preflight",
-    line: "Desktop workspace for AI agents",
+    line: "A desktop workspace where AI agents ask before making changes",
     summary: "A desktop workspace where agents research projects and ask before making changes.",
     brief: "Research and decisions are hard to follow if they disappear into a chat. Preflight needed a place for agents to keep working across sessions while giving people a clear point to review proposed changes.",
     cover: pf.approval,
@@ -141,7 +169,7 @@ export const caseStudies: readonly CaseStudy[] = [
     heroPosition: "center 30%",
     strip: [
       { image: pfWorkspacePreview, alt: "Preflight’s desktop workspace showing the agent list and project views" },
-      pf.project, pf.question, pf.mascots,
+      placeholder,
     ],
     gallery: [
       { layout: "pair", items: [pf.agentList, pf.newAgent] },
@@ -151,6 +179,34 @@ export const caseStudies: readonly CaseStudy[] = [
       { layout: "full", ratio: "16/9", item: pf.mascots },
     ],
   },
+  {
+    slug: "brand-house",
+    ...brandHouseCard,
+    summary: "A workspace where studios write brand guidelines and share them as a live guide.",
+    brief: "Brand guidelines usually go out as a PDF that’s out of date by the next campaign. Brand House needed one place to write a guide chapter by chapter, name each version and share it with clients and AI agents.",
+    // No case-study images in the repo yet (the card's covers are its only ones),
+    // so every slot shows Figma's placeholder.
+    cover: placeholder,
+    gallery: [],
+  },
 ];
 
-export const caseHref = (slug: string) => `/work/${slug}`;
+/**
+ * A card on the Work index (Card/Portfolio Variant2) or Home (Default).
+ * `href` links the card to its case study; cards Figma still draws with a
+ * disabled "Coming soon" button have none.
+ */
+export type ProjectCard = Pick<CaseStudy, "slug" | "title" | "line" | "preview" | "strip"> & { href?: string };
+
+/** Cards the Work frame shows as "Coming soon" (Button/Standard Disabled): not linked. */
+const comingSoon = new Set(["brand-house"]);
+
+/** Figma Work › Projects (584:3866), in `caseStudies` order. */
+export const projects: readonly ProjectCard[] = caseStudies.map(({ slug, title, line, preview, strip }) => ({
+  slug,
+  title,
+  line,
+  preview,
+  strip,
+  href: comingSoon.has(slug) ? undefined : `/work/${slug}`,
+}));

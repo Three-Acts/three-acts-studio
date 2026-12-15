@@ -1,12 +1,14 @@
 ---
 /**
- * Figma "Policy — /privacy" (433:1946), shared by Privacy, Terms, Cookies and
- * Accessibility. No hero surface: a Stacked Section/Heading (H2 title as the page
- * h1, Body-lg intro) with the title at y 164 and a separately padded policy section.
- * Each row is a <PolicySection>: title in columns 1–2, copy in columns 3–5 under a
- * hairline, 64px between rows.
+ * Figma "Policy" (433:1946), the template for Privacy, Terms, Accessibility and
+ * Cookies; each page keeps its own copy. No hero surface: a Stacked page heading
+ * (H1, Body-lg intro) straight under the header (623:5618, 96 top, no bottom
+ * padding), then one row per <PolicySection> (593:4032, 926:7158…). Each row is
+ * its own Section/Layout in Figma with 96 below it, so rows sit 96 apart and the
+ * first starts 96 under the intro.
  *
- * `title` keeps its designed full stop on the page; the document <title> drops it.
+ * As drawn, the first row's title has no top padding (it lines up with the
+ * hairline), while every later title sits 24 down, level with its copy.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../site/Header.astro";
@@ -22,15 +24,15 @@ interface Props {
 const { title, intro } = Astro.props;
 ---
 
-<BaseLayout title={title.replace(/\.$/, "")} description={intro}>
+<BaseLayout title={title} description={intro}>
   <Header />
   <main id="main">
-    <Section labelledby="policy-title">
-      <SectionHeading id="policy-title" level={1} title={title} intro={intro} introSize="body-lg" />
+    <Section pad="top" labelledby="policy-title">
+      <SectionHeading id="policy-title" level={1} size="h1" title={title} intro={intro} introSize="body-lg" />
     </Section>
-    <Section containerClass="flex flex-col gap-12 xl:gap-16">
+    <Section containerClass="flex flex-col gap-(--section-relaxed) lg:[&>section:first-child>*:first-child]:pt-0">
       <slot />
     </Section>
   </main>
-  <Footer showCta />
+  <Footer />
 </BaseLayout>

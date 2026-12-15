@@ -83,10 +83,10 @@ const primaryAttrs = opensDialog
         </h2>
         <p class:list={["text-body", variant === "footer" ? "max-w-[365px] text-[#9e9ea0]" : "max-w-[520px] max-xl:text-balance text-neutral-700"]}>{lead}</p>
         <div class:list={["flex flex-wrap items-center gap-y-4", variant === "footer" ? "gap-x-3 pt-2" : "gap-x-6 pt-4"]}>
-          <Button href={primary.href} size="lg" {...primaryAttrs}>{primary.label}</Button>
+          <Button href={primary.href} {...primaryAttrs}>{primary.label}</Button>
           {
             email && (
-              <Button href={`mailto:${site.email}`} variant="secondary" size="lg" data-enquiry-email={email.source}>
+              <Button href={`mailto:${site.email}`} variant="secondary" data-enquiry-email={email.source}>
                 {email.label ?? "Email us"}
               </Button>
             )

@@ -1,0 +1,47 @@
+---
+/**
+ * A fixed-size Figma illustration that scales down with its container.
+ *
+ * The canvas is `w` × `h` Figma pixels. Inside it Tailwind's `--spacing` is
+ * redefined as one Figma pixel, capped at 1px and shrunk to fit the stage
+ * width, so spacing utilities read as Figma coordinates (`left-104` = x 104)
+ * and the whole picture scales as one. Text sizes use `em` (the canvas font
+ * size is one Figma pixel), so `text-[8em]` is 8px at full size.
+ *
+ * At the Figma width (1440 layouts) the canvas is exactly `w` wide; narrower
+ * containers scale it down; wider ones centre it at its natural size.
+ * Decorative: hidden from assistive tech.
+ */
+interface Props {
+  w: number;
+  h: number;
+  class?: string;
+}
+
+const { w, h, class: className } = Astro.props;
+---
+
+<div class:list={["art-stage", className]} style={`--art-w: ${w}; --art-h: ${h}`} aria-hidden="true">
+  <div class="art-canvas">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .art-stage {
+    container-type: inline-size;
+    width: 100%;
+    pointer-events: none;
+    user-select: none;
+  }
+  .art-canvas {
+    --spacing: min(1px, 100cqw / var(--art-w));
+    position: relative;
+    width: calc(var(--art-w) * var(--spacing));
+    height: calc(var(--art-h) * var(--spacing));
+    margin-inline: auto;
+    overflow: clip;
+    font-size: var(--spacing);
+    line-height: normal;
+  }
+</style>

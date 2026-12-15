@@ -1,43 +1,46 @@
 ---
 /**
- * Figma Home › "Work we’re proud of." (453:3586). Section/Heading (Intro right),
- * then Card/Portfolio (Default) two-up, 8px column and 24px row gaps, 48px below.
+ * Figma Home › Selected work (453:3586). Section/Heading (Intro right), then
+ * Card/Portfolio (Default) two-up, 8 column and 24 row gaps, 48 below.
  *
- * Cover, title and link come from work.ts; each card's few words are the
- * Home frame's own copy (shorter than the case-study summaries).
+ * The cards come from `projects` in src/data/work.ts (title, 3/2 preview,
+ * link, and "Coming soon" for a project the frame leaves unlinked), so Home
+ * and Work stay one list. Only the one-line summaries are Home's own: the Home
+ * frame words them differently from the Work frame.
  */
 import Section from "../ui/Section.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
 import PortfolioCard from "../ui/PortfolioCard.astro";
-import { caseStudies, caseHref } from "../../data/work";
+import { projects } from "../../data/work";
 
-const lines: { slug: string; summary: string }[] = [
-  { slug: "designing-minds", summary: "CAPS-aligned learning resources" },
-  { slug: "richard-james", summary: "Artist portfolio" },
-  {
-    slug: "preflight",
-    summary: "A desktop workspace where agents research projects, keep a dated journal and request approval before making changes.",
-  },
-];
-
-const cards = lines.flatMap(({ slug, summary }) => {
-  const study = caseStudies.find((c) => c.slug === slug);
-  return study ? [{ ...study, summary }] : [];
-});
+// Home frame copy, verbatim ("kooks" is in the frame; see the Home notes).
+const homeSummaries: Record<string, string> = {
+  "designing-minds": "Online shop for CAPS-aligned learning resources",
+  "richard-james": "Artist portfolio with a custom CMS",
+  preflight: "Desktop workspace for AI agents",
+  "brand-house": "Teach your agent how your brand kooks",
+};
 ---
 
 <Section id="work" labelledby="work-title">
   <SectionHeading
     layout="intro-right"
     id="work-title"
-    title="Work we’re proud of."
-    intro="Recent work across an AI product, an online store and an artist’s portfolio. Each one designed and built end to end."
+    title="Selected work"
+    intro="An online store, an artist’s portfolio and a workspace for AI agents. Each one designed and built end to end."
   />
 
   <div class="grid grid-cols-1 gap-x-2 gap-y-6 pt-12 md:grid-cols-2">
     {
-      cards.map((card) => (
-        <PortfolioCard href={caseHref(card.slug)} actionLabel="View case study" title={card.title} summary={card.summary} media={[card.preview]} />
+      projects.map((project) => (
+        <PortfolioCard
+          title={project.title}
+          summary={homeSummaries[project.slug] ?? project.line}
+          href={project.href}
+          actionLabel={project.href ? "View case study" : undefined}
+          comingSoon={!project.href}
+          media={[project.preview]}
+        />
       ))
     }
   </div>

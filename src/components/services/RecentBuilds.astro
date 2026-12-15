@@ -1,0 +1,28 @@
+---
+/**
+ * Figma "Recent builds", the same on all four service pages: a stacked
+ * Section/Heading, then 48 below it two Card/Portfolio, 628 wide with an 8px
+ * gap (24 apart when they stack below 1024). Each card links to its case study.
+ */
+import Section from "../ui/Section.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import PortfolioCard from "../ui/PortfolioCard.astro";
+import { caseStudies } from "../../data/work";
+
+const id = "recent-builds-title";
+// Card lines as Figma draws them on the service pages.
+const builds = [
+  { slug: "designing-minds", line: "Online shop for CAPS-aligned learning resources" },
+  { slug: "richard-james", line: "Artist portfolio with a custom CMS" },
+].map(({ slug, line }) => {
+  const study = caseStudies.find((item) => item.slug === slug)!;
+  return { title: study.title, line, href: `/work/${slug}`, preview: study.preview };
+});
+---
+
+<Section labelledby={id}>
+  <SectionHeading id={id} title="Recent builds" intro="Projects we took from the first call to launch." titleClass="xl:text-wrap!" introClass="xl:text-wrap!" />
+  <div class="grid grid-cols-1 gap-x-2 gap-y-6 pt-12 md:grid-cols-2">
+    {builds.map((build) => <PortfolioCard title={build.title} summary={build.line} href={build.href} media={[build.preview]} />)}
+  </div>
+</Section>

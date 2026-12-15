@@ -1,7 +1,8 @@
 ---
 /**
- * Home — Figma frame 433:1336. The studio overview follows the hero, before
- * services, selected work, process, proof, FAQ and the final enquiry CTA.
+ * Home — Figma frame 433:1336: Hero, Purpose, Showreel, Services, Selected
+ * work, Process, Results and FAQ, then the shared footer (its CTA band is the
+ * page's closing call to action). No FAQPage JSON-LD on Home.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
@@ -10,60 +11,40 @@ import EnquiryDialog from "../components/site/EnquiryDialog";
 
 import Section from "../components/ui/Section.astro";
 import FaqGroup from "../components/ui/FaqGroup.astro";
-import CtaPanel from "../components/ui/CtaPanel.astro";
 
 import Hero from "../components/home/Hero.astro";
-import StudioOverview from "../components/home/StudioOverview.astro";
+import Purpose from "../components/home/Purpose.astro";
+import Showreel from "../components/home/Showreel.astro";
 import Services from "../components/home/Services.astro";
-import Statement from "../components/home/Statement.astro";
 import Work from "../components/home/Work.astro";
 import Process from "../components/home/Process.astro";
-import Proof from "../components/home/Proof.astro";
+import Results from "../components/home/Results.astro";
 
 import { site } from "../data/site";
 import { homeFaqs } from "../data/faq";
 import { enquiryTopics } from "../data/services";
-
-// Lists exactly the questions shown in the FAQ section below.
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: homeFaqs.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
 ---
 
-<BaseLayout schema={[faqSchema]}>
+<BaseLayout
+  title="Web design and development studio"
+  description="Three Acts designs and builds websites and online stores your team can run on its own, plus platform moves, site care and search visibility."
+>
   <Header />
   <main id="main">
     <Hero />
-    <StudioOverview />
+    <Purpose />
+    <Showreel />
     <Services />
-    <Statement />
     <Work />
     <Process
-      title="Three acts. One shared ambition."
-      intro="A simple shape, not a rigid process. Strategy, design and development work as one team, mostly async."
+      title="Launch day isn’t the ending"
+      intro="Every project moves through three parts. The last one keeps going after your site goes live."
     />
-    <Proof />
+    <Results />
 
     <Section id="faq" labelledby="faq-title">
-      <FaqGroup id="faq-title" title="Before we begin." items={homeFaqs} open={[0]} />
+      <FaqGroup id="faq-title" title="Before we begin" items={homeFaqs} open={[0]} />
     </Section>
-
-    <CtaPanel
-      variant="footer"
-      primary={{
-        label: "Start a project",
-        href: "/contact?from=final-cta#enquiry",
-        source: "final-cta",
-        attrs: { "data-enquiry": true },
-      }}
-      email={{ source: "final-cta" }}
-    />
   </main>
   <Footer />
   <EnquiryDialog client:load email={site.email} endpoint={site.enquiryEndpoint} topics={enquiryTopics} />

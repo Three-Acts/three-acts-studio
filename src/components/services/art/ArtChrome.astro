@@ -1,0 +1,21 @@
+---
+/**
+ * Window chrome shared by the light picture-card windows: a hairline 20 below
+ * the top edge, three 4px dots and an optional Geist Mono 8px label. Place it
+ * first inside a bordered, overflow-clipped window; coordinates are the
+ * window's padding box, as in Figma.
+ */
+import dot from "../../../assets/services/art/dot.svg";
+
+interface Props {
+  /** Width of the window (the chrome line spans it). */
+  w: number;
+  label?: string;
+}
+
+const { w, label } = Astro.props;
+---
+
+<span class="absolute -left-1 top-19 h-px bg-line" style={`width: calc(${w} * var(--spacing))`}></span>
+{[7, 15, 23].map((x) => <img src={dot.src} alt="" class="absolute top-7 size-4" style={`left: calc(${x} * var(--spacing))`} />)}
+{label && <span class="absolute top-4 left-39 font-mono text-[8em] whitespace-nowrap text-fg-muted">{label}</span>}

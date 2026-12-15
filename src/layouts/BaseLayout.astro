@@ -23,7 +23,7 @@ const {
   schema = [],
 } = Astro.props;
 
-const fullTitle = title ? `${title} · ${site.name}` : `${site.name} — ${site.tagline}`;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).toString();
 const ogImageUrl = new URL(ogImage, Astro.site ?? site.url).toString();
 
@@ -74,7 +74,16 @@ const organization = {
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-canvas focus:px-4 focus:py-2 focus:text-label focus:shadow-xs"
       >Skip to content</a
     >
-    <slot />
+    <!-- GSAP ScrollSmoother eases the page inside these (src/lib/smooth-scroll.ts). Fixed
+         layers (cookie banner, enquiry overlay, skip link) stay outside them. -->
+    <div id="smooth-wrapper">
+      <div id="smooth-content">
+        <slot />
+      </div>
+    </div>
     <Analytics noindex={noindex} />
+    <script>
+      import "../lib/smooth-scroll";
+    </script>
   </body>
 </html>

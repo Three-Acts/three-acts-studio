@@ -1,0 +1,57 @@
+---
+/** Figma PM "Card — Forms and checkout" art (Checkout form), 500.8 × 320. */
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import MiniWindow from "./MiniWindow.astro";
+import tick from "../../../assets/services/art/tick-accent.svg";
+
+const bar = "rounded-xs bg-surface-strong";
+const input = "flex h-20 w-full items-center overflow-clip rounded-xs border border-line bg-surface pl-8";
+// [label width, value width] for the two full-width fields, then the pair.
+const fields = [
+  [32, 76],
+  [26, 96],
+] as const;
+const pair = [
+  [36, 44],
+  [20, 22],
+] as const;
+---
+
+<ArtCanvas w={500.8} h={320}>
+  <ArtBackdrop grids={[[-390, -0.5]]} fade={[100, 100, 64, 80]} />
+  {
+    [false, true].map((rebuilt) => (
+      <MiniWindow label={rebuilt ? "checkout" : undefined} class:list={["w-200", rebuilt ? "top-77.5 left-171" : "top-49.5 left-131 opacity-50"]}>
+        <div class="flex w-full flex-col gap-10 overflow-clip p-14">
+          {fields.map(([l, v]) => (
+            <div class="flex w-full flex-col gap-5 overflow-clip">
+              <span class:list={[bar, "h-4"]} style={`width: calc(${l} * var(--spacing))`} />
+              <span class={input}>
+                <span class:list={[bar, "h-4"]} style={`width: calc(${v} * var(--spacing))`} />
+              </span>
+            </div>
+          ))}
+          <div class="flex w-full gap-8 overflow-clip">
+            {pair.map(([l, v]) => (
+              <div class="flex min-w-px flex-1 flex-col gap-5 overflow-clip">
+                <span class:list={[bar, "h-4"]} style={`width: calc(${l} * var(--spacing))`} />
+                <span class={input}>
+                  <span class:list={[bar, "h-4"]} style={`width: calc(${v} * var(--spacing))`} />
+                </span>
+              </div>
+            ))}
+          </div>
+          {rebuilt ? (
+            <span class="flex h-26 w-full items-center justify-center gap-5 overflow-clip rounded-xs border border-accent bg-accent-subtle">
+              <img src={tick.src} alt="" class="size-10" />
+              <span class="font-mono text-[9em] leading-11 whitespace-nowrap text-fg">Tested</span>
+            </span>
+          ) : (
+            <span class:list={[bar, "h-26 w-full"]} />
+          )}
+        </div>
+      </MiniWindow>
+    ))
+  }
+</ArtCanvas>

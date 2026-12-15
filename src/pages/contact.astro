@@ -3,384 +3,82 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
 import EnquiryDialog from "../components/site/EnquiryDialog";
-import FaqGroup from "../components/ui/FaqGroup.astro";
+import ContactArt from "../components/contact/ContactArt.astro";
+import ContactSections from "../components/contact/ContactSections.astro";
 import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
-import TextCard from "../components/ui/TextCard.astro";
-import { contactFaqs } from "../data/faq";
 import { site } from "../data/site";
 import { enquiryTopics, services } from "../data/services";
-import simpleArtGrid from "../assets/services/simple-art-grid.svg";
-import sendProjectMotif from "../assets/contact/send-project.svg";
 
-// Topic chips = enquiryTopics (the four service titles); `?service=<slug>` preselects one.
-const serviceTopics = services.map(({ slug, title }) => ({ slug, title }));
-const steps = [
-  { title: "Pick a way in", body: "Send your project through the form or email the studio directly." },
-  { title: "Talk it through", body: "Hear from the people who design and build your site. We’ll talk through what you need and where to start." },
-  { title: "Scope and timeline", body: "Agree on the scope, a fixed quote and a timeline before work begins." },
-  { title: "We begin", body: "We work through strategy, design and development together, with previews along the way." },
-];
-const expectations = [
-  { label: "Speak to the makers", detail: "Talk directly with the people who’ll design and build your site." },
-  { label: "One team", detail: "Strategy, design and development work together, from first conversation to launch." },
-  { label: "A fixed quote", detail: "Agree the scope, quote and timeline before work begins." },
-  { label: "Working previews", detail: "Review the work as it takes shape and share feedback along the way." },
-  { label: "A clear handover", detail: "Get training and notes for the updates your team needs to make." },
-  { label: "Help after launch", detail: "Site Care is available for ongoing updates, fixes and small improvements." },
-];
+// Figma Contact (806:32018) "Hero — Two ways in": two option cards on the
+// 5-column grid (3 + 2), each opening its overlay (909:3066 / 909:3508).
+const options = [
+  {
+    variant: "call",
+    href: "#book-a-call",
+    title: "Book a 20-minute call",
+    intro: "A short video call to talk through your site, your goals and what happens next.",
+  },
+  {
+    variant: "project",
+    href: "#enquiry",
+    title: "Send us your project",
+    intro: "Share a few lines or a brief, and we’ll take it from there.",
+  },
+] as const;
 ---
 
 <BaseLayout
   title="Start a project"
-  description="Tell Three Acts about a new build, a platform move, ongoing site care or search visibility."
+  description="Book a 20-minute call or send us your project, and hear back within two working days."
 >
   <Header />
-  <main id="main" data-contact-service-slugs={services.map(({ slug }) => slug).join(",")}>
-    <Section
-      labelledby="contact-title"
-      containerClass="flex flex-col gap-12"
-    >
+  <main id="main">
+    <Section labelledby="contact-title" containerClass="flex flex-col gap-12">
       <SectionHeading
         id="contact-title"
         level={1}
-        title="Start a project."
-        intro="Email the studio or send us your project. Either way, you’ll hear from the people who’d build it."
-        introSize="body-sm"
-        class="max-w-3xl"
+        size="h1"
+        title="Start a project"
+        intro="Book a call or send us your project. Either way, you’ll hear back within two working days."
+        introSize="body-lg"
       />
-
       <div role="group" aria-label="Ways to get in touch" class="grid grid-cols-1 gap-2 md:grid-cols-5">
-        <a
-          href={`mailto:${site.email}`}
-          class="group overflow-hidden rounded-sm bg-surface-subtle md:col-span-3"
-          data-enquiry-email="contact"
-        >
-          <div class="contact-art contact-art--talk" aria-hidden="true">
-            <img class="contact-art__grid" src={simpleArtGrid.src} alt="" />
-            <span class="contact-art__fade contact-art__fade--top"></span>
-            <span class="contact-art__fade contact-art__fade--bottom"></span>
-            <div class="talk-window">
-              <div class="talk-window__heading">
-                <span>Quick intro call</span>
-                <span class="talk-window__duration">20 min</span>
-              </div>
-              <div class="talk-window__date">
-                <span>Arrange a time by email</span>
-                <span aria-hidden="true">⌄</span>
-              </div>
-              <div class="talk-window__slots">
-                <span>9:00</span>
-                <span>9:30</span>
-                <span>10:00</span>
-              </div>
+        {options.map(({ variant, href, title, intro }) => (
+          <a
+            href={href}
+            aria-haspopup="dialog"
+            data-enquiry-link="contact"
+            class:list={[
+              "flex flex-col gap-1 overflow-hidden rounded-sm bg-surface-subtle pb-4",
+              variant === "call" ? "md:col-span-3" : "md:col-span-2",
+            ]}
+          >
+            <ContactArt variant={variant} />
+            <div class="flex flex-col gap-1 px-[18px]">
+              <h2 class="text-h5 text-pretty text-fg">{title}</h2>
+              <p class="max-w-[480px] text-body-sm text-pretty text-fg-muted">{intro}</p>
             </div>
-          </div>
-          <div class="flex flex-col gap-1 px-5 pb-4 sm:px-6">
-            <h2 class="text-h5 text-fg">Let’s just talk.</h2>
-            <p class="text-body-sm text-fg-muted">Email the studio directly and tell us what you’d like to build.</p>
-            <span class="mt-1 inline-flex items-center gap-2 text-label text-fg underline decoration-transparent underline-offset-4 transition group-hover:decoration-current group-focus-visible:decoration-current">
-              {site.email} <span aria-hidden="true">↗</span>
-            </span>
-          </div>
-        </a>
-
-        <a
-          href="#enquiry"
-          class="group overflow-hidden rounded-sm bg-surface-subtle md:col-span-2"
-          data-enquiry-link="contact"
-        >
-          <div class="contact-art contact-art--brief" aria-hidden="true">
-            <img class="contact-art__grid" src={simpleArtGrid.src} alt="" />
-            <span class="contact-art__fade contact-art__fade--top"></span>
-            <span class="contact-art__fade contact-art__fade--bottom"></span>
-            <div class="brief-motif">
-              <img src={sendProjectMotif.src} alt="" />
-            </div>
-          </div>
-          <div class="flex flex-col gap-1 px-5 pb-4 sm:px-6">
-            <h2 class="text-h5 text-fg">Send us your project.</h2>
-            <p class="text-body-sm text-fg-muted">Share a few lines or a brief, and we’ll take it from there.</p>
-            <span class="mt-1 inline-flex items-center gap-2 text-label text-fg underline decoration-transparent underline-offset-4 transition group-hover:decoration-current group-focus-visible:decoration-current">
-              Write a message <span aria-hidden="true">↗</span>
-            </span>
-          </div>
-        </a>
-      </div>
-    </Section>
-
-    <Section
-      id="enquiry"
-      class="contact-enquiry"
-      theme="surface"
-      labelledby="enquiry-title"
-      containerClass="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-10 lg:grid-cols-5"
-    >
-      <SectionHeading
-        id="enquiry-title"
-        level={2}
-        title="Send us your project."
-        intro="A sentence or two is enough to begin. Add a little context and we’ll pick it up from there."
-        introSize="body-sm"
-        class="lg:col-span-2 lg:pr-12"
-      />
-      <div class="min-w-0 lg:col-span-3 lg:pt-1">
-        <noscript>
-          <p class="mb-6 text-body text-fg">
-            JavaScript is off, so this form can’t send. Email us at <a href={`mailto:${site.email}`} data-enquiry-email="contact" class="underline underline-offset-4">{site.email}</a> instead.
-          </p>
-        </noscript>
-        <EnquiryDialog
-          client:load
-          inline
-          email={site.email}
-          endpoint={site.enquiryEndpoint}
-          topics={enquiryTopics}
-          serviceTopics={serviceTopics}
-        />
-      </div>
-    </Section>
-
-    <Section labelledby="contact-process-title" containerClass="flex flex-col gap-8">
-      <SectionHeading id="contact-process-title" title="How it works." />
-      <ol class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        {steps.map(({ title, body }) => (
-          <li><TextCard title={title} body={body} headingLevel={3} /></li>
+          </a>
         ))}
-      </ol>
+      </div>
+      <noscript>
+        <div id="book-a-call">
+          <p id="enquiry" class="text-body text-fg">
+            Email <a href={`mailto:${site.email}`} class="underline underline-offset-4">{site.email}</a> with
+            your preferred call time or project details.
+          </p>
+        </div>
+      </noscript>
     </Section>
-
-    <Section theme="dark" labelledby="contact-expectations-title" containerClass="flex flex-col gap-12">
-      <SectionHeading
-        id="contact-expectations-title"
-        title="Why teams choose us."
-        intro="A clear path from the first conversation through the work and what comes next."
-        layout="intro-right"
-      />
-      <table class="contact-expectations text-left" aria-labelledby="contact-expectations-title">
-        <thead>
-          <tr>
-            <th scope="col" class="text-label text-fg">What to expect</th>
-            <th scope="col" class="text-label text-fg">Three Acts</th>
-          </tr>
-        </thead>
-        <tbody>
-          {expectations.map(({ label, detail }) => (
-            <tr>
-              <th scope="row" class="text-label text-fg">{label}</th>
-              <td class="text-body-sm text-fg-muted">{detail}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Section>
-
-    <Section labelledby="contact-faq-title">
-      <FaqGroup id="contact-faq-title" title="Before you get in touch." items={contactFaqs} open={[0]} />
-    </Section>
+    <ContactSections />
   </main>
-  <script>
-    const contactPage = document.querySelector<HTMLElement>("[data-contact-service-slugs]");
-    const requestedService = new URLSearchParams(location.search).get("service");
-    const supportedServices = contactPage?.dataset.contactServiceSlugs?.split(",") ?? [];
-
-    if (requestedService && supportedServices.includes(requestedService)) {
-      document.querySelector("#enquiry")?.classList.add("contact-enquiry--open");
-    }
-  </script>
-  <Footer showCta />
+  <EnquiryDialog
+    client:load
+    email={site.email}
+    endpoint={site.enquiryEndpoint}
+    topics={enquiryTopics}
+    serviceTopics={services.map(({ slug, title }) => ({ slug, title }))}
+  />
+  <Footer cta={false} />
 </BaseLayout>
-
-<style>
-  :global(.contact-enquiry:not(:target):not(.contact-enquiry--open)) {
-    display: none;
-  }
-
-  .contact-art {
-    position: relative;
-    display: grid;
-    height: clamp(180px, 22.25vw, 320px);
-    place-items: center;
-    overflow: hidden;
-    background-color: var(--surface-subtle);
-  }
-
-  .contact-art::before,
-  .contact-art::after {
-    position: absolute;
-    z-index: 3;
-    inset-block: 0;
-    width: min(18%, 140px);
-    content: "";
-    pointer-events: none;
-  }
-
-  .contact-art::before {
-    inset-inline-start: 0;
-    background: linear-gradient(to right, var(--surface-subtle), color-mix(in srgb, var(--surface-subtle) 0%, transparent));
-  }
-
-  .contact-art::after {
-    inset-inline-end: 0;
-    background: linear-gradient(to left, var(--surface-subtle), color-mix(in srgb, var(--surface-subtle) 0%, transparent));
-  }
-
-  .contact-art__grid {
-    position: absolute;
-    z-index: 0;
-    top: 0;
-    left: 50%;
-    width: 1280px;
-    height: 320px;
-    max-width: none;
-    opacity: 0.6;
-    transform: translateX(-50%);
-  }
-
-  .contact-art__fade {
-    position: absolute;
-    z-index: 2;
-    inset-inline: 0;
-    pointer-events: none;
-  }
-
-  .contact-art__fade--top {
-    top: 0;
-    height: 64px;
-    background: linear-gradient(to bottom, var(--surface-subtle), transparent);
-  }
-
-  .contact-art__fade--bottom {
-    bottom: 0;
-    height: 80px;
-    background: linear-gradient(to top, var(--surface-subtle), transparent);
-  }
-
-  .talk-window {
-    position: relative;
-    z-index: 1;
-    width: min(64%, 360px);
-    min-height: 150px;
-    padding: 16px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 3px;
-    background: var(--surface-default);
-    box-shadow: 0 8px 28px rgb(26 26 26 / 5%);
-  }
-
-  .talk-window__heading,
-  .talk-window__date,
-  .talk-window__slots {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .talk-window__heading {
-    min-height: 30px;
-    border-bottom: 1px solid var(--border-subtle);
-    color: var(--text-primary);
-    font-size: 12px;
-    font-weight: 500;
-  }
-
-  .talk-window__duration {
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: 9px;
-  }
-
-  .talk-window__date {
-    padding-top: 12px;
-    color: var(--text-secondary);
-    font-size: 10px;
-  }
-
-  .talk-window__date span:last-child {
-    display: grid;
-    width: 20px;
-    height: 20px;
-    place-items: center;
-    border: 1px solid var(--border-subtle);
-    border-radius: 2px;
-  }
-
-  .talk-window__slots {
-    justify-content: flex-start;
-    gap: 8px;
-    padding-top: 12px;
-    color: var(--text-secondary);
-    font-size: 10px;
-  }
-
-  .talk-window__slots span {
-    padding: 5px 10px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 2px;
-    background: var(--surface-default);
-  }
-
-  .talk-window__slots span:last-child {
-    border-color: var(--accent-default);
-    background: var(--accent-default);
-    color: var(--accent-on-accent);
-  }
-
-  .brief-motif {
-    position: absolute;
-    z-index: 1;
-    top: 50%;
-    left: 50%;
-    width: 768px;
-    height: 320px;
-    transform: translate(-50%, -50%);
-  }
-
-  .brief-motif img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-  }
-
-  @media (max-width: 639px) {
-    .contact-art { height: 180px; }
-    .contact-art__grid { top: 50%; transform: translate(-50%, -50%); }
-    .contact-art__fade--top { height: 36px; }
-    .contact-art__fade--bottom { height: 44px; }
-    .talk-window { width: min(78%, 360px); padding: 12px; }
-    .brief-motif { width: 560px; height: auto; aspect-ratio: 768 / 320; }
-  }
-
-  .contact-expectations {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  .contact-expectations tr {
-    height: 59px;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-
-  .contact-expectations th {
-    width: 33.333%;
-  }
-
-  .contact-expectations th,
-  .contact-expectations td {
-    padding: 10px 16px;
-  }
-
-  .contact-expectations th:last-child,
-  .contact-expectations td {
-    background: var(--surface-subtle);
-  }
-
-  @media (max-width: 639px) {
-    .contact-expectations th,
-    .contact-expectations td {
-      padding-inline: 8px;
-    }
-  }
-
-</style>

@@ -1,12 +1,16 @@
 ---
 /**
- * The "Three acts" process section, shared by Home (Figma 559:13289) and
- * About (588:4291). Dark Section/Wrapper; Section/Heading (Intro right); then
- * three equal-width stages 48px below, separated by hairlines. The process
- * art sits in a centered frame above the heading and body.
+ * The process section: Figma Home › "Launch day isn’t the ending" (559:13289).
+ * Dark Section/Layout; Section/Heading (Intro right); then three equal-width
+ * stages 48 below. Every stage has a border/subtle hairline on its left, 24
+ * top and bottom padding and 24 between the art and the copy; the copy (title
+ * H6, h3; body Body-sm, text/secondary, 4 apart) is inset 24.
  *
- * The art is the animated Process illustration for each act; each stage is its
- * hover group (data-hover-group).
+ * The art is the animated Process illustration for each act, centred in a
+ * 420 × 282 frame (Figma "Process art") and scaled to the column width; each
+ * stage is its hover group (data-hover-group). The frame is a flex column, not
+ * a centring grid: a grid item shrinks to its content, which collapsed the
+ * width-driven Stage to its minimum scale.
  */
 import Section from "../ui/Section.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
@@ -29,9 +33,17 @@ interface Props {
 }
 
 const studioSteps = [
-  { title: "Strategy", body: "We turn your goals into a clear project with a scope, a timeline and a plan.", art: "strategy" },
-  { title: "Design & Build", body: "Your idea takes shape in shared previews, with design and development happening together.", art: "design-build" },
-  { title: "Launch & Evolve", body: "We test, launch and hand over with care. Then we keep improving where it counts.", art: "launch-evolve" },
+  { title: "Strategy", body: "We turn your goals into a clear scope, timeline and fixed quote.", art: "strategy" },
+  {
+    title: "Design & Build",
+    body: "You see working previews early, with design and development happening together.",
+    art: "design-build",
+  },
+  {
+    title: "Launch & Evolve",
+    body: "We test, launch and show your team how to run the site. Then we keep improving what matters.",
+    art: "launch-evolve",
+  },
 ] as const;
 
 const { title, intro, steps = studioSteps, id = "process" } = Astro.props;
@@ -46,19 +58,16 @@ const titleId = `${id}-title`;
       steps.map((step, i) => (
         <li
           data-hover-group
-          class:list={[
-            "flex min-w-0 flex-col gap-6 py-6",
-            i > 0 && "border-t border-line md:border-t-0 md:border-l",
-          ]}
+          class:list={["flex min-w-0 flex-col gap-6 py-6 md:border-l md:border-line", i > 0 && "max-md:border-t max-md:border-line"]}
         >
-          <div class="grid w-full place-items-center overflow-clip md:aspect-[420/282] [&>astro-island]:w-full">
+          <div class="flex w-full flex-col justify-center overflow-clip md:aspect-[420/282]">
             {step.art === "strategy" && <StrategyArt client:visible />}
             {step.art === "design-build" && <DesignBuildArt client:visible />}
             {step.art === "launch-evolve" && <LaunchEvolveArt client:visible />}
           </div>
           <div class="flex flex-col gap-1 md:px-6">
-            <h3 class="text-h6 text-fg">{step.title}</h3>
-            <p class="text-body-sm text-fg-muted">{step.body}</p>
+            <h3 class="text-h6 text-pretty text-fg">{step.title}</h3>
+            <p class="text-body-sm text-pretty text-fg-muted">{step.body}</p>
           </div>
         </li>
       ))

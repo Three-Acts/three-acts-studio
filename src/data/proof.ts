@@ -1,37 +1,53 @@
 /**
- * Home › "Results and kind words." (Figma 559:13217) — the only source of
- * proof content. Real, approved words and figures only (Figma Card/Proof tile
- * 56:64): never placeholder quotes, invented figures or client names. The
- * section shows what is here and nothing else; with both lists empty it is
- * not rendered.
+ * Home › "Results and kind words" (Figma 559:13217): the proof shown in the
+ * Results bento, copied verbatim from the Figma frame.
  *
- * quotes   Card/Proof tile, Type = Quote.
- * results  Card/Proof tile, Type = Result: a verified figure from a live
- *          project, and a link to the case study that evidences it. None yet —
- *          the Figma "[Result]" tiles are placeholders.
+ * quote    Card/Proof tile, Type = Quote: a real, approved quote (Amy van
+ *          Niekerk, Designing Minds) with the client's logo as the avatar.
+ * results  Card/Proof tile, Type = Result.
+ * video    "Proof tile (treated)": the testimonial video tile.
  *
- * The Figma Video tile ("[Client name]") is a placeholder as well and is not
- * built; add it with a real, captioned testimonial video.
+ * LAUNCH BLOCKERS: the results and the video are Figma placeholders, built as
+ * drawn on instruction ("[Result]", "[Client name]", "[Role @ Company]", the
+ * bracketed details, and the "7,400+" figure, whose detail is itself a
+ * placeholder). Replace them with verified figures (each linked to the case
+ * study that evidences it) and a real, captioned video before launch.
  */
+import type { ImageMetadata } from "astro";
+import designingMindsLogo from "../assets/home/proof-avatar-designing-minds.png";
+
 export interface ProofQuote {
   text: string;
   name: string;
   role: string;
+  avatar: { image: ImageMetadata; alt: string };
 }
 
 export interface ProofResult {
   figure: string;
   body: string;
-  linkLabel: string;
-  href: string;
 }
 
-export const quotes: readonly ProofQuote[] = [
-  {
-    text: "I would highly recommend Craig to anyone looking for a website developer who genuinely cares about delivering quality work and ensuring his clients are happy with the end result.",
-    name: "Amy van Niekerk",
-    role: "Designing Minds",
-  },
+export interface ProofVideo {
+  name: string;
+  role: string;
+  time: string;
+}
+
+export const quote: ProofQuote = {
+  text: "I would highly recommend Craig to anyone looking for a website developer who genuinely cares about delivering quality work and ensuring his clients are happy with the end result.",
+  name: "Amy van Niekerk",
+  role: "Designing Minds",
+  avatar: { image: designingMindsLogo, alt: "" },
+};
+
+export const results: readonly ProofResult[] = [
+  { figure: "7,400+", body: "[Adoption or time-saved figure from a live project.]" },
+  { figure: "[Result]", body: "[Outcome after launch, such as a change in conversion or revenue. Verified figures only.]" },
 ];
 
-export const results: readonly ProofResult[] = [];
+export const video: ProofVideo = {
+  name: "[Client name]",
+  role: "[Role @ Company]",
+  time: "0:00 / 0:30",
+};

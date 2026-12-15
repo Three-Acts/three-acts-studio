@@ -8,6 +8,11 @@
  * Decorative (aria-hidden, empty alt). From 768 up the art keeps its natural
  * 320 height and is centred/clipped by its container (Card/Service cover,
  * Service Row art cell); below 768 it scales to the available width.
+ *
+ * Simple art ("Media/Service art — Simple/…", 814:158 …): the art grid, four
+ * fades and the exported motif. Platform Migrations also carries two Geist Mono
+ * 8px text layers, "old site" (text/muted) and "new site" (text/secondary),
+ * drawn over the motif; they sit in the motif box and scale with it.
  */
 import designDevelopment from "../../assets/services/art/design-development.svg";
 import searchVisibility from "../../assets/services/art/search-visibility.svg";
@@ -57,7 +62,15 @@ const simpleArt = {
       <span class="service-art__fade service-art__fade--right" />
       <span class="service-art__fade service-art__fade--top" />
       <span class="service-art__fade service-art__fade--bottom" />
-      <img class="service-art__motif" src={simpleArt.src} alt="" width="768" height="320" loading={eager ? "eager" : "lazy"} decoding="async" />
+      <span class="service-art__motif">
+        <img src={simpleArt.src} alt="" width="768" height="320" loading={eager ? "eager" : "lazy"} decoding="async" />
+        {service === "platform-migrations" && (
+          <>
+            <span class="service-art__label service-art__label--old">old site</span>
+            <span class="service-art__label service-art__label--new">new site</span>
+          </>
+        )}
+      </span>
     </div>
   ) : (
     <img
@@ -105,6 +118,32 @@ const simpleArt = {
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
+    container-type: size;
+  }
+  .service-art__motif img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+  /* Figma: left calc(50% - 152px) / top calc(50% - 119px) and calc(50% + 24px) /
+     calc(50% - 3px) in the 768 × 320 art, as fractions of the motif box. */
+  .service-art__label {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: calc(100cqw * 8 / 768);
+    line-height: normal;
+    white-space: nowrap;
+  }
+  .service-art__label--old {
+    left: calc(100% * 232 / 768);
+    top: calc(100% * 41 / 320);
+    color: var(--color-fg-subtle);
+  }
+  .service-art__label--new {
+    left: calc(100% * 408 / 768);
+    top: calc(100% * 157 / 320);
+    color: var(--color-fg-muted);
   }
   .service-art__fade--left,
   .service-art__fade--right {

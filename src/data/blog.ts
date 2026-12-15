@@ -6,23 +6,28 @@ type ArticleSection = {
 
 type Article = {
   slug: string;
-  /** Inline illustration from components/blog/ArticleArtwork.astro. */
-  artwork: "editing" | "decision";
   title: string;
   /** Card line on /blog, intro under the article title and the page description. */
   summary: string;
+  /** Byline under the intro: "By {author} · {published} · {readTime}". */
+  author: string;
+  /** Figma placeholder until Craig supplies real dates (notes §5.2: no BlogPosting markup until then). */
+  published: string;
+  readTime: string;
   intro: string;
   sections: readonly ArticleSection[];
-  /** Closing CTA panel. `service` preselects that topic on the enquiry form. */
+  /** In-article CTA panel. `service` preselects that topic on the enquiry form. */
   cta: { title: string; lead: string; label: string; service?: string };
 };
 
 export const articles: readonly Article[] = [
   {
     slug: "test-if-your-team-can-edit-your-website",
-    artwork: "editing",
     title: "Can your team update your site without you?",
     summary: "One routine edit is enough to find out where your publishing process gets stuck.",
+    author: "Craig",
+    published: "[Publish date]",
+    readTime: "3 min read",
     intro: "The real test of a website handover is what happens the next time a price changes, a project goes live, or a product needs a new photo. Pick one of those jobs and watch someone do it without talking them through it. You’ll see where the site makes sense and where your team is relying on a workaround.",
     sections: [
       {
@@ -53,7 +58,7 @@ export const articles: readonly Article[] = [
       },
     ],
     cta: {
-      title: "What would you like\noff your plate?",
+      title: "What would you like off your plate?",
       lead: "Send us your site and one change you keep putting off. We’ll show you what it would take to make it routine.",
       label: "Discuss site care",
       service: "site-care",
@@ -61,9 +66,11 @@ export const articles: readonly Article[] = [
   },
   {
     slug: "when-to-fix-move-or-rebuild-your-website",
-    artwork: "decision",
     title: "Fix, move or rebuild? Start with what’s broken.",
     summary: "Three ways to improve an existing site, and how to tell which one your problem actually calls for.",
+    author: "Craig",
+    published: "[Publish date]",
+    readTime: "3 min read",
     intro: "A site that looks dated might still bring in enquiries. A new-looking site might make it impossible for someone to find the right product. Before choosing a redesign, name the thing your customer or your team can’t do. That tells you far more about the work you need.",
     sections: [
       {
@@ -89,9 +96,51 @@ export const articles: readonly Article[] = [
       },
     ],
     cta: {
-      title: "Not sure which one\nyour site needs?",
+      title: "Not sure which one your site needs?",
       lead: "Tell us what your customers or your team can’t do yet. We’ll help you work out whether to fix, move or rebuild.",
       label: "Talk about your site",
+    },
+  },
+  {
+    slug: "can-buyers-find-you-when-they-ask-ai",
+    title: "Can buyers find you when they ask AI?",
+    summary: "Ask an AI tool what your buyers ask, then check three things on your pages before you write anything new.",
+    author: "Craig",
+    published: "[Publish date]",
+    readTime: "3 min read",
+    intro: "More buyers now put the question they used to type into a search box to an AI tool instead. The answer often names a few businesses and links to the pages it drew on. Before you write anything new to show up there, find out what those tools already say, and whether your own pages give them something to work with.",
+    sections: [
+      {
+        title: "Ask the questions your buyers ask",
+        paragraphs: [
+          "Write down five questions a buyer asks before they get in touch, in their words rather than yours. “Which filter fits a Model 300?” tells you more than “product range”. Ask each one in two or three tools, such as ChatGPT, Perplexity and Google’s AI Overviews, and note which businesses they mention and which pages they link to.",
+          "If a competitor comes up and you don’t, open the page the tool cites. It usually answers the question more directly than yours does.",
+        ],
+      },
+      {
+        title: "Check three things on your own pages",
+        paragraphs: [
+          "Open the page that should answer each question and read it the way a tool would: as text, on its own, without the rest of your site around it.",
+        ],
+        checklist: [
+          "Is the answer written on the page in the words buyers use, not only in an image, a PDF or a price list?",
+          "Can search engines reach the page, or is it blocked from search results or hidden behind a login?",
+          "Does the answer stand on its own, with the details a buyer needs, like compatible models, delivery areas or lead times?",
+        ],
+      },
+      {
+        title: "Fix the gaps before you write anything new",
+        paragraphs: [
+          "The answer usually exists somewhere already: in a sales email, a spec sheet or a reply your team sends every week. Move it onto the page that should carry it, in the buyer’s words, and keep it the same wherever it appears.",
+          "Then ask the same questions again after a few weeks. Search engines and AI tools take time to pick up changes, so judge the result over a month or two, not a day.",
+        ],
+      },
+    ],
+    cta: {
+      title: "Want to know what AI tools say about you?",
+      lead: "Send us your site and three questions your buyers ask. We’ll show you what search and AI tools find, and what your pages are missing.",
+      label: "Discuss search visibility",
+      service: "search-visibility",
     },
   },
 ];

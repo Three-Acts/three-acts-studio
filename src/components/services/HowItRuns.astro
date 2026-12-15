@@ -1,0 +1,38 @@
+---
+/**
+ * Figma "How it runs" (Section/Layout, Theme Dark): "Band layout (5 col · 2+3)".
+ * Columns 1–2: a stacked Section/Heading, then 48 below it three steps 32 apart
+ * (H6 title, Body text/secondary, 4 apart). Columns 3–5: the band picture,
+ * top-aligned. Stacks below 1024, picture last.
+ */
+import Section from "../ui/Section.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import BandArt from "./BandArt.astro";
+import type { Service } from "../../data/services";
+
+interface Props {
+  band: Service["band"];
+}
+
+const { band } = Astro.props;
+const id = "service-band-title";
+---
+
+<Section theme="dark" labelledby={id} containerClass="grid grid-cols-1 items-start gap-12 lg:grid-cols-5 lg:gap-x-(--grid-gutter)">
+  <div class="flex min-w-0 flex-col gap-12 lg:col-span-2">
+    <SectionHeading id={id} title={band.title} intro={band.intro} titleClass="xl:text-wrap!" introClass="xl:text-wrap!" />
+    <ol class="flex flex-col gap-8">
+      {
+        band.steps.map((step) => (
+          <li class="flex flex-col gap-1">
+            <h3 class="text-h6 max-xl:text-pretty text-fg">{step.title}</h3>
+            <p class="text-body text-fg-muted">{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <div class="min-w-0 lg:col-span-3">
+    <BandArt art={band.art} />
+  </div>
+</Section>

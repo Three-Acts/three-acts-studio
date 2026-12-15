@@ -1,80 +1,75 @@
 ---
+/**
+ * Figma "404" (433:2007 › 655:15389). No hero surface: a white Section/Layout,
+ * 96 top and no bottom padding, holding a centred page heading (H1, Body-lg
+ * intro, 16 gaps, primary + secondary actions) and, straight under it, an
+ * oversized "404" in text/muted.
+ *
+ * The 404 is sized in container query units against the 1264 content column,
+ * so it always fits that column and scales with it, never stretching: in Figma
+ * the glyphs are 667.055 px (52.773cqw) with −3% tracking, set solid, in a
+ * clip box 481 px tall (38.054cqw) that cuts them just below the bar of each 4.
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
-import HeroSurface from "../components/ui/HeroSurface.astro";
+import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
 import Button from "../components/ui/Button.astro";
 ---
 
-<BaseLayout title="Page not found" description="This page may have moved or the link may be wrong." noindex>
+<BaseLayout title="Page not found" description="The page may have moved, or the link might be out of date." noindex>
   <Header />
   <main id="main">
-    {/* Figma 404 (655:15389): centered recovery message above an oversized, clipped 404. */}
-    <HeroSurface height="full" labelledby="not-found-title" class="not-found-hero">
-      <div slot="media" class="not-found-hero__art" aria-hidden="true">404</div>
-      <div class="container-page not-found-hero__content">
-        <SectionHeading
-          id="not-found-title"
-          level={1}
-          title="That page isn’t here."
-          intro="The page may have moved, or the link might be out of date."
-          introSize="body-lg"
-          class="items-center text-center"
-        >
-          <Fragment slot="actions">
-            <Button href="/">Go to the homepage</Button>
-          </Fragment>
-        </SectionHeading>
+    <Section pad="top" labelledby="not-found-title">
+      <SectionHeading
+        id="not-found-title"
+        layout="centered"
+        level={1}
+        size="h1"
+        introSize="body-lg"
+        title="That page isn’t here"
+        intro="The page may have moved, or the link might be out of date."
+        class="gap-4!"
+      >
+        <Fragment slot="actions">
+          <Button href="/">Go to the homepage</Button>
+          <Button href="/work" variant="secondary">See the work</Button>
+        </Fragment>
+      </SectionHeading>
+      <div class="not-found-art" aria-hidden="true">
+        <div class="not-found-art__clip">
+          <span class="not-found-art__digits text-fg-subtle">404</span>
+        </div>
       </div>
-    </HeroSurface>
+    </Section>
   </main>
-  <Footer showCta />
+  <Footer />
 </BaseLayout>
 
 <style>
-  :global(.not-found-hero .hero-surface__panel) {
-    height: 731px;
-    min-height: 731px;
-    background: var(--background-default);
-    border-radius: 0;
+  .not-found-art {
+    container-type: inline-size;
+  }
+  .not-found-art__clip {
+    position: relative;
+    height: 38.054cqw; /* 481 / 1264 */
     overflow: clip;
-    justify-content: flex-start;
-  }
-  :global(.hero-surface.not-found-hero) {
-    padding: 0;
-  }
-  :global(.not-found-hero .hero-surface__content) {
-    align-items: center;
-    padding-top: 0;
-  }
-  .not-found-hero__content {
-    width: 100%;
-  }
-  .not-found-hero__art {
-    position: absolute;
-    inset-inline: 0;
-    bottom: -98px;
-    color: var(--surface-strong);
-    font-size: clamp(20rem, 46vw, 42rem);
-    font-weight: 500;
-    letter-spacing: -0.025em;
-    line-height: 0.78;
-    text-align: center;
-    white-space: nowrap;
     pointer-events: none;
+    user-select: none;
   }
-  :global(.not-found-hero .hero-surface__content) {
-    z-index: 1;
-  }
-  @media (max-width: 767px) {
-    :global(.not-found-hero .hero-surface__panel) {
-      height: min(600px, calc(100svh - var(--header-h)));
-      min-height: min(600px, calc(100svh - var(--header-h)));
-    }
-    .not-found-hero__art {
-      bottom: 0;
-      font-size: 60vw;
-    }
+  .not-found-art__digits {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 52.773cqw; /* 667.055 / 1264 */
+    font-weight: var(--text-h2--font-weight);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    /* CSS also applies the tracking after the last digit; pad it back so the
+       digits themselves sit centred, as in Figma. */
+    padding-inline-end: 0.03em;
+    white-space: nowrap;
   }
 </style>

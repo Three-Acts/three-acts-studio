@@ -1,17 +1,27 @@
 ---
 /**
- * Figma "Service — /services/design-development" (433:1458), applied to all four
- * services: hero (title, intro, two buttons, service art) · long-form column ·
- * service-specific CTA panel.
+ * Figma service pages, "— v2" frames (1054:37724 Design & Development,
+ * 1054:38029 Platform Migrations, 1054:38391 Site Care, 1054:38639 Search
+ * Visibility). One template, the same section list on all four:
+ * hero · illustrated main points · Recent builds · dark "How it runs" band ·
+ * centred icon cards · "Common questions" FAQ. The footer's CTA band closes the
+ * page with the service's own button label. Everything that differs comes
+ * from services.ts.
+ *
+ * JSON-LD (docs/site-restructure-notes.md 5.2): FAQPage for this page's
+ * questions, placeholder answers left out.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
 import Footer from "../../components/site/Footer.astro";
-import CtaPanel from "../../components/ui/CtaPanel.astro";
-import ServiceHero from "../../components/services/ServiceHero.astro";
 import Section from "../../components/ui/Section.astro";
-import LongForm from "../../components/ui/LongForm.astro";
-import { services, type Service } from "../../data/services";
+import FaqGroup from "../../components/ui/FaqGroup.astro";
+import ServiceHero from "../../components/services/ServiceHero.astro";
+import FeatureCards from "../../components/services/FeatureCards.astro";
+import RecentBuilds from "../../components/services/RecentBuilds.astro";
+import HowItRuns from "../../components/services/HowItRuns.astro";
+import IconCards from "../../components/services/IconCards.astro";
+import { services, isPlaceholder, type Service } from "../../data/services";
 
 export function getStaticPaths() {
   return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
@@ -19,31 +29,33 @@ export function getStaticPaths() {
 
 type Props = { service: Service };
 const { service } = Astro.props;
-const enquiryHref = `/contact?from=service&service=${service.slug}#enquiry`;
+const contact = `/contact?from=service&service=${service.slug}`;
+const enquiryHref = `${contact}#enquiry`;
+const callHref = `${contact}#book-a-call`;
+
+// FAQPage only for now; Service and BreadcrumbList markup is a listed follow-up.
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: service.faqs
+      .filter(({ a }) => !isPlaceholder(a))
+      .map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  },
+];
 ---
 
-<BaseLayout title={service.title} description={service.description}>
+<BaseLayout title={service.metaTitle} description={service.description} schema={schema}>
   <Header />
   <main id="main">
-    <ServiceHero
-      slug={service.slug}
-      title={`${service.title}.`}
-      intro={service.intro}
-      primary={{ label: service.cta.label, href: enquiryHref }}
-    />
-
-    <Section>
-      <LongForm sections={service.sections} />
+    <ServiceHero service={service} enquiryHref={enquiryHref} callHref={callHref} />
+    <FeatureCards features={service.features} />
+    <RecentBuilds />
+    <HowItRuns band={service.band} />
+    <IconCards iconCards={service.iconCards} />
+    <Section labelledby="faq-title">
+      <FaqGroup id="faq-title" title="Common questions" items={service.faqs} open={[0]} />
     </Section>
-
-    <CtaPanel
-      variant="footer"
-      id="service-cta"
-      title={service.cta.title}
-      lead={service.cta.lead}
-      primary={{ label: service.cta.label, href: enquiryHref, source: "service" }}
-      email={{ source: "service" }}
-    />
   </main>
-  <Footer />
+  <Footer ctaLabel={service.cta} ctaHref={`/contact?from=footer&service=${service.slug}#enquiry`} />
 </BaseLayout>

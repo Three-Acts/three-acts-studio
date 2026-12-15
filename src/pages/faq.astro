@@ -1,53 +1,78 @@
 ---
+/**
+ * Figma "FAQ" (433:1702): page hero (588:4565) straight under the header, no
+ * hero surface (96 top, no bottom padding), then four FAQ groups (785:46630,
+ * 918:5101, 588:4600, 588:4638), each a Section/Layout with 96 below it, so
+ * the groups sit 96 apart. In each group the H4 title sits 24 down, level with
+ * the first question. The first answer starts open. The footer CTA band closes
+ * the page.
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
 import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
 import FaqGroup from "../components/ui/FaqGroup.astro";
-import CtaPanel from "../components/ui/CtaPanel.astro";
 import { faqGroups } from "../data/faq";
+import { serviceFaqQuestions } from "../data/services";
 
 const slug = (title: string) =>
   title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
+// FAQPage markup (notes §5.2): each question is marked up once across the site.
+// Service questions belong to their service page, so this page carries the
+// rest (Home carries none). Placeholder answers ("[Owner to answer…]") stay out
+// of the structured data until Craig writes them.
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqGroups
+    .flatMap((group) => group.items)
+    .filter((item) => !item.a.startsWith("[") && !serviceFaqQuestions.has(item.q))
+    .map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+};
 ---
 
 <BaseLayout
-  title="FAQ"
-  description="Answers from Three Acts on starting a project, building or migrating a site, and getting support after launch."
+  title="Frequently asked questions"
+  description="Straight answers about website costs, timelines, platforms, site care and search visibility."
+  schema={[faqSchema]}
 >
   <Header />
   <main id="main">
-    <Section labelledby="faq-title">
+    <Section pad="top" labelledby="faq-title">
       <SectionHeading
         id="faq-title"
         level={1}
-        title="Common questions. Straight answers."
-        intro="From the first enquiry to what happens once the site is live."
-        class="max-w-[640px]"
+        size="h1"
+        introSize="body-lg"
+        title="Frequently asked questions"
+        intro="Straight answers about cost, timelines, platforms and what happens after launch."
       />
     </Section>
 
-    {/* Figma 588:4565 / 588:4600 / 588:4638: groups are 96px apart on desktop. */}
-    <Section containerClass="flex flex-col gap-12 xl:gap-24">
+    <Section containerClass="flex flex-col gap-(--section-relaxed)">
       {
         faqGroups.map((group, i) => (
-          <div id={slug(group.title)}>
-            <FaqGroup as="section" size="h4" id={`${slug(group.title)}-title`} title={group.title} items={group.items} open={i === 0 ? [0] : []} />
-          </div>
+          <FaqGroup
+            as="section"
+            size="h4"
+            id={slug(group.title)}
+            title={group.title}
+            items={group.items}
+            open={i === 0 ? [0] : []}
+            class="lg:[&>*:first-child]:pt-6"
+          />
         ))
       }
     </Section>
-
-    <CtaPanel
-      variant="footer"
-      id="faq-cta-title"
-      primary={{ label: "Start a project", href: "/contact?from=faq#enquiry", source: "faq" }}
-      email={{ source: "faq" }}
-    />
   </main>
   <Footer />
 </BaseLayout>

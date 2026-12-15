@@ -1,0 +1,47 @@
+---
+/**
+ * Figma SV band "Visual" (1108:6079 instance): a search result before and
+ * after its title changed, with what gets measured. 745.6 × 482, dark band.
+ * Raw values are the Figma primitives the art references (white and blue/700
+ * alphas, neutral/400); the mono text is JetBrains Mono in Figma, Geist Mono here.
+ */
+import BandVisual from "./BandVisual.astro";
+
+const results = [
+  {
+    label: "Baseline · 3 Mar",
+    title: "Spares",
+    bars: ["w-280", "w-210"],
+    card: "top-0 left-0 w-400 border-[#ffffff1f] opacity-55",
+    tone: "text-[#9e9ea0]",
+    heading: "text-fg",
+  },
+  {
+    label: "New title · checked 7 Apr",
+    title: "Model 300 replacement parts",
+    bars: ["w-320", "w-250"],
+    card: "top-116 left-160 w-440 border-[#3275ff80] shadow-[0_12px_32px_0_#00000073]",
+    tone: "text-accent",
+    heading: "text-accent",
+  },
+];
+---
+
+<BandVisual w={745.6} h={482} grid={{ x: 21, y: 21, step: 44, clear: 45 }}>
+  <div class="relative h-304 w-600 shrink-0">
+    {
+      results.map(({ label, title, bars, card, tone, heading }) => (
+        <div class:list={["absolute flex flex-col items-start gap-6 overflow-clip rounded-md border bg-surface px-24 py-20", card]}>
+          <span class:list={["font-mono text-[13em] whitespace-nowrap", tone]}>{label}</span>
+          <span class="h-4 w-10" />
+          <span class="text-[13em] whitespace-nowrap text-fg-muted">yoursite.com › spares</span>
+          <span class:list={["text-[20em] whitespace-nowrap", heading]}>{title}</span>
+          <span class="flex flex-col gap-8 overflow-clip pt-6">
+            {bars.map((w) => <span class:list={["h-6 rounded-xs bg-surface-strong", w]} />)}
+          </span>
+        </div>
+      ))
+    }
+    <span class="absolute top-287 left-160 text-[14em] whitespace-nowrap text-fg-muted">Measured: impressions, visits and enquiries</span>
+  </div>
+</BandVisual>

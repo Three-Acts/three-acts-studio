@@ -1,34 +1,85 @@
 ---
+/**
+ * Figma "About" (950:5631):
+ * Section/Hero Full (950:5821) — Stacked page heading (H1, Body-sm intro) with
+ *   Start a project / Book a 20-minute call.
+ * Why Three Acts (950:5875) — centred H2 and Body-sm intro.
+ * Two sides of every site (950:5882) — no top padding: two 628 cards (8 apart),
+ *   each a 400-tall clipped Media/About art over H5 + Body copy.
+ * Who you’ll work with (1064:4796) — Dark, 5-column band (2 + 3): heading and
+ *   three points beside a video-call window (the portrait is still a silhouette).
+ * Kind words (1065:5008) — H2, then a 5-column proof grid (8 apart): the quote
+ *   (Card/Proof tile, 3 columns) and a Designing Minds work card (2 columns).
+ * How I work (950:6003) — no top padding: four icon cards.
+ * FAQ — Working with us (1054:41693).
+ * The footer's CTA band closes the page.
+ */
+import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
 import HeroSurface from "../components/ui/HeroSurface.astro";
 import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
-import CtaPanel from "../components/ui/CtaPanel.astro";
+import Button from "../components/ui/Button.astro";
 import FaqGroup from "../components/ui/FaqGroup.astro";
-import Process from "../components/home/Process.astro";
+import ProofTile from "../components/ui/ProofTile.astro";
 import { aboutFaqs } from "../data/faq";
+import { quote } from "../data/proof";
 import receiptIcon from "../assets/about/receipt.svg";
 import browserIcon from "../assets/about/browser.svg";
 import chatsIcon from "../assets/about/chats.svg";
 import lifebuoyIcon from "../assets/about/lifebuoy.svg";
 import customerMotif from "../assets/about/customer-motif.svg";
 import editorMotif from "../assets/about/editor-motif.svg";
-import mediaArtGrid from "../assets/about/media-grid.svg";
+import artGrid from "../assets/about/media-grid.svg";
+import windowControls from "../assets/about/call-window-controls.svg";
+import silhouette from "../assets/about/call-silhouette.svg";
+import selfHead from "../assets/about/call-self-head.svg";
+import selfBody from "../assets/about/call-self-body.svg";
+import dmTexture from "../assets/about/designing-minds-texture.png";
+import dmHome from "../assets/about/designing-minds-home.png";
+import dmAvatar from "../assets/about/proof-avatar-designing-minds.png";
+
+// The Home quote, with the light-surface logo (dark hands) About draws as the avatar.
+const aboutQuote = { ...quote, avatar: { image: dmAvatar, alt: "" } };
+
+const sides = [
+  {
+    title: "Customers",
+    body: "Customers need to find the right product, get a quote or make an enquiry without friction.",
+    motif: customerMotif,
+  },
+  {
+    title: "Your team",
+    body: "The people behind it need to update a price, publish new work or add a page without waiting on a developer.",
+    motif: editorMotif,
+  },
+];
+
+const points = [
+  {
+    title: "One person, design to code",
+    body: "I design and build every project myself, so nothing gets lost between a mock-up and the code.",
+  },
+  {
+    title: "Built for the team after launch",
+    body: "I kept seeing teams who, months after launch, couldn’t change a price without a developer. I build sites your team can update.",
+  },
+  { title: "No hand-offs", body: "The person on your calls is the person building your site." },
+];
 
 const expectations = [
   { title: "A fixed quote up front", body: "You know the cost and the timeline before any work begins. No open-ended hours.", icon: receiptIcon },
   { title: "Working previews early", body: "React to real layouts, wording and forms in the browser, while there’s still room to change them.", icon: browserIcon },
-  { title: "Updates in plain words", body: "Short, regular updates on what’s done, what’s next and what we need from you.", icon: chatsIcon },
-  { title: "Support after launch", body: "We stay on for updates, fixes and improvements, so your site keeps up with your business.", icon: lifebuoyIcon },
+  { title: "Updates in plain words", body: "Short, regular updates on what’s done, what’s next and what I need from you.", icon: chatsIcon },
+  { title: "Support after launch", body: "I stay on for updates, fixes and improvements, so your site keeps up with your business.", icon: lifebuoyIcon },
 ];
-
 ---
 
 <BaseLayout
-  title="About"
-  description="Meet Three Acts, the web studio designing, building and looking after sites that customers and teams can use."
+  title="About the studio and its founder"
+  description="Three Acts is a web design and development studio founded and run by Craig. Why it exists, how it works and what to expect."
 >
   <Header />
   <main id="main">
@@ -36,134 +87,375 @@ const expectations = [
       <SectionHeading
         id="about-title"
         level={1}
-        title="One team, from design to code."
-        intro="We believe design and development belong in the same conversation. So we design, build and look after sites that work for your customers and your team."
-      />
+        size="h1"
+        title="A small studio, so you work with the person building your site"
+        intro="Three Acts is a web design and development studio, founded and run by Craig. You work with me directly, from the first call to launch day and beyond."
+        introClass="text-wrap!"
+      >
+        <Fragment slot="actions">
+          <Button href="/contact?from=about#enquiry" data-enquiry-link="about">Start a project</Button>
+          <Button href="/contact?from=about#book-a-call" variant="secondary" data-enquiry-link="about">Book a 20-minute call</Button>
+        </Fragment>
+      </SectionHeading>
     </HeroSurface>
 
-    <Section labelledby="both-sides-title" containerClass="flex flex-col items-center gap-12">
-      <div class="flex max-w-(--container-text) flex-col items-center gap-4 text-center">
-        <SectionHeading id="both-sides-title" title={"Sites that work on\nboth sides of the screen."} class="text-center" />
-        <p class="max-w-(--container-text) text-body-lg text-pretty text-fg-muted">
-          We design and build websites and online stores, move sites off platforms that no longer fit, and help teams keep their sites current and easy to find.
-        </p>
+    <Section labelledby="name-title">
+      <SectionHeading
+        layout="centered"
+        id="name-title"
+        title="Where the name comes from"
+        intro="Every website has three acts. First the plan, where you work out what the site needs to do. Then the build, where it takes shape. Then everything after launch, where it either keeps up with your business or quietly falls behind."
+      />
+    </Section>
+
+    <Section pad="bottom" label="Two sides of every site">
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+        {
+          sides.map((side) => (
+            <article class="flex min-w-0 flex-col overflow-clip rounded-md bg-surface-subtle">
+              <div class="side-art" aria-hidden="true">
+                <div class="side-art__canvas">
+                  <img class="side-art__grid" src={artGrid.src} alt="" />
+                  <img class="side-art__grid side-art__grid--lower" src={artGrid.src} alt="" />
+                  <span class="side-art__fade side-art__fade--left" />
+                  <span class="side-art__fade side-art__fade--right" />
+                  <span class="side-art__fade side-art__fade--top" />
+                  <span class="side-art__fade side-art__fade--bottom" />
+                  <img class="side-art__motif" src={side.motif.src} alt="" />
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5 px-8 pt-2 pb-8 xl:pr-24">
+                <h3 class="text-h5 text-pretty text-fg">{side.title}</h3>
+                <p class="text-body text-fg-muted">{side.body}</p>
+              </div>
+            </article>
+          ))
+        }
       </div>
-      <div class="grid w-full grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
-        <article class="about-stage flex flex-col items-center gap-6 py-6">
-          <div class="about-art" aria-hidden="true">
-            <img class="about-grid" src={mediaArtGrid.src} alt="" />
-            <img class="about-grid about-grid-lower" src={mediaArtGrid.src} alt="" />
-            <img class="about-motif" src={customerMotif.src} alt="" />
-            <span class="about-fade about-fade-top"></span>
-            <span class="about-fade about-fade-bottom"></span>
+    </Section>
+
+    <Section theme="dark" labelledby="who-title">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-5 lg:gap-x-(--grid-gutter) lg:gap-y-0">
+        <div class="flex min-w-0 flex-col gap-12 lg:col-span-2 lg:self-start">
+          <SectionHeading
+            id="who-title"
+            title="Who you’ll work with"
+            intro="I’m Craig, and I run Three Acts. I’ve designed for more than seven years, and led client projects for the last four."
+          />
+          <div class="flex flex-col gap-8">
+            {
+              points.map((point) => (
+                <div class="flex flex-col gap-1">
+                  <h3 class="text-h6 text-pretty text-fg">{point.title}</h3>
+                  <p class="text-body text-fg-muted">{point.body}</p>
+                </div>
+              ))
+            }
           </div>
-          <div class="flex flex-col items-center gap-1 px-6 text-center">
-            <h3 class="text-h6 text-fg">For your customers</h3>
-            <p class="max-w-[480px] text-body-sm text-balance text-fg-muted">Finding the right product, getting a quote or making an enquiry, without friction.</p>
+        </div>
+
+        <!-- Visual: a 20-minute call with Craig, on a faint 48px grid under a vignette. -->
+        <div class="who-visual relative flex min-w-0 items-center justify-center overflow-clip rounded-md bg-surface-subtle px-6 py-10 sm:p-14 lg:col-span-3 lg:h-[496px] lg:py-0" aria-hidden="true">
+          <span class="who-visual__grid" />
+          <div class="call-frame">
+            <div class="call">
+              <div class="call__chrome">
+                <img class="call__controls" src={windowControls.src} alt="" />
+                <span class="call__address">call · 20 min</span>
+                <span class="call__controls" />
+              </div>
+              <div class="call__page">
+                <div class="call__portrait" />
+                <img class="call__silhouette" src={silhouette.src} alt="" />
+                <div class="call__speaker" />
+                <div class="call__plate">
+                  <span class="call__bars"><i /><i /><i /></span>
+                  <span class="call__name">Craig</span>
+                  <span class="call__org">Three Acts</span>
+                </div>
+                <div class="call__self">
+                  <img class="call__self-head" src={selfHead.src} alt="" />
+                  <img class="call__self-body" src={selfBody.src} alt="" />
+                  <span class="call__you">you</span>
+                </div>
+              </div>
+            </div>
           </div>
-        </article>
-        <article class="about-stage flex flex-col items-center gap-6 py-6">
-          <div class="about-art" aria-hidden="true">
-            <img class="about-grid" src={mediaArtGrid.src} alt="" />
-            <img class="about-grid about-grid-lower" src={mediaArtGrid.src} alt="" />
-            <img class="about-motif" src={editorMotif.src} alt="" />
-            <span class="about-fade about-fade-top"></span>
-            <span class="about-fade about-fade-bottom"></span>
+        </div>
+      </div>
+    </Section>
+
+    <Section labelledby="kind-words-title" containerClass="flex flex-col gap-12">
+      <SectionHeading id="kind-words-title" title="Kind words" />
+      <div class="grid grid-cols-1 gap-x-2 gap-y-6 lg:grid-cols-5">
+        <ProofTile type="quote" {...aboutQuote} class="min-w-[300px] px-10 py-8 inset-ring-transparent max-sm:min-w-0 max-sm:px-6 max-sm:py-6 lg:col-span-3" />
+
+        <!-- Work card: Designing Minds, coloured by its own watercolour texture. -->
+        <article class="relative flex h-[520px] min-w-0 flex-col justify-end overflow-clip rounded-md bg-[#f6f1e7] p-6 lg:col-span-2">
+          <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <div class="absolute -inset-x-[15.97%] -inset-y-[15.38%] blur-[14px]">
+              <Image src={dmTexture} alt="" format="webp" class="absolute inset-0 size-full max-w-none object-cover" />
+            </div>
+            <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(246,241,231,0)_0%,rgba(246,241,231,0)_62%,rgba(246,241,231,0.7)_82%,rgba(246,241,231,0.9)_100%)]" />
+            <div class="absolute top-14 left-14 h-[295px] w-[500px] overflow-clip rounded-[6px] shadow-[0_12px_32px_0_#33241417]">
+              <Image
+                src={dmHome}
+                alt=""
+                format="webp"
+                widths={[500, 1000]}
+                sizes="500px"
+                class="absolute inset-0 size-full max-w-none object-cover"
+              />
+            </div>
           </div>
-          <div class="flex flex-col items-center gap-1 px-6 text-center">
-            <h3 class="text-h6 text-fg">For the people behind it</h3>
-            <p class="max-w-[480px] text-body-sm text-balance text-fg-muted">Updating a price, publishing new work or adding a page, without waiting on a developer.</p>
+          <div class="relative flex flex-col gap-4">
+            <div class="flex flex-col gap-1">
+              <h3 class="text-h6 text-pretty text-fg">Designing Minds</h3>
+              <p class="text-body-sm text-pretty text-fg-muted">Online shop for CAPS-aligned learning resources</p>
+            </div>
+            <Button href="/work/designing-minds" variant="secondary" class="self-start">View project</Button>
           </div>
         </article>
       </div>
     </Section>
 
-    <Process
-      id="about-process"
-      title="Three acts, from brief to handover."
-      intro="Each act ends with something you can see and use."
-    />
-
-    <Section labelledby="expect-title" containerClass="flex flex-col gap-10">
-      <SectionHeading id="expect-title" title="What you can expect." />
-      <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        {expectations.map((item) => (
-          <li class="min-w-0 rounded-sm bg-surface-subtle p-6">
-            <img src={item.icon.src} alt="" width={item.icon.width} height={item.icon.height} class="mb-3" />
-            <h3 class="text-h6 text-fg">{item.title}</h3>
-            <p class="mt-1 max-w-[480px] text-body-sm text-pretty text-fg-muted">{item.body}</p>
-          </li>
-        ))}
+    <Section pad="bottom" labelledby="how-title" containerClass="flex flex-col gap-12">
+      <SectionHeading id="how-title" title="How I work" />
+      <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          expectations.map((item) => (
+            <li class="flex min-w-0 flex-col gap-1 rounded-sm bg-surface-subtle p-6">
+              <img src={item.icon.src} alt="" width={24} height={24} class="mb-3 size-6" />
+              <h3 class="text-h6 text-pretty text-fg">{item.title}</h3>
+              <p class="max-w-[480px] text-body-sm text-pretty text-fg-muted">{item.body}</p>
+            </li>
+          ))
+        }
       </ul>
     </Section>
 
     <Section>
-      <FaqGroup title="Working with us." id="about-faq-title" items={aboutFaqs} open={[0]} />
+      <!-- As drawn on About: the list's own hairline sits on top (over the first
+           item's), with none under the last item. -->
+      <FaqGroup
+        title="Working with us."
+        id="about-faq-title"
+        items={aboutFaqs}
+        open={[0]}
+        class="[&>div:last-child]:border-t [&>div:last-child]:border-b-0"
+      />
     </Section>
-
-    <CtaPanel
-      variant="footer"
-      id="about-cta-title"
-      primary={{ label: "Start a project", href: "/contact?from=about#enquiry", source: "about" }}
-      email={{ source: "about" }}
-    />
   </main>
   <Footer />
 </BaseLayout>
 
 <style>
-  .about-stage { gap: 24px; }
-  .about-art {
+  /* Media/About art (837:92 / 837:161) at 628 wide, clipped to the top 400. */
+  .side-art {
     position: relative;
-    width: 100%;
-    aspect-ratio: 632 / 520;
-    overflow: hidden;
-    border-radius: 4px;
-    background: #f7f7f7;
-    isolation: isolate;
+    aspect-ratio: 628 / 400;
+    overflow: clip;
+    border-radius: var(--radius-md);
   }
-  .about-grid {
+  .side-art__canvas {
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 628 / 516.709;
+    overflow: clip;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+  }
+  /* Media/Art grid: the faint 32px grid, two tiles stacked, centred. */
+  .side-art__grid {
     position: absolute;
     top: 0;
     left: 50%;
-    width: 1280px;
-    height: 320px;
+    width: 1271.9px;
+    height: 317.975px;
     max-width: none;
     transform: translateX(-50%);
   }
-  .about-grid-lower { top: 320px; }
-  .about-motif {
+  .side-art__grid--lower {
+    top: 317.97px;
+  }
+  .side-art__fade {
     position: absolute;
-    z-index: 2;
-    top: 50%;
+    inset: 0;
+  }
+  .side-art__fade--left {
+    right: 74.68%;
+    background: linear-gradient(to right, var(--surface-subtle), transparent);
+  }
+  .side-art__fade--right {
+    left: 74.68%;
+    background: linear-gradient(to left, var(--surface-subtle), transparent);
+  }
+  .side-art__fade--top {
+    bottom: 84.62%;
+    background: linear-gradient(to bottom, var(--surface-subtle), transparent);
+  }
+  .side-art__fade--bottom {
+    top: 76.92%;
+    background: linear-gradient(to top, var(--surface-subtle), transparent);
+  }
+  .side-art__motif {
+    position: absolute;
+    top: calc(50% - 0.35px);
     left: 50%;
     width: 100%;
     height: 100%;
-    transform: translate(-50%, calc(-50% - 0.13px));
+    max-width: none;
+    transform: translate(-50%, -50%);
   }
-  .about-art::before,
-  .about-art::after {
+
+  /* White 7% hairlines every 48px (x 37, y 8 first) under a radial vignette. */
+  .who-visual__grid {
     position: absolute;
-    z-index: 1;
-    inset-block: 0;
-    width: 25.32%;
-    content: "";
-    pointer-events: none;
+    inset: 0;
+    background:
+      radial-gradient(closest-side, transparent 30%, var(--surface-subtle) 100%),
+      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px) 37px 0 / 48px 100%,
+      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 8px / 100% 48px;
   }
-  .about-art::before { left: 0; background: linear-gradient(90deg, #f7f7f7, transparent); }
-  .about-art::after { right: 0; background: linear-gradient(270deg, #f7f7f7, transparent); }
-  .about-fade {
+
+  /*
+   * The call window is drawn at 600 wide; --u is one Figma pixel, so the whole
+   * window scales down with its column below 600.
+   */
+  .call-frame {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    container-type: inline-size;
+  }
+  .call {
+    --u: calc(100cqw / 600);
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    border: 1px solid #ffffff1f;
+    border-radius: calc(8 * var(--u));
+    background: var(--surface-default);
+    box-shadow: 0 calc(22 * var(--u)) calc(44 * var(--u)) calc(-20 * var(--u)) #0000008c;
+  }
+  .call__chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(8 * var(--u)) calc(12 * var(--u));
+    border-bottom: 1px solid #ffffff14;
+    background: var(--surface-subtle);
+  }
+  .call__controls {
+    width: calc(64 * var(--u));
+    height: calc(7 * var(--u));
+  }
+  .call__address {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(200 * var(--u));
+    height: calc(20 * var(--u));
+    border-radius: calc(4 * var(--u));
+    background: var(--surface-default);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: calc(10 * var(--u));
+    line-height: calc(12 * var(--u));
+    white-space: nowrap;
+  }
+  .call__page {
+    position: relative;
+  }
+  .call__portrait {
+    height: calc(336 * var(--u));
+    border-radius: calc(8 * var(--u));
+    background: var(--surface-subtle);
+  }
+  .call__silhouette {
     position: absolute;
-    z-index: 1;
-    inset-inline: 0;
-    height: 23.08%;
-    pointer-events: none;
+    top: calc(146 * var(--u));
+    left: calc(199 * var(--u));
+    width: calc(200 * var(--u));
+    height: calc(260 * var(--u));
+    max-width: none;
   }
-  .about-fade-top { top: 0; height: 15.38%; background: linear-gradient(180deg, #f7f7f7, transparent); }
-  .about-fade-bottom { bottom: 0; background: linear-gradient(0deg, #f7f7f7, transparent); }
-  .about-stage .about-art { margin-bottom: 0; }
-  .about-stage > div:last-child { width: 100%; }
-  @media (max-width: 767px) {
-    .about-art::before, .about-art::after { width: 16%; }
+  .call__speaker {
+    position: absolute;
+    inset: 0;
+    border: 2px solid #3275ff;
+  }
+  .call__plate {
+    position: absolute;
+    top: calc(293 * var(--u));
+    left: calc(16 * var(--u));
+    display: flex;
+    align-items: center;
+    gap: calc(6 * var(--u));
+    padding: calc(6 * var(--u)) calc(10 * var(--u));
+    border-radius: calc(4 * var(--u));
+    background: var(--surface-default);
+    font-size: calc(12 * var(--u));
+    line-height: normal;
+    white-space: nowrap;
+  }
+  .call__bars {
+    display: flex;
+    align-items: center;
+    gap: calc(2 * var(--u));
+  }
+  .call__bars i {
+    width: calc(2 * var(--u));
+    height: calc(5 * var(--u));
+    border-radius: calc(1 * var(--u));
+    background: #3275ff;
+  }
+  .call__bars i:nth-child(2) {
+    height: calc(10 * var(--u));
+  }
+  .call__bars i:nth-child(3) {
+    height: calc(7 * var(--u));
+  }
+  .call__name {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .call__org {
+    color: var(--text-secondary);
+  }
+  .call__self {
+    position: absolute;
+    top: calc(240 * var(--u));
+    left: calc(454 * var(--u));
+    width: calc(128 * var(--u));
+    height: calc(80 * var(--u));
+    overflow: clip;
+    border: 2px solid var(--surface-default);
+    border-radius: calc(6 * var(--u));
+    background: var(--surface-subtle);
+  }
+  .call__self-head {
+    position: absolute;
+    top: calc(16 * var(--u));
+    left: calc(70 * var(--u));
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+  }
+  .call__self-body {
+    position: absolute;
+    top: calc(44 * var(--u));
+    left: calc(54 * var(--u));
+    width: calc(52 * var(--u));
+    height: calc(40 * var(--u));
+    max-width: none;
+  }
+  .call__you {
+    position: absolute;
+    top: calc(59 * var(--u));
+    left: calc(6 * var(--u));
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: calc(10 * var(--u));
+    line-height: normal;
   }
 </style>

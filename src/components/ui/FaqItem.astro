@@ -5,7 +5,9 @@
  * several items can be open at once, find-in-page opens matching answers.
  *
  * Hairline top (border/subtle), 24px block padding, question H5 with a +/– mark,
- * answer Body text/secondary (≤ 640, 48px right padding). Hover tints the row
+ * answer Body text/secondary (≤ 640, 48px right padding). The question is an h3
+ * inside the summary (style ≠ semantics: it inherits the H5 text style), and the
+ * answer is always in the server HTML, so crawlers and find-in-page see it. Hover tints the row
  * surface/subtle; focus shows the focus ring. Opening animates height + opacity
  * over 200ms ease-out and is instant with prefers-reduced-motion.
  */
@@ -25,7 +27,7 @@ const answerParts = answer.split(/(\d+–\d+)/);
   <summary
     class="flex cursor-pointer list-none items-center gap-6 py-6 text-h5 text-fg transition-[background-color,padding] duration-200 ease-out select-none group-open:pb-3 hover:bg-surface-subtle focus-visible:outline-hidden focus-visible:shadow-focus motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
   >
-    <span class="min-w-0 flex-1">{question}</span>
+    <h3 class="min-w-0 flex-1">{question}</h3>
     <span aria-hidden="true" class="w-4 shrink-0 text-center text-h5 text-fg-muted">
       <span class="group-open:hidden">+</span><span class="hidden group-open:inline">–</span>
     </span>

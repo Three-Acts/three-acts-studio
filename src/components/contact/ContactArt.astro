@@ -1,0 +1,98 @@
+---
+import grid from "../../assets/services/simple-art-grid.svg";
+import project from "../../assets/contact/send-project.svg";
+
+interface Props {
+  variant: "call" | "project";
+}
+
+const { variant } = Astro.props;
+---
+
+<span class="contact-art" data-variant={variant} aria-hidden="true">
+  <img src={grid.src} width="1280" height="320" alt="" />
+  <svg viewBox="0 0 768 320" fill="var(--text-secondary)" focusable="false">
+    {variant === "call" ? (
+      <>
+        <rect x="214.5" y="96.5" width="339" height="59" rx="2" fill="white" stroke="var(--border-subtle)" />
+        <rect x="234" y="112" width="92" height="8" rx="1" fill="var(--surface-strong)" />
+        <g fill="none" stroke="var(--border-subtle)" stroke-width="1.2">
+          <circle cx="239" cy="136" r="5" />
+          <path d="M239 133.5v2.5h2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <text x="250" y="139" class="font-mono" font-size="9">20 min</text>
+        <rect x="506" y="117" width="32" height="18" rx="2" fill="var(--surface-strong)" />
+        <rect x="522" y="119" width="14" height="14" rx="1" fill="white" />
+        {[252, 276, 300].map((x) => (
+          <g transform={`translate(${x} 200)`} fill="white">
+            <circle r="16" fill="var(--surface-strong)" stroke="white" stroke-width="2" />
+            <circle cy="-4" r="4.5" />
+            <path d="M-8 11C-7 5-4 3 0 3s7 2 8 8Z" />
+          </g>
+        ))}
+        <rect x="336.5" y="182.5" width="91" height="35" rx="2" fill="white" stroke="var(--border-subtle)" />
+        <rect x="440" y="182" width="92" height="36" rx="2" fill="var(--accent-default)" />
+        <g font-size="12" font-weight="500">
+          <text x="369" y="204">9:30</text>
+          <text x="470" y="204" fill="var(--accent-on-accent)">10:00</text>
+        </g>
+      </>
+    ) : (
+      <>
+        <image href={project.src} width="768" height="320" />
+        <text x="250" y="214.5" class="font-mono" font-size="8.5">brief.pdf</text>
+      </>
+    )}
+  </svg>
+</span>
+
+<style>
+  .contact-art {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: clamp(200px, 60vw, 320px);
+    background: var(--surface-subtle);
+    pointer-events: none;
+    /* Snap the grid and drawing to the same pixel on the 3:2 card split. */
+    --center: calc(50% + 0.4px);
+  }
+
+  .contact-art[data-variant="project"] {
+    --center: calc(50% - 0.4px);
+  }
+
+  img,
+  svg {
+    position: absolute;
+    top: 50%;
+    left: var(--center);
+    transform: translate(-50%, -50%);
+    max-width: none;
+  }
+
+  img {
+    width: 1280px;
+    height: 320px;
+  }
+
+  .contact-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, var(--surface-subtle), transparent) left / min(140px, 30%) 100% no-repeat,
+      linear-gradient(to left, var(--surface-subtle), transparent) right / min(140px, 30%) 100% no-repeat,
+      linear-gradient(to bottom, var(--surface-subtle), transparent) top / 100% 20% no-repeat,
+      linear-gradient(to top, var(--surface-subtle), transparent) bottom / 100% 25% no-repeat;
+  }
+
+  svg {
+    z-index: 1;
+    width: min(768px, 180%);
+    height: 100%;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+</style>

@@ -3,15 +3,21 @@
  * Figma "Card/Portfolio" (670:19371).
  *
  * default  one 3/2 Media/Artwork, then the body: title (H6) and a short line
- *          (Body-sm, text/secondary, ≤ 480) with 8px top / 4px side inset.
- *          With `href` the whole card is one link. Home work grid, blog index.
+ *          (Body-sm, text/secondary, ≤ 480) beside the Actions slot, 8px top
+ *          and 4px side inset, 16px gap, centred on the row. With `href` the
+ *          whole card is one link. Home work grid, blog index.
  * strip    (Variant2, Work index) a row of 3/2 covers, 640 wide with 8px gaps,
  *          in a PortfolioStrip scroll area (Base UI + GSAP drag) that runs to
  *          both edges of the viewport; at rest the first cover sits on the page
- *          column and the body sits under it. Place it full width, not inside
- *          a container. The row is a focusable, labelled region so it scrolls
- *          from the keyboard too; covers link to the case study for pointer
- *          users (tabindex -1 — the title is the keyboard stop).
+ *          column and the body sits under it, full column width. Place it full
+ *          width, not inside a container. The row is a focusable, labelled
+ *          region so it scrolls from the keyboard too; covers link to the case
+ *          study for pointer users (tabindex -1, the title is the keyboard stop).
+ *
+ * Actions: `actionLabel` (with `href`) draws Button/Standard Secondary, e.g.
+ * "View case study"; it is part of the card link, so it is aria-hidden and
+ * takes the button's hover fill while the card is hovered. `comingSoon` draws
+ * Button/Standard Disabled "Coming soon" for a project with no case study yet.
  *
  * Media come from real project images (`media`), or — default variant only —
  * from slotted content placed in the 3/2 frame (blog illustrations).
@@ -31,6 +37,7 @@ interface Props {
   summary: string;
   href?: string;
   actionLabel?: string;
+  comingSoon?: boolean;
   variant?: "default" | "strip";
   media?: readonly Media[];
   headingLevel?: 2 | 3;
@@ -44,6 +51,7 @@ const {
   summary,
   href,
   actionLabel,
+  comingSoon = false,
   variant = "default",
   media = [],
   headingLevel = 3,
@@ -53,8 +61,14 @@ const {
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const first = media[0];
-const action = href && actionLabel;
-const actionClass = "inline-flex h-8 shrink-0 items-center self-start whitespace-nowrap rounded-sm border border-line bg-surface px-3.5 text-label text-fg-muted group-hover:border-line-strong sm:self-center";
+const Cover = href ? "a" : "div";
+const action = href && actionLabel ? actionLabel : undefined;
+const hasAction = Boolean(action) || comingSoon;
+const bodyClass = "flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:gap-4";
+const actionPlace = "self-start sm:self-center";
+// Button/Standard Secondary (the card's own link carries the click) and Disabled.
+const actionClass = `btn btn-secondary pointer-events-none group-hover:bg-surface-subtle ${actionPlace}`;
+const comingSoonClass = `btn cursor-default border border-line-default text-fg-muted ${actionPlace}`;
 ---
 
 {
@@ -74,8 +88,8 @@ const actionClass = "inline-flex h-8 shrink-0 items-center self-start whitespace
           <slot />
         </Artwork>
       )}
-      <div class="flex flex-col gap-2 px-1 pt-2 sm:flex-row sm:justify-between">
-        <div class="min-w-0">
+      <div class:list={[bodyClass, "pt-2"]}>
+        <div class="min-w-0 flex-1">
           <Heading class="text-h6 max-xl:text-balance text-fg">
             {href ? (
               <a href={href} class="outline-hidden after:absolute after:inset-0 after:content-['']">
@@ -88,13 +102,20 @@ const actionClass = "inline-flex h-8 shrink-0 items-center self-start whitespace
           <p class="max-w-[480px] text-body-sm text-fg-muted">{summary}</p>
         </div>
         {action && <span aria-hidden="true" class={actionClass}>{action}</span>}
+        {comingSoon && <span class={comingSoonClass}>Coming soon</span>}
       </div>
     </article>
   ) : (
     <article class:list={["flex min-w-0 flex-col", className]}>
       <PortfolioStrip client:visible label={`${title}: project images`}>
         {media.map((item, i) => (
-          <a href={href} tabindex="-1" data-strip-item class="w-[min(40rem,80vw)] shrink-0 snap-start">
+          <Cover
+            href={href}
+            tabindex={href ? -1 : undefined}
+            aria-hidden={href && !item.alt ? "true" : undefined}
+            data-strip-item
+            class="w-[min(40rem,80vw)] shrink-0 snap-start"
+          >
             <Artwork
               ratio="3/2"
               image={item.image}
@@ -103,18 +124,32 @@ const actionClass = "inline-flex h-8 shrink-0 items-center self-start whitespace
               sizes={sizes ?? "(min-width: 768px) 640px, 80vw"}
               eager={eager && i === 0}
             />
-          </a>
+          </Cover>
         ))}
       </PortfolioStrip>
       <div class="container-page">
-        <div class:list={["group relative flex flex-col gap-2 px-1 sm:flex-row sm:justify-between", !action && "max-w-[min(40rem,80vw)]"]}>
-          <div class="min-w-0">
+        <div
+          class:list={[
+            bodyClass,
+            "group relative",
+            href && "has-focus-visible:rounded-sm has-focus-visible:shadow-focus",
+            !hasAction && "max-w-[min(40rem,80vw)]",
+          ]}
+        >
+          <div class="min-w-0 flex-1">
             <Heading class="text-h6 max-xl:text-balance text-fg">
-              {href ? <a href={href} class="after:absolute after:inset-0 after:content-['']">{title}</a> : title}
+              {href ? (
+                <a href={href} class="outline-hidden after:absolute after:inset-0 after:content-['']">
+                  {title}
+                </a>
+              ) : (
+                title
+              )}
             </Heading>
             <p class="max-w-[480px] text-body-sm text-fg-muted">{summary}</p>
           </div>
           {action && <span aria-hidden="true" class={actionClass}>{action}</span>}
+          {comingSoon && <span class={comingSoonClass}>Coming soon</span>}
         </div>
       </div>
     </article>

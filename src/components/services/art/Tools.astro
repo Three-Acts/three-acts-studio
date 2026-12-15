@@ -1,0 +1,38 @@
+---
+/** Figma D&D "Card — Tools behind the site" cover art (Edit and publish), 416 × 280. */
+import ArtCanvas from "./ArtCanvas.astro";
+import ArtBackdrop from "./ArtBackdrop.astro";
+import ArtChrome from "./ArtChrome.astro";
+
+const label = "absolute left-9 font-mono text-[8em] whitespace-nowrap text-fg-muted";
+
+/** Cover height; the picture is drawn in the top 280. */
+interface Props {
+  h?: number;
+}
+
+const { h = 280 } = Astro.props;
+---
+
+<ArtCanvas w={416} h={h}>
+  <ArtBackdrop grids={[[-432, -20]]} fade={[72, 72, 40, 48]} box={280} />
+  <div class="absolute top-64 left-52 h-134 w-200 overflow-clip rounded-xs border border-line bg-surface">
+    <ArtChrome w={200} label="editor" />
+    <span class:list={[label, "top-29"]}>Title</span>
+    <span class="absolute top-41 left-9 h-16 w-180 rounded-xs border border-line bg-surface"></span>
+    <span class="absolute top-47 left-15 h-4 w-70 rounded-xs bg-surface-strong"></span>
+    <span class:list={[label, "top-65"]}>Price</span>
+    <span class="absolute top-77 left-9 h-16 w-180 rounded-xs border border-accent bg-surface">
+      <span class="absolute top-2 left-5 font-mono text-[8em] whitespace-nowrap text-fg">R 1 200</span>
+      <span class="absolute top-2 left-42 h-10 w-1 bg-accent"></span>
+    </span>
+    <span class="absolute top-105 left-9 h-16 w-52 rounded-xs bg-accent">
+      <span class="absolute top-4 left-8 font-mono text-[8em] whitespace-nowrap text-surface">Publish</span>
+    </span>
+  </div>
+  <div class="absolute top-100 left-228 h-96 w-124 rounded-xs border border-accent bg-surface drop-shadow-[0_8px_10px_#00000012]">
+    <span class="absolute top-7 left-7 h-46 w-108 rounded-xs bg-accent-subtle"></span>
+    <span class="absolute top-61 left-7 h-5 w-60 rounded-xs bg-surface-strong"></span>
+    <span class="absolute top-73 left-7 font-mono text-[9em] whitespace-nowrap text-accent">R 1 200</span>
+  </div>
+</ArtCanvas>
