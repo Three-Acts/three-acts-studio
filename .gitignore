@@ -23,5 +23,10 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# Playwright MCP logs
+# Generated Playwright sessions, screenshots, traces and reports.
 .playwright-mcp/
+.playwright-cli/
+test-results/
+playwright-report/
+blob-report/
+output/playwright/
