@@ -1,3 +1,6 @@
+/** The landscape and drawing on the article's card (components/blog/BlogCover.astro). */
+export type ArticleCover = "team-edit" | "fix-move-or-rebuild" | "found-by-ai";
+
 type ArticleSection = {
   title: string;
   paragraphs: readonly string[];
@@ -9,6 +12,7 @@ type Article = {
   title: string;
   /** Card line on /blog, intro under the article title and the page description. */
   summary: string;
+  cover: ArticleCover;
   /** Byline under the intro: "By {author} · {published} · {readTime}". */
   author: string;
   /** Figma placeholder until Craig supplies real dates (notes §5.2: no BlogPosting markup until then). */
@@ -25,6 +29,7 @@ export const articles: readonly Article[] = [
     slug: "test-if-your-team-can-edit-your-website",
     title: "Can your team update your site without you?",
     summary: "One routine edit is enough to find out where your publishing process gets stuck.",
+    cover: "team-edit",
     author: "Craig",
     published: "[Publish date]",
     readTime: "3 min read",
@@ -68,6 +73,7 @@ export const articles: readonly Article[] = [
     slug: "when-to-fix-move-or-rebuild-your-website",
     title: "Fix, move or rebuild? Start with what’s broken.",
     summary: "Three ways to improve an existing site, and how to tell which one your problem actually calls for.",
+    cover: "fix-move-or-rebuild",
     author: "Craig",
     published: "[Publish date]",
     readTime: "3 min read",
@@ -105,6 +111,7 @@ export const articles: readonly Article[] = [
     slug: "can-buyers-find-you-when-they-ask-ai",
     title: "Can buyers find you when they ask AI?",
     summary: "Ask an AI tool what your buyers ask, then check three things on your pages before you write anything new.",
+    cover: "found-by-ai",
     author: "Craig",
     published: "[Publish date]",
     readTime: "3 min read",

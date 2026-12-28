@@ -1,0 +1,38 @@
+---
+/**
+ * Figma "Card/Article" (1463:392), Size Lead / Card / Mobile: the cover, 16,
+ * then the text with 4 either side. The whole card is one link.
+ *
+ * lead    title H3, summary Body-md (760 wide), and on the right the read time
+ *         and Button/Standard Secondary "Read article". The button is part of
+ *         the card link, so it is aria-hidden and takes its hover fill with it.
+ * card    title H5, summary Body-md, read time under it, 8 apart.
+ * Below md both use Mobile: title H5, summary Body-sm, read time, no button.
+ */
+import type { articles } from "../../data/blog";
+import BlogCover from "./BlogCover.astro";
+
+interface Props {
+  article: (typeof articles)[number];
+  lead?: boolean;
+  eager?: boolean;
+}
+
+const { article, lead = false, eager = false } = Astro.props;
+---
+
+<article class="group relative flex min-w-0 flex-col gap-4 has-focus-visible:rounded-sm has-focus-visible:shadow-focus">
+  <BlogCover cover={article.cover} lead={lead} eager={eager} />
+  <div class:list={["flex flex-col gap-2 px-1", lead && "md:flex-row md:items-center md:justify-between md:gap-6"]}>
+    <div class:list={["flex min-w-0 flex-col gap-2", lead && "md:max-w-[760px]"]}>
+      <h2 class:list={["text-h5 text-fg", lead && "md:text-h3"]}>
+        <a href={`/blog/${article.slug}`} class="outline-hidden after:absolute after:inset-0 after:content-['']">{article.title}</a>
+      </h2>
+      <p class="text-body-sm text-fg-muted md:text-body">{article.summary}</p>
+    </div>
+    <div class="flex shrink-0 items-center gap-6">
+      <p class="text-mono text-fg-muted uppercase">{article.readTime}</p>
+      {lead && <span aria-hidden="true" class="btn btn-secondary pointer-events-none max-md:hidden! group-hover:bg-surface-subtle">Read article</span>}
+    </div>
+  </div>
+</article>
