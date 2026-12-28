@@ -44,15 +44,15 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
   }
 
   return (
-    <div className="@container min-w-0 flex-1 rounded-sm border border-line bg-surface text-body text-fg">
-      <div className="grid @min-[600px]:grid-cols-[1fr_248px]">
-        <div className="flex min-w-0 flex-col gap-4 p-3 @min-[300px]:p-6 @min-[600px]:h-[400px]">
+    <div className="@container min-w-0 text-body text-fg">
+      <div className="grid gap-6 @min-[600px]:grid-cols-[minmax(0,1fr)_289px] @min-[600px]:gap-12">
+        <div className="flex min-w-0 flex-col gap-2">
           <div className="flex items-center justify-between">
             <p aria-live="polite">
               <span className="font-medium">{monthName.format(first)}</span>{" "}
               <span className="text-fg-muted">{year}</span>
             </p>
-            <div className="flex gap-1">
+            <div className="flex">
               {[-1, 1].map((step) => (
                 <button
                   key={step}
@@ -60,7 +60,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
                   aria-label={step === -1 ? "Previous month" : "Next month"}
                   disabled={step === -1 && firstOpenDay(now, now) >= first}
                   onClick={() => setChoice(Date.UTC(year, month + step, 1))}
-                  className="grid size-7 place-items-center rounded-sm text-fg-muted enabled:cursor-pointer"
+                  className="grid size-11 place-items-center rounded-sm enabled:cursor-pointer disabled:text-fg-subtle"
                 >
                   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <path
@@ -78,7 +78,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
           <div
             role="radiogroup"
             aria-label="Call date"
-            className="grid flex-1 auto-rows-[52px] grid-cols-7 grid-rows-[28px] gap-1 @min-[600px]:auto-rows-fr"
+            className="grid auto-rows-[48px] grid-cols-7 grid-rows-[28px] gap-1 @min-[600px]:auto-rows-[64px] xl:auto-rows-[80px]!"
           >
             {weekdays.map((name) => (
               <span key={name} aria-hidden="true" className="grid place-items-center text-body-sm text-fg-muted">
@@ -99,15 +99,16 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
                   checked={day.getTime() === selected.getTime()}
                   disabled={openSlots(day, now).length === 0}
                   onChange={() => setChoice(day.getTime())}
-                  className="absolute inset-0 size-full opacity-0 enabled:cursor-pointer"
+                  // Reaches 2 px into the gaps, so a tap between two days still lands on one.
+                  className="absolute -inset-0.5 size-[calc(100%+4px)] opacity-0 enabled:cursor-pointer"
                 />
                 {day.getUTCDate()}
               </label>
             ))}
           </div>
         </div>
-        <div className="border-t border-line p-3 @min-[300px]:p-6 @min-[600px]:border-t-0 @min-[600px]:border-l">
-          <div className="mb-4 flex items-center justify-between">
+        <div className="border-line @min-[600px]:border-l @min-[600px]:pl-12">
+          <div className="mb-3 flex items-center justify-between">
             <p aria-live="polite">
               <span className="font-medium">{weekdays[selected.getUTCDay() - 1]}</span>{" "}
               <span className="text-fg-muted">{selected.getUTCDate()}</span>
@@ -119,7 +120,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
                   type="button"
                   aria-pressed={use12Hours === (format === "12h")}
                   onClick={() => setUse12Hours(format === "12h")}
-                  className="cursor-pointer rounded-xs border-line px-2 py-0.5 text-body-sm leading-[22px] text-fg-muted aria-pressed:border aria-pressed:bg-surface aria-pressed:text-fg"
+                  className="h-10 w-12 cursor-pointer rounded-xs border-line text-body-sm text-fg-muted aria-pressed:border aria-pressed:bg-surface aria-pressed:text-fg"
                 >
                   {format}
                 </button>
@@ -129,7 +130,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
           <div
             role="group"
             aria-label="Call times in Johannesburg (UTC+2)"
-            className="grid grid-cols-1 gap-2"
+            className="grid grid-cols-3 gap-2 @min-[600px]:grid-cols-1"
           >
             {openSlots(selected, now).map(({ time, start }) => (
               <button
@@ -137,7 +138,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
                 type="button"
                 title="Johannesburg time (UTC+2)"
                 onClick={() => requestTime(start)}
-                className="h-10 cursor-pointer rounded-sm border border-line-default font-medium"
+                className="h-12 cursor-pointer rounded-sm border border-line-default font-medium"
               >
                 {use12Hours ? twelveHourTime.format(start) : time}
               </button>

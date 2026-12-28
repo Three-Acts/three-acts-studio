@@ -19,7 +19,7 @@ const callDate = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "full",
   timeStyle: "short",
 });
-const fieldClass = "flex min-w-0 flex-col gap-1 text-label sm:min-h-[68px]";
+const fieldClass = "flex min-w-0 flex-col gap-1 text-label";
 const inputClass = "w-full rounded-sm border border-line-default bg-surface px-4 text-body font-normal shadow-xs placeholder:text-fg-muted focus:border-accent focus:shadow-focus focus:outline-none";
 
 export default function EnquiryForm({ email, endpoint, source, topics, topic, slot, changeTime, setSending }: Props) {
@@ -115,7 +115,7 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
 
   if (done) {
     return (
-      <p ref={receipt} role="status" tabIndex={-1} className="rounded-sm border border-line p-6 text-body outline-none">
+      <p ref={receipt} role="status" tabIndex={-1} className="max-w-[720px] text-body outline-none">
         {status === "mailto" ? (
           <>Send your draft from your email app, or email us at {directEmail}.</>
         ) : (
@@ -128,10 +128,10 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
   }
 
   return (
-    <form method="post" onSubmit={submit} className="rounded-sm border border-line p-5 sm:p-8">
+    <form method="post" onSubmit={submit} className="max-w-[720px]">
       <fieldset
         disabled={status === "submitting"}
-        className="grid min-w-0 grid-cols-1 gap-x-3 gap-y-4 sm:grid-cols-2"
+        className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 md:gap-y-6"
         onFocusCapture={() => {
           if (started.current) return;
           started.current = true;
@@ -140,30 +140,31 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
       >
         {slot && (
           <div className="col-span-full flex flex-col items-start gap-2">
-            <p className="text-h6">{requestedTime}</p>
-            <p className="text-body-sm text-fg-muted">We’ll check availability and confirm your call by email.</p>
-            <button type="button" className="cursor-pointer text-label underline underline-offset-2" onClick={changeTime}>
+            <p className="text-h6">{callDate.format(slot).replace(/^(\w+), /, "$1 ").replace(" at ", ", ")}</p>
+            <p className="text-body-sm text-fg-muted">Johannesburg time (UTC+2). We’ll check availability and confirm your call by email.</p>
+            {/* On phones the overlay's back button does this. */}
+            <button type="button" className="cursor-pointer text-body-sm underline underline-offset-2 max-md:hidden" onClick={changeTime}>
               Change time
             </button>
           </div>
         )}
         <label className={fieldClass}>
           Your name
-          <input name="name" required pattern=".*\S.*" autoComplete="name" maxLength={120} className={`${inputClass} h-10`} />
+          <input name="name" required pattern=".*\S.*" autoComplete="name" maxLength={120} className={`${inputClass} h-12`} />
         </label>
         <label className={fieldClass}>
           Email
-          <input name="email" required type="email" autoComplete="email" maxLength={254} className={`${inputClass} h-10`} />
+          <input name="email" required type="email" autoComplete="email" maxLength={254} className={`${inputClass} h-12`} />
         </label>
         {!slot && (
           <>
             <label className={fieldClass}>
               Company
-              <input name="company" autoComplete="organization" maxLength={160} className={`${inputClass} h-10`} />
+              <input name="company" autoComplete="organization" maxLength={160} className={`${inputClass} h-12`} />
             </label>
             <label className={fieldClass}>
               Current site
-              <input name="currentSite" inputMode="url" autoComplete="url" maxLength={900} className={`${inputClass} h-10`} />
+              <input name="currentSite" inputMode="url" autoComplete="url" maxLength={900} className={`${inputClass} h-12`} />
             </label>
             <fieldset className="col-span-full min-w-0">
               <legend className="mb-2 text-label">What can we help with?</legend>
@@ -171,7 +172,7 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
                 {topics.map((title) => (
                   <label
                     key={title}
-                    className="relative inline-flex h-8 cursor-pointer items-center rounded-sm bg-surface-field px-3 text-body-sm has-checked:bg-fg has-checked:text-fg-inverse has-focus-visible:shadow-focus"
+                    className="relative inline-flex h-11 cursor-pointer items-center rounded-sm bg-surface-field px-3 text-body-sm md:h-8 has-checked:bg-fg has-checked:text-fg-inverse has-focus-visible:shadow-focus"
                   >
                     <input type="checkbox" name="topics" value={title} defaultChecked={topic === title} className="sr-only" />
                     {title}
@@ -207,7 +208,7 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
         {status === "expired" && <p role="alert" className="col-span-full text-body-sm text-danger">That time has passed. Choose a new time.</p>}
         <button
           type="submit"
-          className="btn btn-primary col-span-full justify-self-start disabled:cursor-progress"
+          className="btn btn-primary col-span-full h-12 md:h-10 md:justify-self-start disabled:cursor-progress"
         >
           {status === "submitting" ? "Sending…" : !endpoint ? "Open email draft" : slot ? "Request call" : "Send project"}
         </button>
