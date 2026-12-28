@@ -3,7 +3,8 @@
  * Figma Home › "Results and kind words" (559:13217), Dark Section/Layout.
  * Section/Heading, then the proof bento 48 below on a 3-column grid, 8 gaps:
  * the Quote tile across columns 1–2 (min 420), the two Result tiles under it
- * (260), and the treated video tile in column 3 spanning both rows.
+ * (260), and the treated video tile in column 3 spanning both rows. Stacked,
+ * the video comes last.
  *
  * Video tile ("Proof tile (treated)"): #3b4a3f under a blurred photo (layer
  * blur 30, i.e. CSS blur 15; monotone noise black 14 %), bleeding 40 / 24 / 40 / 40 past the
@@ -40,7 +41,9 @@ const digitsSmall = digitsLarge.slice(1);
   <SectionHeading layout="intro-right" id="results-title" title="Results and kind words" />
 
   <div class="grid grid-cols-1 gap-2 pt-12 md:grid-cols-2 xl:grid-cols-3">
-    <ProofTile type="quote" {...quote} class="md:col-span-2 xl:min-h-[420px]" />
+    <ProofTile type="quote" {...quote} class="min-h-[420px] md:col-span-2" />
+
+    {results.map((result) => <ProofTile type="result" {...result} />)}
 
     <div class="proof-video relative flex min-h-[520px] min-w-0 flex-col justify-between overflow-clip rounded-md p-6 md:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1">
       <Image src={photo} alt="" widths={[480, 960]} sizes="480px" format="webp" quality={80} loading="lazy" decoding="async" class="proof-video__photo" />
@@ -67,8 +70,6 @@ const digitsSmall = digitsLarge.slice(1);
         <span class="text-body-sm whitespace-nowrap text-fg">{video.time}</span>
       </div>
     </div>
-
-    {results.map((result) => <ProofTile type="result" {...result} />)}
   </div>
 </Section>
 

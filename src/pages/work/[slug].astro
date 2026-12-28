@@ -62,7 +62,7 @@ const caption = "max-w-[480px] text-body-sm text-pretty text-fg-muted";
         position="50% 0%"
         sizes={full}
         eager
-        class="mt-12 max-md:aspect-video"
+        class="mt-12"
       />
     </Section>
 
@@ -73,7 +73,7 @@ const caption = "max-w-[480px] text-body-sm text-pretty text-fg-muted";
       </div>
     </Section>
 
-    <Section pad="none" label="What we built" class="pb-(--section-normal)" containerClass="flex flex-col gap-(--section-normal)">
+    <Section pad="none" label="What we built" class="pb-16" containerClass="flex flex-col gap-16">
       {
         study.built.map((group) => (
           <figure class="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -88,12 +88,12 @@ const caption = "max-w-[480px] text-body-sm text-pretty text-fg-muted";
     <Section pad="none" labelledby="case-outcome" class="pb-(--section-normal)">
       <SectionHeading id="case-outcome" size="h4" title={outcome.title} intro={outcome.body} />
       <div class="grid grid-cols-1 gap-2 pt-6 md:grid-cols-3">
-        {outcome.quote && <ProofTile type="quote" {...outcome.quote} class="md:col-span-2 md:row-span-2" />}
-        {outcome.results.map((result) => <ProofTile type="result" size="compact" {...result} />)}
+        {outcome.quote && <ProofTile type="quote" {...outcome.quote} class="max-md:min-h-[420px] md:col-span-2 md:row-span-2" />}
+        {outcome.results.map((result) => <ProofTile type="result" size="compact" {...result} class={outcome.quote && "min-h-40"} />)}
       </div>
     </Section>
 
-    <Section pad="none" labelledby="case-more" class="pb-(--section-normal)">
+    <Section pad="none" labelledby="case-more" class="pb-16">
       <SectionHeading id="case-more" size="h4" title="More of our work" />
       <ul class="grid grid-cols-1 gap-x-2 gap-y-6 pt-6 sm:grid-cols-2">
         {

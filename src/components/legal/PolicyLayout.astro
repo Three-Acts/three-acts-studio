@@ -30,7 +30,7 @@ const { title, intro } = Astro.props;
     <Section pad="top" labelledby="policy-title">
       <SectionHeading id="policy-title" level={1} size="h1" title={title} intro={intro} introSize="body-lg" />
     </Section>
-    <Section containerClass="flex flex-col gap-(--section-relaxed) lg:[&>section:first-child>*:first-child]:pt-0">
+    <Section containerClass="flex flex-col gap-(--section-relaxed) [&>section:first-child>*:first-child]:pt-0">
       <slot />
     </Section>
   </main>

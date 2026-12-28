@@ -95,4 +95,24 @@ const { variant } = Astro.props;
     font-weight: 400;
     letter-spacing: normal;
   }
+
+  /* Stacked cards (Figma mobile): the drawing fills the card, 12 px in from each
+     side, and the card's height follows it, up to the desktop size. */
+  @media (width < 48rem) {
+    .contact-art {
+      height: auto;
+      aspect-ratio: 358 / 312;
+      max-height: 320px;
+    }
+    .contact-art[data-variant="project"] {
+      aspect-ratio: 358 / 294;
+    }
+    svg {
+      width: min(768px, 205.3%);
+      height: auto;
+    }
+    .contact-art[data-variant="project"] svg {
+      width: min(768px, 197.3%);
+    }
+  }
 </style>

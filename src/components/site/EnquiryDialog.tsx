@@ -127,18 +127,18 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
           ref={popup}
           initialFocus={title}
           finalFocus={returnFocus}
-          className="fixed top-1/2 left-1/2 z-[91] grid max-h-[94dvh] w-[min(1024px,calc(100%-24px))] -translate-1/2 grid-cols-1 gap-6 overflow-y-auto overscroll-contain rounded-sm border border-line bg-surface px-4 pt-14 pb-5 text-fg shadow-[0_24px_48px_#11111129] outline-none sm:w-[min(1024px,calc(100%-48px))] sm:px-8 sm:pt-16 sm:pb-8 lg:grid-cols-7 lg:gap-8"
+          className="fixed top-1/2 left-1/2 z-[91] grid max-h-[94dvh] w-[min(1024px,calc(100%-32px))] -translate-1/2 grid-cols-1 gap-6 overflow-y-auto overscroll-contain rounded-sm border border-line bg-surface px-5 pt-14 pb-6 text-fg shadow-[0_24px_48px_#11111129] outline-none sm:w-[min(1024px,calc(100%-48px))] sm:px-8 sm:pt-16 sm:pb-8 lg:grid-cols-7 lg:gap-8"
         >
           <Dialog.Close
             aria-label="Close"
             disabled={sending}
-            className="absolute top-[15px] right-[15px] grid size-8 cursor-pointer place-items-center rounded-xs border border-line-default bg-surface sm:right-8"
+            className="absolute top-[11px] right-[11px] grid size-8 cursor-pointer place-items-center rounded-xs border border-line-default bg-surface sm:top-[15px] sm:right-8"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </Dialog.Close>
-          <div className="flex flex-col gap-6 lg:col-span-2 lg:gap-12">
+          <div className="flex flex-col gap-12 lg:col-span-2">
             <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-2">
                 <Dialog.Title ref={title} tabIndex={-1} className="text-h3 text-balance outline-none">{content.title}</Dialog.Title>

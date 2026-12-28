@@ -62,13 +62,13 @@ const comparisons = [
     intro="One person to deal with, and extra help when a project needs it."
     layout="intro-right"
   />
-  <div class="compare relative overflow-x-auto" role="region" aria-labelledby="contact-compare-title" tabindex="0">
+  <div class="compare relative overflow-x-auto max-md:-mr-(--gutter)" role="region" aria-labelledby="contact-compare-title" tabindex="0">
     <table class="w-full table-fixed border-separate border-spacing-0 text-center text-body text-fg-muted">
       <thead>
         <tr>
           <td></td>
           {columns.map((name, i) => (
-            <th scope="col" class:list={[i === 0 ? "text-h6 text-fg" : "font-normal"]}>{name}</th>
+            <th scope="col" class:list={["max-md:px-0 max-md:whitespace-nowrap", i === 0 ? "text-h6 text-fg" : "font-normal"]}>{name}</th>
           ))}
         </tr>
       </thead>
@@ -107,10 +107,18 @@ const comparisons = [
 <style>
   /* Figma Table (1054:40975): criteria column fills, four 180 px columns;
      16 px cell padding, hairline (border/subtle) under every row, the Three Acts
-     column on surface/subtle. Scrolls sideways below ~1000 px. */
+     column on surface/subtle. Scrolls sideways below ~1000 px. Mobile: 128 px
+     columns, 675 across, running off the right edge of the screen. */
   table {
     --column-width: clamp(7rem, 14vw, 11.25rem);
     min-width: calc(min(46vw, 20rem) + 4 * var(--column-width));
+  }
+
+  @media (width < 48rem) {
+    table {
+      --column-width: 8rem;
+      min-width: 675px;
+    }
   }
 
   th,
