@@ -73,4 +73,10 @@ const art = {
       height: auto;
     }
   }
+  /* Figma mobile crops the empty space above the drawing in a hero. */
+  @media (width < 48rem) {
+    :global(.service-art--hero > .illustration) {
+      margin-top: -6.2%;
+    }
+  }
 </style>

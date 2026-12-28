@@ -24,7 +24,7 @@ const fades: Partial<Record<FeatureArt, readonly [number, number, number]>> = {
 };
 ---
 
-<ArtSurface fade={fades[art]} class="feature-art" style={`--cover: ${h}px`}>
+<ArtSurface fade={fades[art]} class:list={["feature-art", `feature-art--${art}`]} style={`--cover: ${h}px`}>
   <Illustration name={art} />
 </ArtSurface>
 
@@ -33,6 +33,15 @@ const fades: Partial<Record<FeatureArt, readonly [number, number, number]>> = {
   @media (width >= 64rem) {
     :global(.feature-art) {
       height: var(--cover);
+    }
+  }
+  /* Figma mobile crops the space around the answer and draws the backlog smaller. */
+  @media (width < 48rem) {
+    :global(.feature-art--ai-answer > .illustration) {
+      margin-block: -6.85%;
+    }
+    :global(.feature-art--backlog > .illustration) {
+      width: min(90%, var(--illustration-w));
     }
   }
 </style>
