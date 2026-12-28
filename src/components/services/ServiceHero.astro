@@ -65,11 +65,6 @@ const { secondary } = service.hero;
   /* Unlayered so the wrapper scales over ServiceArt's own utility classes. */
   .service-hero__art :global(.service-art--simple) {
     pointer-events: none;
-    width: 100%;
-    max-width: 768px;
-    height: auto;
-    aspect-ratio: 12 / 5;
-    margin-inline: auto;
   }
   @media (width >= 64rem) {
     /* Clip box = the container's padding edge (the panel edge below 1328). */
@@ -80,7 +75,6 @@ const { secondary } = service.hero;
     }
     .service-hero__art :global(.service-art--simple) {
       width: calc(100% * 811.078 / 745.6);
-      max-width: none;
       aspect-ratio: 811.078 / 337.949;
       margin: calc(100% * -27.46 / 745.6) 0 0 calc(100% * -38.48 / 745.6);
     }

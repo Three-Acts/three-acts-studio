@@ -1,0 +1,143 @@
+---
+/**
+ * Figma page "Hero reel" (1454:33788): the work strip in the Home hero. Project
+ * visuals, 316 tall and 8 apart, moving slowly from right to left in a loop.
+ * Some are stills; the others are exported from the animated frames on that
+ * page as short silent videos that start and end on their poster.
+ *
+ * The list is drawn twice so the loop has no seam; the copy is hidden from
+ * assistive tech. A video plays only while it is on screen. With reduced
+ * motion, or without JavaScript for the videos, the strip shows the posters,
+ * and with reduced motion it stands still and can be scrolled by hand.
+ */
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+
+const posters = import.meta.glob<ImageMetadata>("../../assets/work/reel/*.png", { import: "default", eager: true });
+const videos = import.meta.glob<string>("../../assets/work/reel/*.mp4", { query: "?url", import: "default", eager: true });
+
+// In Figma order. A tile with a video of the same name is animated.
+const tiles = [
+  { name: "designing-minds-menu", alt: "The Designing Minds shop menu open over an illustrated South African landscape" },
+  { name: "richard-james-black-lung", alt: "Black Lung, a ceramic and gold sculpture, with its caption in the Richard James portfolio" },
+  { name: "preflight-months", alt: "A Preflight goal card counting research pieces published each month" },
+  { name: "lumacast-three-ways", alt: "The LumaCast homepage introducing its Show, Stream and Automations screens" },
+  { name: "designing-minds-covers", alt: "Three Designing Minds workbook covers on yellow, pink and green" },
+  { name: "richard-james-wall", alt: "An angled wall of works from the Richard James portfolio" },
+  { name: "brand-house-onboarding", alt: "The Brand House setup dialog with a live preview of the brand" },
+  { name: "preflight-line", alt: "A Preflight goal card with mobile conversion rising towards its target" },
+  { name: "lumacast-day-night", alt: "The LumaCast homepage on a phone against a daytime sky" },
+  { name: "richard-james-rows", alt: "Rows of sculptures and paintings from the Richard James portfolio" },
+  { name: "designing-minds-price", alt: "A Designing Minds summary bundle with its sale price" },
+  { name: "brand-house-laptop", alt: "A brand guide open in Brand House on a laptop" },
+];
+
+const reel = await Promise.all(
+  tiles.map(async ({ name, alt }) => {
+    const image = posters[`../../assets/work/reel/${name}.png`];
+    const poster = await getImage({ src: image, height: 640, format: "webp", quality: 85 });
+    return { alt, poster: poster.src, video: videos[`../../assets/work/reel/${name}.mp4`], ratio: image.width / image.height };
+  }),
+);
+---
+
+<div class="hero-reel">
+  <div class="hero-reel__track">
+    {
+      [false, true].map((copy) => (
+        <ul class="hero-reel__list" aria-label={copy ? undefined : "Recent work"} aria-hidden={copy ? "true" : undefined}>
+          {reel.map(({ alt, poster, video, ratio }) => (
+            <li class="hero-reel__tile rounded-sm" style={`aspect-ratio: ${ratio.toFixed(4)}`}>
+              {video ? (
+                <video
+                  src={video}
+                  poster={poster}
+                  preload="none"
+                  role="img"
+                  aria-label={copy ? undefined : alt}
+                  muted
+                  loop
+                  playsinline
+                  disablepictureinpicture
+                  tabindex="-1"
+                />
+              ) : (
+                <img src={poster} alt={copy ? "" : alt} decoding="async" />
+              )}
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .hero-reel {
+    --gap: 8px;
+  }
+  .hero-reel__track {
+    display: flex;
+    width: max-content;
+    animation: hero-reel 120s linear infinite;
+  }
+  .hero-reel__list {
+    display: flex;
+    gap: var(--gap);
+    padding-right: var(--gap);
+  }
+  .hero-reel__tile {
+    height: min(316px, 48vw);
+    flex-shrink: 0;
+    overflow: clip;
+  }
+  .hero-reel__tile > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+  @keyframes hero-reel {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-reel {
+      margin-right: calc(50% - 50vw);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .hero-reel__track {
+      animation: none;
+    }
+    .hero-reel__list[aria-hidden] {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const videos = document.querySelectorAll<HTMLVideoElement>(".hero-reel video");
+
+  const watch = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const video = target as HTMLVideoElement;
+      if (isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    }
+  });
+
+  const update = () => {
+    for (const video of videos) {
+      if (still.matches) {
+        watch.unobserve(video);
+        video.pause();
+      } else watch.observe(video);
+    }
+  };
+  still.addEventListener("change", update);
+  update();
+</script>

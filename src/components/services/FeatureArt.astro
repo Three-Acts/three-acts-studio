@@ -1,17 +1,8 @@
 ---
-/** The picture for a feature card, by its key in services.ts, drawn `h` tall (Figma px at 1440). */
+/** The picture for a feature card, by its key in services.ts, on a cover `h` tall (Figma px at 1440). */
 import type { FeatureArt } from "../../data/services";
-import MarketingSites from "./art/MarketingSites.astro";
-import Stores from "./art/Stores.astro";
-import Tools from "./art/Tools.astro";
-import OldLinks from "./art/OldLinks.astro";
-import ProductsIntact from "./art/ProductsIntact.astro";
-import CheckoutTested from "./art/CheckoutTested.astro";
-import PagesRetired from "./art/PagesRetired.astro";
-import Backlog from "./art/Backlog.astro";
-import CareLog from "./art/CareLog.astro";
-import SearchArt from "./art/SearchArt.astro";
-import AiAnswer from "./art/AiAnswer.astro";
+import ArtSurface from "../illustrations/ArtSurface.astro";
+import Illustration from "../illustrations/Illustration.astro";
 
 interface Props {
   art: FeatureArt;
@@ -19,17 +10,29 @@ interface Props {
 }
 
 const { art, h } = Astro.props;
+
+/** Fade lengths of the grid where they differ from the usual 140, 64 and 80: sides, top, bottom. */
+const fades: Partial<Record<FeatureArt, readonly [number, number, number]>> = {
+  "marketing-sites": [72, 40, 48],
+  stores: [72, 40, 48],
+  tools: [72, 40, 48],
+  "products-intact": [100, 64, 80],
+  "checkout-tested": [100, 64, 80],
+  "search-results": [80, 56, 70],
+  "buyer-answers": [80, 56, 70],
+  "ai-answer": [120, 96, 96],
+};
 ---
 
-{art === "marketing-sites" && <MarketingSites h={h} />}
-{art === "stores" && <Stores h={h} />}
-{art === "tools" && <Tools h={h} />}
-{art === "old-links" && <OldLinks />}
-{art === "products-intact" && <ProductsIntact />}
-{art === "checkout-tested" && <CheckoutTested />}
-{art === "pages-retired" && <PagesRetired />}
-{art === "backlog" && <Backlog h={h} />}
-{art === "care-log" && <CareLog h={h} />}
-{art === "search-results" && <SearchArt variant="results" h={h} />}
-{art === "buyer-answers" && <SearchArt variant="answer" h={h} />}
-{art === "ai-answer" && <AiAnswer h={h} />}
+<ArtSurface fade={fades[art]} class="feature-art" style={`--cover: ${h}px`}>
+  <Illustration name={art} />
+</ArtSurface>
+
+<style>
+  /* Stacked cards are as tall as their picture; from 1024 up they keep Figma's cover. */
+  @media (width >= 64rem) {
+    :global(.feature-art) {
+      height: var(--cover);
+    }
+  }
+</style>

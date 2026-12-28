@@ -23,6 +23,8 @@ import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
 import Button from "../components/ui/Button.astro";
 import FaqGroup from "../components/ui/FaqGroup.astro";
+import ArtSurface from "../components/illustrations/ArtSurface.astro";
+import Illustration from "../components/illustrations/Illustration.astro";
 import ProofTile from "../components/ui/ProofTile.astro";
 import { aboutFaqs } from "../data/faq";
 import { quote } from "../data/proof";
@@ -30,9 +32,6 @@ import receiptIcon from "../assets/about/receipt.svg";
 import browserIcon from "../assets/about/browser.svg";
 import chatsIcon from "../assets/about/chats.svg";
 import lifebuoyIcon from "../assets/about/lifebuoy.svg";
-import customerMotif from "../assets/about/customer-motif.svg";
-import editorMotif from "../assets/about/editor-motif.svg";
-import artGrid from "../assets/about/media-grid.svg";
 import windowControls from "../assets/about/call-window-controls.svg";
 import silhouette from "../assets/about/call-silhouette.svg";
 import selfHead from "../assets/about/call-self-head.svg";
@@ -48,14 +47,14 @@ const sides = [
   {
     title: "Customers",
     body: "Customers need to find the right product, get a quote or make an enquiry without friction.",
-    motif: customerMotif,
+    art: "customers",
   },
   {
     title: "Your team",
     body: "The people behind it need to update a price, publish new work or add a page without waiting on a developer.",
-    motif: editorMotif,
+    art: "your-team",
   },
-];
+] as const;
 
 const points = [
   {
@@ -113,17 +112,9 @@ const expectations = [
         {
           sides.map((side) => (
             <article class="flex min-w-0 flex-col overflow-clip rounded-md bg-surface-subtle">
-              <div class="side-art" aria-hidden="true">
-                <div class="side-art__canvas">
-                  <img class="side-art__grid" src={artGrid.src} alt="" />
-                  <img class="side-art__grid side-art__grid--lower" src={artGrid.src} alt="" />
-                  <span class="side-art__fade side-art__fade--left" />
-                  <span class="side-art__fade side-art__fade--right" />
-                  <span class="side-art__fade side-art__fade--top" />
-                  <span class="side-art__fade side-art__fade--bottom" />
-                  <img class="side-art__motif" src={side.motif.src} alt="" />
-                </div>
-              </div>
+              <ArtSurface class="side-art" fade={[159, 79, 0]}>
+                <Illustration name={side.art} />
+              </ArtSurface>
               <div class="flex flex-col gap-1.5 px-8 pt-2 pb-8 xl:pr-24">
                 <h3 class="text-h5 text-pretty text-fg">{side.title}</h3>
                 <p class="text-body text-fg-muted">{side.body}</p>
@@ -250,62 +241,12 @@ const expectations = [
 </BaseLayout>
 
 <style>
-  /* Media/About art (837:92 / 837:161) at 628 wide, clipped to the top 400. */
-  .side-art {
-    position: relative;
-    aspect-ratio: 628 / 400;
-    overflow: clip;
-    border-radius: var(--radius-md);
-  }
-  .side-art__canvas {
-    position: absolute;
-    inset: 0 0 auto;
-    aspect-ratio: 628 / 516.709;
-    overflow: clip;
-    border-radius: var(--radius-sm);
-    background: var(--surface-subtle);
-  }
-  /* Media/Art grid: the faint 32px grid, two tiles stacked, centred. */
-  .side-art__grid {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 1271.9px;
-    height: 317.975px;
-    max-width: none;
-    transform: translateX(-50%);
-  }
-  .side-art__grid--lower {
-    top: 317.97px;
-  }
-  .side-art__fade {
-    position: absolute;
-    inset: 0;
-  }
-  .side-art__fade--left {
-    right: 74.68%;
-    background: linear-gradient(to right, var(--surface-subtle), transparent);
-  }
-  .side-art__fade--right {
-    left: 74.68%;
-    background: linear-gradient(to left, var(--surface-subtle), transparent);
-  }
-  .side-art__fade--top {
-    bottom: 84.62%;
-    background: linear-gradient(to bottom, var(--surface-subtle), transparent);
-  }
-  .side-art__fade--bottom {
-    top: 76.92%;
-    background: linear-gradient(to top, var(--surface-subtle), transparent);
-  }
-  .side-art__motif {
-    position: absolute;
-    top: calc(50% - 0.35px);
-    left: 50%;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    transform: translate(-50%, -50%);
+  /* Media/About art (837:92 / 837:161): 400 tall beside each other, as tall as
+     the drawing when stacked. */
+  @media (width >= 48rem) {
+    :global(.side-art) {
+      aspect-ratio: 628 / 400;
+    }
   }
 
   /* White 7% hairlines every 48px (x 37, y 8 first) under a radial vignette. */
