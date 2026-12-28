@@ -1,7 +1,7 @@
 ---
 /**
  * Figma Contact (806:32018) below the hero: "What happens next" (806:32022),
- * "Why teams choose Three Acts" (1054:41053, dark) and the FAQ (806:32024).
+ * "How Three Acts compares" (1054:41053, dark) and the FAQ (806:32024).
  */
 import VideoCamera from "../../assets/contact/step-video-camera.svg";
 import Calendar from "../../assets/contact/step-calendar.svg";
@@ -17,24 +17,24 @@ const steps = [
   {
     icon: VideoCamera,
     title: "A 20-minute call",
-    body: "We agree what the project needs to cover and what matters most.",
+    body: "You and the developer agree what the project needs to cover and what matters most.",
   },
   {
     icon: Calendar,
     title: "Scope and fixed quote",
-    body: "We send a fixed quote and a timeline. You decide if it’s right.",
+    body: "You get a fixed quote and a timeline. You decide if it’s right.",
   },
   {
     icon: Flag,
     title: "We begin",
-    body: "We find the real problem, then design and build the fix with you.",
+    body: "The developer designs and builds the site with you, and shows you working previews early.",
   },
 ];
 
 const columns = ["Three Acts", "Typical agency", "Freelancer", "In-house hire"];
 const comparisons = [
-  { label: "You talk to the people building your site", values: ["Yes", "No", "Yes", "Yes"] },
-  { label: "Strategy, design and development in one team", values: ["Yes", "Varies", "No", "No"] },
+  { label: "You talk to the person building your site", values: ["Yes", "No", "Yes", "Yes"] },
+  { label: "Strategy, design and development in one place", values: ["Yes", "Varies", "Varies", "No"] },
   { label: "A fixed quote before work begins", values: ["Yes", "Varies", "Varies", "No"] },
   { label: "Working previews early on", values: ["Yes", "Varies", "Varies", "Yes"] },
   { label: "Ready to start within weeks", values: ["Yes", "Varies", "Yes", "No"] },
@@ -58,8 +58,8 @@ const comparisons = [
 <Section theme="dark" labelledby="contact-compare-title" containerClass="flex flex-col gap-12">
   <SectionHeading
     id="contact-compare-title"
-    title="Why teams choose us."
-    intro="How working with us compares to the other ways of getting a site built."
+    title="How Three Acts compares"
+    intro="One person to deal with, and extra help when a project needs it."
     layout="intro-right"
   />
   <div class="compare relative overflow-x-auto" role="region" aria-labelledby="contact-compare-title" tabindex="0">

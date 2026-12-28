@@ -1,27 +1,52 @@
 ---
 /**
- * Figma "Recent builds", the same on all four service pages: a stacked
+ * Figma "Recent builds", on all four service pages: a stacked
  * Section/Heading, then 48 below it two Card/Portfolio, 628 wide with an 8px
  * gap (24 apart when they stack below 1024). Each card links to its case study.
  */
 import Section from "../ui/Section.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
 import PortfolioCard from "../ui/PortfolioCard.astro";
-import { caseStudies } from "../../data/work";
+import { projects } from "../../data/work";
+import type { ServiceSlug } from "../../data/services";
+
+interface Props {
+  service: ServiceSlug;
+}
 
 const id = "recent-builds-title";
-// Card lines as Figma draws them on the service pages.
-const builds = [
-  { slug: "designing-minds", line: "Online shop for CAPS-aligned learning resources" },
-  { slug: "richard-james", line: "Artist portfolio with a custom CMS" },
-].map(({ slug, line }) => {
-  const study = caseStudies.find((item) => item.slug === slug)!;
-  return { title: study.title, line, href: `/work/${slug}`, preview: study.preview };
+// Card lines and each page's intro and order, as the service frames draw them.
+const lines = {
+  "designing-minds": "Online shop for CAPS-aligned learning resources",
+  "richard-james": "Artist portfolio with a custom CMS",
+};
+const sections: Record<ServiceSlug, { intro: string; order: readonly (keyof typeof lines)[] }> = {
+  "design-development": {
+    intro: "Projects we took from the first call to launch.",
+    order: ["designing-minds", "richard-james"],
+  },
+  "platform-migrations": {
+    intro: "Two sites we built with organised content that’s easy to edit now and to move later.",
+    order: ["richard-james", "designing-minds"],
+  },
+  "site-care": {
+    intro: "Two sites built to keep changing, as products and new work are added.",
+    order: ["richard-james", "designing-minds"],
+  },
+  "search-visibility": {
+    intro: "Two sites we took from the first call to launch, with basic search setup included.",
+    order: ["designing-minds", "richard-james"],
+  },
+};
+const { intro, order } = sections[Astro.props.service];
+const builds = order.map((slug) => {
+  const { title, preview } = projects.find((project) => project.slug === slug)!;
+  return { title, line: lines[slug], href: `/work/${slug}`, preview };
 });
 ---
 
 <Section labelledby={id}>
-  <SectionHeading id={id} title="Recent builds" intro="Projects we took from the first call to launch." titleClass="xl:text-wrap!" introClass="xl:text-wrap!" />
+  <SectionHeading id={id} title="Recent builds" intro={intro} titleClass="xl:text-wrap!" introClass="xl:text-wrap!" />
   <div class="grid grid-cols-1 gap-x-2 gap-y-6 pt-12 md:grid-cols-2">
     {builds.map((build) => <PortfolioCard title={build.title} summary={build.line} href={build.href} media={[build.preview]} />)}
   </div>

@@ -1,0 +1,66 @@
+---
+/**
+ * Figma Home › Pricing (1206:5802), Surface Section/Layout. Columns 1–2: H2,
+ * Body-lg intro (440 wide), the call button and a note, 32 apart. Columns 3–5:
+ * the white price sheet, two 32-padded blocks split by a hairline: the starting
+ * price, then what every new website includes (two columns of checks).
+ */
+import Section from "../ui/Section.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import Button from "../ui/Button.astro";
+import check from "../../assets/contact/compare-check.svg?raw";
+
+const included = [
+  "Pages your team can edit",
+  "Working previews as we build",
+  "Help with the words and images",
+  "Testing before launch",
+  "Basic search setup",
+  "Training for your team",
+];
+---
+
+<Section
+  id="pricing"
+  theme="surface"
+  labelledby="pricing-title"
+  containerClass="grid grid-cols-1 items-start gap-x-(--grid-gutter) gap-y-12 lg:grid-cols-5"
+>
+  <div class="flex flex-col items-start gap-8 lg:col-span-2">
+    <SectionHeading
+      id="pricing-title"
+      title={"What a new\nwebsite costs"}
+      intro="You get one fixed quote and a timeline before any work begins. It starts with a short call."
+      introSize="body-lg"
+      introClass="max-w-[440px]!"
+    />
+    <Button href="/contact?from=pricing#book-a-call" data-enquiry-link="pricing">Book a 20-minute call</Button>
+    <p class="text-body text-fg-muted">
+      Online stores, larger sites and extra tools cost more.<br />
+      <a href="/services#pricing" class="link-inline text-fg">See what changes the price</a>
+    </p>
+  </div>
+
+  <div class="rounded-sm border border-line bg-surface lg:col-span-3">
+    <div class="flex flex-col gap-4 p-6 md:p-8">
+      <p class="text-h1 text-fg">From R30,000</p>
+      <p class="text-body text-fg-muted">
+        The starting price for a focused marketing site: a small set of pages that explain what you do and get people in
+        touch. It usually takes 3 to 6 weeks. Excludes South African VAT.
+      </p>
+    </div>
+    <div class="flex flex-col gap-4 border-t border-line p-6 md:p-8">
+      <h3 class="text-h6 text-fg">Included in every new website</h3>
+      <ul class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+        {
+          included.map((item) => (
+            <li class="flex items-center gap-3 text-body text-fg">
+              <span aria-hidden="true" class="size-5 shrink-0 text-accent" set:html={check} />
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</Section>

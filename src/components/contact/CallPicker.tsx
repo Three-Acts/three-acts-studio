@@ -1,8 +1,7 @@
 import { useEffect, useId, useState } from "react";
+import { openSlots } from "../../data/booking";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const times = ["09:00", "09:30", "10:30", "11:00", "14:00", "15:30"];
-const closures = new Set(["2026-12-24", "2026-12-25", "2026-12-31"]);
 const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
 const fullDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeZone: "UTC" });
 const twelveHourTime = new Intl.DateTimeFormat("en-US", {
@@ -12,16 +11,7 @@ const twelveHourTime = new Intl.DateTimeFormat("en-US", {
   hour12: true,
 });
 
-// Calendar days use UTC date fields. The studio requests calls in South African
-// Standard Time (UTC+2 year-round), irrespective of the visitor's time zone.
-function openSlots(day: Date, now: number) {
-  const date = day.toISOString().slice(0, 10);
-  if (day.getUTCDay() === 0 || day.getUTCDay() === 6 || closures.has(date)) return [];
-  return times
-    .map((time) => ({ time, start: new Date(`${date}T${time}:00+02:00`) }))
-    .filter(({ start }) => start.getTime() > now);
-}
-
+// Calendar days use UTC date fields, irrespective of the visitor's time zone.
 function firstOpenDay(from: number, now: number) {
   const day = new Date(Math.max(from, now));
   day.setUTCHours(0, 0, 0, 0);

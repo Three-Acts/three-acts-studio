@@ -3,14 +3,13 @@
  * Figma "About" (950:5631):
  * Section/Hero Full (950:5821) — Stacked page heading (H1, Body-sm intro) with
  *   Start a project / Book a 20-minute call.
- * Why Three Acts (950:5875) — centred H2 and Body-sm intro.
- * Two sides of every site (950:5882) — no top padding: two 628 cards (8 apart),
- *   each a 400-tall clipped Media/About art over H5 + Body copy.
+ * Your site has two jobs — centred H2 and Body-sm intro, then 48 to two 628
+ *   cards (8 apart), each a 400-tall clipped Media/About art over H5 + Body copy.
  * Who you’ll work with (1064:4796) — Dark, 5-column band (2 + 3): heading and
  *   three points beside a video-call window (the portrait is still a silhouette).
  * Kind words (1065:5008) — H2, then a 5-column proof grid (8 apart): the quote
  *   (Card/Proof tile, 3 columns) and a Designing Minds work card (2 columns).
- * How I work (950:6003) — no top padding: four icon cards.
+ * How we work (950:6003) — no top padding: four icon cards.
  * FAQ — Working with us (1054:41693).
  * The footer's CTA band closes the page.
  */
@@ -46,39 +45,42 @@ const aboutQuote = { ...quote, avatar: { image: dmAvatar, alt: "" } };
 const sides = [
   {
     title: "Customers",
-    body: "Customers need to find the right product, get a quote or make an enquiry without friction.",
+    body: "Customers need to find the right product, get a quote or make an enquiry easily.",
     art: "customers",
   },
   {
     title: "Your team",
-    body: "The people behind it need to update a price, publish new work or add a page without waiting on a developer.",
+    body: "Your team needs to update a price, publish new work or add a page without waiting on a developer.",
     art: "your-team",
   },
 ] as const;
 
 const points = [
   {
-    title: "One person, design to code",
-    body: "I design and build every project myself, so nothing gets lost between a mock-up and the code.",
+    title: "Design and code together",
+    body: "Design and code sit with the same person, so what you approve in the design is what gets built.",
   },
   {
     title: "Built for the team after launch",
-    body: "I kept seeing teams who, months after launch, couldn’t change a price without a developer. I build sites your team can update.",
+    body: "We kept seeing teams who, months after launch, couldn’t change a price without a developer. We build sites your team can update.",
   },
-  { title: "No hand-offs", body: "The person on your calls is the person building your site." },
+  {
+    title: "More hands when you need them",
+    body: "When a project needs more people, your builder brings them in, works alongside them and stays your contact.",
+  },
 ];
 
 const expectations = [
   { title: "A fixed quote up front", body: "You know the cost and the timeline before any work begins. No open-ended hours.", icon: receiptIcon },
   { title: "Working previews early", body: "React to real layouts, wording and forms in the browser, while there’s still room to change them.", icon: browserIcon },
-  { title: "Updates in plain words", body: "Short, regular updates on what’s done, what’s next and what I need from you.", icon: chatsIcon },
-  { title: "Support after launch", body: "I stay on for updates, fixes and improvements, so your site keeps up with your business.", icon: lifebuoyIcon },
+  { title: "Updates in plain words", body: "Short, regular updates on what’s done, what’s next and what we need from you.", icon: chatsIcon },
+  { title: "Support after launch", body: "Site Care is there if you want it, for updates, fixes and improvements after launch.", icon: lifebuoyIcon },
 ];
 ---
 
 <BaseLayout
-  title="About the studio and its founder"
-  description="Three Acts is a web design and development studio founded and run by Craig. Why it exists, how it works and what to expect."
+  title="About the studio"
+  description="Three Acts is a web design and development studio where you work with the person building your site. Why it exists, how it works and what to expect."
 >
   <Header />
   <main id="main">
@@ -88,7 +90,7 @@ const expectations = [
         level={1}
         size="h1"
         title="A small studio, so you work with the person building your site"
-        intro="Three Acts is a web design and development studio, founded and run by Craig. You work with me directly, from the first call to launch day and beyond."
+        intro="Three Acts is a web design and development studio. The person who builds your site is on every project from the first call to launch and after, and brings in more people when the work needs them."
         introClass="text-wrap!"
       >
         <Fragment slot="actions">
@@ -98,16 +100,13 @@ const expectations = [
       </SectionHeading>
     </HeroSurface>
 
-    <Section labelledby="name-title">
+    <Section labelledby="jobs-title" containerClass="flex flex-col gap-12">
       <SectionHeading
         layout="centered"
-        id="name-title"
-        title="Where the name comes from"
-        intro="Every website has three acts. First the plan, where you work out what the site needs to do. Then the build, where it takes shape. Then everything after launch, where it either keeps up with your business or quietly falls behind."
+        id="jobs-title"
+        title="Your site has two jobs"
+        intro="It has to work for your customers and be easy for your team to update. We design for both."
       />
-    </Section>
-
-    <Section pad="bottom" label="Two sides of every site">
       <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
         {
           sides.map((side) => (
@@ -131,7 +130,7 @@ const expectations = [
           <SectionHeading
             id="who-title"
             title="Who you’ll work with"
-            intro="I’m Craig, and I run Three Acts. I’ve designed for more than seven years, and led client projects for the last four."
+            intro="Your builder has been designing for more than seven years, and leading client projects for the last four."
           />
           <div class="flex flex-col gap-8">
             {
@@ -145,7 +144,7 @@ const expectations = [
           </div>
         </div>
 
-        <!-- Visual: a 20-minute call with Craig, on a faint 48px grid under a vignette. -->
+        <!-- Visual: a 20-minute call with your builder, on a faint 48px grid under a vignette. -->
         <div class="who-visual relative flex min-w-0 items-center justify-center overflow-clip rounded-md bg-surface-subtle px-6 py-10 sm:p-14 lg:col-span-3 lg:h-[496px] lg:py-0" aria-hidden="true">
           <span class="who-visual__grid" />
           <div class="call-frame">
@@ -161,7 +160,7 @@ const expectations = [
                 <div class="call__speaker" />
                 <div class="call__plate">
                   <span class="call__bars"><i /><i /><i /></span>
-                  <span class="call__name">Craig</span>
+                  <span class="call__name">Your builder</span>
                   <span class="call__org">Three Acts</span>
                 </div>
                 <div class="call__self">
@@ -211,7 +210,7 @@ const expectations = [
     </Section>
 
     <Section pad="bottom" labelledby="how-title" containerClass="flex flex-col gap-12">
-      <SectionHeading id="how-title" title="How I work" />
+      <SectionHeading id="how-title" title="How we work" />
       <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {
           expectations.map((item) => (
@@ -229,7 +228,7 @@ const expectations = [
       <!-- As drawn on About: the list's own hairline sits on top (over the first
            item's), with none under the last item. -->
       <FaqGroup
-        title="Working with us."
+        title="Working with us"
         id="about-faq-title"
         items={aboutFaqs}
         open={[0]}

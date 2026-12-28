@@ -62,7 +62,7 @@
   --status-info-subtle: #dce7ff;
 
   /* Layout — Mobile */
-  --gutter: 24px; /* container/padding-inline/md */
+  --gutter: 16px; /* container/padding-inline/sm */
   --grid-gutter: 24px; /* grid/gap/lg */
   --section-relaxed: 64px; /* container/padding-block/relaxed */
   --section-normal: 48px;
@@ -306,7 +306,7 @@
 
 /*
  * Page container — content max 1264 with the responsive gutter
- * (container/padding-inline/md 24 / 28 / 32). At 1440 content sits at x 88.
+ * (container/padding-inline 16 / 28 / 32). At 1440 content sits at x 88.
  */
 @utility container-page {
   width: 100%;
@@ -321,6 +321,13 @@
   max-width: calc(var(--container-wide) + 2 * var(--gutter));
   margin-inline: auto;
   padding-inline: var(--gutter);
+}
+
+/* A link inside running text: underlined at the font's own thickness, always. */
+@utility link-inline {
+  text-decoration-line: underline;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
 }
 
 /* container/padding-block/relaxed — 64 / 80 / 96 */

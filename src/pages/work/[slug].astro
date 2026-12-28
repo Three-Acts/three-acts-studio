@@ -1,25 +1,17 @@
 ---
 /**
- * Figma case studies (Design page): Designing Minds 433:1580, Richard James
- * 1085:46027, Preflight 1085:46173 and Brand House 1085:46319 share one layout.
+ * Figma case studies (Design page): Designing Minds, Richard James, Preflight
+ * and LumaCast share one layout. Every section is white with 64 below it.
  *
- * Hero (587:3829)          Section/Layout on white, 96 top / 64 bottom.
- *                          Section/Heading Stacked (H1, Body-lg intro ≤ 480),
- *                          then 48 to a 2/1 Media/Artwork cover.
- * The brief (587:4088)     0 top / 64 bottom. A 2+3 row: H2 "The brief" in
- *                          grid columns 1–2; the Body brief (≤ 640) in columns
- *                          3–5, then the project's Link/Text 16 below when it
- *                          has one (Designing Minds, Richard James).
- * What we built (587:4355) 0 top / 64 bottom. No visible title (aria-label).
- *                          Two columns 8 apart: a 9/10 pair, two 16/9 fulls,
- *                          a 9/10 pair, a 16/9 full.
- * Then Navigation/Footer with its CTA band. No quote section on any of them.
+ * Hero          96 top. H1, Body intro (480 wide), then 48 to the 2/1 cover.
+ * The brief     H4 and Body-sm text; the project's button at the right edge.
+ * What we built captioned groups 64 apart. In a group the images sit 8 apart (a
+ *               9/10 pair, a 16/9 full or both), with a Body-sm caption 8 below.
+ * Outcome       H4 and Body-sm text, then 24 to three result tiles 8 apart, or
+ *               the client's quote (two columns) beside two stacked results.
+ * More          two other projects, 3/2 covers 8 apart.
  *
- * Images: the cover fills the hero slot (at `heroPosition`), and the
- * project's `gallery` rows fill the "What we built" slots in order, a pair
- * into a pair slot and a full into a full slot, always at Figma's slot ratio.
- * A slot with no real image left shows Figma's artwork placeholder
- * (decorative, empty alt), as does all of Brand House.
+ * All the content comes from src/data/work.ts. Brand House has no page yet.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
@@ -27,77 +19,97 @@ import Footer from "../../components/site/Footer.astro";
 import Section from "../../components/ui/Section.astro";
 import SectionHeading from "../../components/ui/SectionHeading.astro";
 import Artwork from "../../components/ui/Artwork.astro";
-import placeholder from "../../assets/work/artwork-placeholder.png";
-import { caseStudies, type ProjectMedia } from "../../data/work";
+import ArrowOut from "../../components/ui/ArrowOut.astro";
+import Button from "../../components/ui/Button.astro";
+import ProofTile from "../../components/ui/ProofTile.astro";
+import { caseStudies, projects, type CaseStudy, type MoreSlug } from "../../data/work";
 
 export function getStaticPaths() {
   return caseStudies.map((study) => ({ params: { slug: study.slug }, props: { study } }));
 }
 
 interface Props {
-  study: (typeof caseStudies)[number];
+  study: CaseStudy;
 }
 const { study } = Astro.props;
+const { outcome } = study;
 
-// §5.1 of the restructure notes: "{Client}: {line}".
-const metaTitle = `${study.title}: ${study.line.charAt(0).toLowerCase()}${study.line.slice(1)}`;
+// The lines under "More of our work", as those frames word them.
+const moreLines: Record<MoreSlug, string> = {
+  "designing-minds": "An online shop of printable tests and summaries",
+  "richard-james": "An artist’s portfolio he can update himself",
+  preflight: "A desktop workspace for AI agents",
+};
+const more = study.more.map((slug) => {
+  const { title, preview } = projects.find((project) => project.slug === slug)!;
+  return { title, preview, href: `/work/${slug}`, line: moreLines[slug] };
+});
 
-const empty: ProjectMedia = { image: placeholder, alt: "" };
-const pairs = study.gallery.flatMap((row) => (row.layout === "pair" ? [row.items] : []));
-const fulls = study.gallery.flatMap((row) => (row.layout === "full" ? [row.item] : []));
-
-// "What we built" slots, as every case-study frame draws them.
-type Slot = { ratio: "16/9" | "9/10"; media: ProjectMedia };
-const slots = (["pair", "full", "full", "pair", "full"] as const).flatMap<Slot>((slot) =>
-  slot === "full"
-    ? [{ ratio: "16/9", media: fulls.shift() ?? empty }]
-    : (pairs.shift() ?? [empty, empty]).map((media) => ({ ratio: "9/10", media })),
-);
-
-const full = "(min-width: 1328px) 1264px, calc(100vw - 48px)";
-const half = "(min-width: 1328px) 628px, (min-width: 640px) calc(50vw - 32px), calc(100vw - 48px)";
+const full = "(min-width: 1328px) 1264px, calc(100vw - 32px)";
+const half = "(min-width: 1328px) 628px, (min-width: 640px) 50vw, calc(100vw - 32px)";
+const caption = "max-w-[480px] text-body-sm text-pretty text-fg-muted";
 ---
 
-<BaseLayout title={metaTitle} description={study.summary}>
+<BaseLayout title={`${study.title} case study`} description={study.summary}>
   <Header />
   <main id="main">
     <Section pad="top" labelledby="case-title" class="pb-(--section-normal)">
-      <SectionHeading id="case-title" level={1} size="h1" introSize="body-lg" title={study.title} intro={study.summary} />
-      <div class="pt-12">
-        <Artwork
-          ratio="2/1"
-          image={study.cover.image}
-          alt={study.cover.alt}
-          position={study.heroPosition ?? study.cover.position}
-          sizes={full}
-          eager
-          class="max-md:aspect-[3/2]"
-        />
-      </div>
+      <SectionHeading id="case-title" level={1} size="h1" introSize="body" title={study.title} intro={study.summary} />
+      <Artwork
+        ratio="2/1"
+        image={study.cover.image}
+        alt={study.cover.alt}
+        position="50% 0%"
+        sizes={full}
+        eager
+        class="mt-12 max-md:aspect-video"
+      />
     </Section>
 
     <Section pad="none" labelledby="case-brief" class="pb-(--section-normal)">
-      <div class="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-8 lg:grid-cols-5 lg:gap-y-0">
-        <SectionHeading id="case-brief" title="The brief" class="lg:col-span-2" />
-        <div class="flex flex-col items-start gap-4 lg:col-span-3">
-          <p class="max-w-(--container-text) text-body text-fg">{study.brief}</p>
-          {study.link && <a class="inline-flex min-h-11 items-center py-1 text-label text-fg" href={study.link.href}>{study.link.label}</a>}
-        </div>
+      <div class="flex flex-col items-start gap-6 sm:flex-row sm:justify-between">
+        <SectionHeading id="case-brief" size="h4" title="The brief" intro={study.brief} />
+        {study.link && <Button href={study.link.href}>{study.link.label}<ArrowOut /></Button>}
       </div>
     </Section>
 
-    <Section pad="none" label="What we built" class="pb-(--section-normal)">
-      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {
-          slots.map(({ ratio, media }) =>
-            ratio === "16/9" ? (
-              <Artwork ratio={ratio} image={media.image} alt={media.alt} position={media.position} sizes={full} class="sm:col-span-2" />
-            ) : (
-              <Artwork ratio={ratio} image={media.image} alt={media.alt} position={media.position} sizes={half} />
-            ),
-          )
-        }
+    <Section pad="none" label="What we built" class="pb-(--section-normal)" containerClass="flex flex-col gap-(--section-normal)">
+      {
+        study.built.map((group) => (
+          <figure class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {group.pair?.map((media) => <Artwork ratio="9/10" image={media.image} alt={media.alt} sizes={half} />)}
+            {group.full && <Artwork ratio="16/9" image={group.full.image} alt={group.full.alt} sizes={full} class="sm:col-span-2" />}
+            <figcaption class:list={[caption, "sm:col-span-2"]}>{group.caption}</figcaption>
+          </figure>
+        ))
+      }
+    </Section>
+
+    <Section pad="none" labelledby="case-outcome" class="pb-(--section-normal)">
+      <SectionHeading id="case-outcome" size="h4" title={outcome.title} intro={outcome.body} />
+      <div class="grid grid-cols-1 gap-2 pt-6 md:grid-cols-3">
+        {outcome.quote && <ProofTile type="quote" {...outcome.quote} class="md:col-span-2 md:row-span-2" />}
+        {outcome.results.map((result) => <ProofTile type="result" size="compact" {...result} />)}
       </div>
+    </Section>
+
+    <Section pad="none" labelledby="case-more" class="pb-(--section-normal)">
+      <SectionHeading id="case-more" size="h4" title="More of our work" />
+      <ul class="grid grid-cols-1 gap-x-2 gap-y-6 pt-6 sm:grid-cols-2">
+        {
+          more.map((project) => (
+            <li>
+              <a href={project.href} class="flex flex-col gap-2 rounded-sm">
+                <Artwork ratio="3/2" image={project.preview.image} alt="" sizes={half} />
+                <span class="flex flex-col">
+                  <span class="text-body text-fg">{project.title}</span>
+                  <span class="text-body-sm text-fg-muted">{project.line}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </Section>
   </main>
   <Footer />

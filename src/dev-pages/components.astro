@@ -21,10 +21,10 @@ import Process from "../components/home/Process.astro";
 import ArticleArtwork from "../components/blog/ArticleArtwork.astro";
 import { homeFaqs, faqGroups } from "../data/faq";
 import dotBoard from "../assets/graphics/404-dot-board.svg";
-import { caseStudies } from "../data/work";
+import { caseStudies, projects } from "../data/work";
 
 // The workbench shows the real case-study media, so it tracks the site.
-const [designingMinds, richardJames, preflight] = caseStudies;
+const [designingMinds, richardJames] = caseStudies;
 
 const swatches = [
   ["canvas", "bg-canvas"],
@@ -312,7 +312,7 @@ const label = "text-mono text-fg-muted";
         href="/work/preflight"
         title="Preflight"
         summary="A desktop workspace where agents research projects, keep a dated journal and request approval before making changes."
-        media={[preflight.cover, ...preflight.strip]}
+        media={[projects[2].preview, ...projects[2].strip]}
       />
     </Section>
 

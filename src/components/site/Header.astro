@@ -3,10 +3,10 @@
  * Figma "Navigation/Header" (29:43).
  * Desktop (≥ 768): full width, Bar 48 tall with container/padding-inline/sm
  * (24 at 1440) and 4 px block padding. Logo 79.5×24; Work · Services · About ·
- * Notes as Link/Text (Label, 44 px targets, 24 gaps) and a primary Button/Standard.
+ * Blog as Link/Text (Label, 44 px targets, 24 gaps) and a primary Button/Standard.
  * Mobile: logo 66.6×20, the primary button and a 40×40 menu toggle (8 gap).
  * Menu=Open (917:1549): a full-height sheet. Its bar holds the logo and the
- * close toggle (24 gap, hairline under it); H3 link rows with hairlines; then
+ * close toggle at its two ends (hairline under it); H3 link rows with hairlines; then
  * Start a project (Primary) and Book a 20-minute call (Secondary), full width
  * and 40 tall, pinned to the bottom, and the studio email (Body-sm, text/secondary).
  * The sheet is a modal <dialog>: focus starts on the close toggle and stays
@@ -66,7 +66,7 @@ const ariaCurrent = (href: string) =>
 
   <dialog id="site-menu" class="site-menu" aria-label="Menu">
     <div class="flex h-full flex-col">
-      <div class="site-bar flex items-center gap-6 border-b border-line pt-2 pb-[7px]">
+      <div class="site-bar flex items-center justify-between border-b border-line pt-2 pb-[7px]">
         <a href="/" class="-m-1 flex shrink-0 items-center rounded-sm p-1" aria-label={`${site.name}, home`}>
           <img src="/brand/logo.svg" alt="" width="72" height="22" class="h-[21.6px] w-auto" />
         </a>

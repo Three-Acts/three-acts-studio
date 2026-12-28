@@ -72,7 +72,7 @@ export const homeFaqs: Faq[] = [
   entries.pricing,
   {
     q: "Who will I be working with?",
-    a: "With Craig, the founder of Three Acts, who designs and builds every site. There are no account managers or hand-offs at any stage.",
+    a: "With the developer who designs and builds your site. They’re with you from the first call to launch, and stay on afterwards if you want them to. When a project needs more people or a specialist, they join for that part, and your contact stays the same.",
   },
   {
     q: "Will we be able to update the site ourselves?",
@@ -88,11 +88,11 @@ export const homeFaqs: Faq[] = [
 export const aboutFaqs: Faq[] = [
   {
     q: "How does a project start?",
-    a: "With a 20-minute call or a short note through our contact page. Either way, you’ll hear from the people who’d build your site.",
+    a: "With a 20-minute call or a short note through the contact page. Either way, you’ll hear from the person who’d build your site.",
   },
   {
     q: "How long does a project take?",
-    a: "It depends on scope. A focused marketing site is typically 3–6 weeks; custom applications are planned in phases. You get a realistic timeline before we start.",
+    a: "It depends on scope. A focused marketing site usually takes 3 to 6 weeks. Online stores and larger sites are planned in phases, and you get a realistic timeline before we start.",
   },
   {
     q: "Do you only build new sites?",
@@ -124,7 +124,7 @@ export const contactFaqs: Faq[] = [
   },
   {
     q: "What does a project cost?",
-    a: "Every project starts with a fixed quote. After the call, we send the cost and a timeline before any work begins.",
+    a: "New websites start from R30,000, excluding South African VAT. Once we’ve agreed the scope, you get a fixed quote and a timeline before any work begins.",
   },
 ];
 
@@ -132,7 +132,7 @@ export const contactFaqs: Faq[] = [
  * FAQ page groups (Figma FAQ 433:1702), in Figma order. Shared entries are reused
  * only where the FAQ page's wording is identical; where the FAQ page words an
  * answer differently (timeline, moving platforms, self-updates) it gets its own
- * entry here. Answers in [brackets] are Figma placeholders for Craig to write.
+ * entry here.
  */
 export const faqGroups: { title: string; items: Faq[] }[] = [
   {
@@ -141,7 +141,7 @@ export const faqGroups: { title: string; items: Faq[] }[] = [
       entries.projectTypes,
       {
         q: "Who will I be working with?",
-        a: "With Craig, the founder of Three Acts, who designs and builds every site. There are no account managers or hand-offs at any stage.",
+        a: "With the developer who designs and builds your site. They’re with you from the first call to launch, and stay on afterwards if you want them to. When a project needs more people or a specialist, they join for that part, and your contact stays the same.",
       },
       entries.firstEnquiry,
       {
@@ -150,11 +150,11 @@ export const faqGroups: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Where are you based, and do you work with clients elsewhere?",
-        a: "[Owner to answer: location and the regions/time zones you work with.]",
+        a: "We’re based in South Africa and work remotely, so you don’t need to be nearby. We can work with clients in other countries too. Calls are by video, at a time that suits your time zone.",
       },
       {
         q: "What happens if you’re unavailable?",
-        a: "[Owner to answer: cover arrangements.]",
+        a: "Planned time off is built into your timeline, so you know about it early. If something unexpected comes up, we tell you straight away and agree a new date, or bring someone in to keep the work moving. Your live site keeps running in the meantime.",
       },
     ],
   },
@@ -169,7 +169,7 @@ export const faqGroups: { title: string; items: Faq[] }[] = [
       },
       {
         q: "What does a typical project cost?",
-        a: "[Owner to answer: a “from” figure, e.g. “Focused marketing sites start from …”.]",
+        a: "A small marketing site starts from R30,000 and a migration from R25,000. More pages, a store or integrations raise the price. Site Care starts from R2,500 a month, and a search review from R10,000. Prices exclude South African VAT, and you get a fixed quote before any work begins.",
       },
     ],
   },
@@ -195,7 +195,7 @@ export const faqGroups: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Who owns the site when it’s finished?",
-        a: "[Owner to answer: ownership of the site, code, domain and accounts at handover.]",
+        a: "Your domain, content and images are always yours. If you want to hold the site yourself, we can build it on a platform like Webflow, in your own account. If you’d rather we look after it, it runs on our platform and you manage the content. If you ever leave, you get your code, data and media files, and your site stays up for a while so you have time to move it.",
       },
     ],
   },

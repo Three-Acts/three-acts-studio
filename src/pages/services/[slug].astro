@@ -50,7 +50,7 @@ const schema = [
   <main id="main">
     <ServiceHero service={service} enquiryHref={enquiryHref} callHref={callHref} />
     <FeatureCards features={service.features} />
-    <RecentBuilds />
+    <RecentBuilds service={service.slug} />
     <HowItRuns band={service.band} />
     <IconCards iconCards={service.iconCards} />
     <Section labelledby="faq-title">

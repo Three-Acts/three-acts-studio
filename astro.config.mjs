@@ -30,6 +30,8 @@ function devPreviews() {
 export default defineConfig({
   // Production origin — used for canonical URLs, OG images and the sitemap.
   site: "https://www.threeacts.dev",
+  // Brand House is "Coming soon": its placeholder page is gone until the case study is ready.
+  redirects: { "/work/brand-house": "/work" },
   integrations: [
     react(),
     sitemap(),
