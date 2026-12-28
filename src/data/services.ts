@@ -15,16 +15,13 @@
  *
  * metaTitle / description   <title> and meta description (docs/site-restructure-notes.md 5.1)
  * summary / items           Services index row (Section/Service Row, list shown)
+ * pricing                   Services index price table: starting price, what it buys, what changes it
  * hero                      Page hero beside the service art: intro, primary and secondary button
  * features                  Illustrated main points. `layout` "thirds" is three equal cards;
  *                           "bento" is the 5-column grid with 8px gaps, cards 2 ("narrow")
  *                           or 3 ("wide") columns wide; a "tall" card spans two rows at the
  *                           right. `cover` is the picture height in Figma pixels at 1440:
- *                           the height each picture is drawn for (280 Design & Development,
- *                           400 Site Care, 240 Search Visibility with a 584 tall card,
- *                           320 Platform Migrations), so cards hug their art. The frames
- *                           now stretch these covers to 541.33 / 1186.67, which left empty
- *                           bands; Craig asked for the hugging heights (15 Dec 2026).
+ *                           320, or 400 on Site Care; the tall Search Visibility card is 744.
  * band                      The dark "How it runs" band: copy, three steps, picture
  * iconCards                 Centred heading and three icon cards
  * faqs                      "Common questions", first item open
@@ -80,6 +77,8 @@ export type Service = {
   description: string;
   summary: string;
   items: readonly [string, string, string];
+  /** The Services index price table (Figma 1206:5869). */
+  pricing: { from: string; detail: string; factors: string };
   hero: {
     intro: string;
     primary: string;
@@ -116,6 +115,11 @@ export const services: readonly Service[] = [
     summary:
       "A site that helps customers take the next step, and lets your team handle everyday updates on their own.",
     items: ["Marketing sites", "Stores, memberships and donations", "Editing tools and integrations"],
+    pricing: {
+      from: "From R30,000",
+      detail: "Once-off, for a small marketing site that explains what you do. Usually 3 to 6 weeks.",
+      factors: "The number of page designs, whether you need a store, memberships or donations, and which tools it connects to.",
+    },
     hero: {
       intro:
         "We design and build websites people can enquire, buy, join or donate through, and that your team can update.",
@@ -131,19 +135,19 @@ export const services: readonly Service[] = [
           title: "Marketing sites",
           body: "Clear pages that explain what you do, with a way to get in touch on every one.",
           art: "marketing-sites",
-          cover: 280,
+          cover: 320,
         },
         {
           title: "Stores, memberships and donations",
           body: "Sites people buy, join or give through, with checkout and payments built in.",
           art: "stores",
-          cover: 280,
+          cover: 320,
         },
         {
           title: "Tools behind the site",
           body: "Custom editors, member areas and quote forms, so your team can manage the site day to day.",
           art: "tools",
-          cover: 280,
+          cover: 320,
         },
       ],
     },
@@ -190,7 +194,7 @@ export const services: readonly Service[] = [
     faqs: [
       {
         q: "What does a build cost, and how long does it take?",
-        a: "Every build gets a fixed quote once we’ve agreed the scope, usually after a 20‑minute call. A focused marketing site typically takes 3 to 6 weeks. Larger sites and stores launch in phases, most important part first.",
+        a: "Builds start from R30,000 excluding VAT, with a fixed quote once we’ve agreed the scope, usually after a 20‑minute call. A focused marketing site typically takes 3 to 6 weeks. Larger sites and stores launch in phases, most important part first.",
       },
       {
         q: "Will we be able to update the site ourselves?",
@@ -216,9 +220,14 @@ export const services: readonly Service[] = [
     summary:
       "Move to a platform that fits, with a plan for your content, your important links and the way your team works.",
     items: ["Content, products and media", "Redirect maps for important links", "Workflows tested before the switch"],
+    pricing: {
+      from: "From R25,000",
+      detail: "Once-off, for moving your site with the design you have, redirects included.",
+      factors: "How much content, how many products and integrations need to move, and any redesign.",
+    },
     hero: {
       intro:
-        "We move your website, store or membership site to a platform that fits, with every old link, product and form still working.",
+        "We move your website, store or membership site to a platform that fits, with every important link, product and form still working.",
       primary: "Plan a migration",
       secondary: { label: "Book a 20-minute call", to: "call" },
     },
@@ -228,21 +237,21 @@ export const services: readonly Service[] = [
       layout: "bento",
       cards: [
         {
-          title: "Old links still work",
-          body: "Every old link lands on a live page, even links in emails from years ago.",
+          title: "Important links still work",
+          body: "We agree which links matter, redirect them and test them before launch.",
           art: "old-links",
           span: "wide",
           cover: 320,
         },
         {
-          title: "Products arrive intact",
+          title: "Products checked after the move",
           body: "Each product keeps its images, variants, prices and descriptions.",
           art: "products-intact",
           span: "narrow",
           cover: 320,
         },
         {
-          title: "Checkout works on day one",
+          title: "Checkout tested before launch",
           body: "Forms and checkout are rebuilt and tested before the switch-over.",
           art: "checkout-tested",
           span: "narrow",
@@ -263,7 +272,7 @@ export const services: readonly Service[] = [
       steps: [
         {
           title: "Rebuild on the new platform",
-          body: "We move your content, products and media across, and give every old link a new home.",
+          body: "We move your content, products and media across, and give every important link a new home.",
         },
         {
           title: "Test it in a preview",
@@ -300,7 +309,7 @@ export const services: readonly Service[] = [
     faqs: [
       {
         q: "What does a migration cost, and how long does it take?",
-        a: "Every migration gets a fixed quote once we’ve mapped what you have. The timeline depends on how much content, how many products and which integrations we need to move. We agree a switch-over date before work begins.",
+        a: "Migrations start from R25,000 excluding VAT, with a fixed quote once we’ve mapped what you have. The timeline depends on how much content, how many products and which integrations need to move. We agree a switch-over date before work begins.",
       },
       {
         q: "Does a migration mean redesigning everything?",
@@ -325,6 +334,11 @@ export const services: readonly Service[] = [
       "Updates, fixes and small improvements for your website, even if someone else built it. Agreed scope and cost, with no open-ended hours.",
     summary: "Ongoing updates, fixes and small improvements, even if someone else built your site.",
     items: ["Content and layout updates", "Fixes to forms and links", "Sites someone else built"],
+    pricing: {
+      from: "From R2,500 a month",
+      detail: "Content and layout updates, and fixes to forms and links when they break.",
+      factors: "How much you want covered each month. Anything extra is quoted first.",
+    },
     hero: {
       intro:
         "Website maintenance for the small jobs that pile up, like price changes, broken forms and updates, whoever built your site.",
@@ -395,7 +409,7 @@ export const services: readonly Service[] = [
     faqs: [
       {
         q: "What does care cost?",
-        a: "Before care starts, we agree what’s included and what it costs, so there are no open-ended hours. If something falls outside it, we quote it before doing it.",
+        a: "Care starts from R2,500 a month excluding VAT. We agree what that covers before it begins, so the monthly bill holds no surprises. If something falls outside it, we quote it before doing it.",
       },
       {
         q: "Can you look after a site someone else built?",
@@ -407,7 +421,7 @@ export const services: readonly Service[] = [
       },
       {
         q: "How quickly do you handle a request?",
-        a: "[Owner to answer.]",
+        a: "You’ll hear back within two working days, with a date for the change. Broken forms and checkouts go to the front of the queue. If you need a faster turnaround, we agree it before care starts.",
       },
     ],
     cta: "Discuss site care",
@@ -421,6 +435,11 @@ export const services: readonly Service[] = [
     summary:
       "Help buyers find the pages that matter in search and AI tools, and track the visits and enquiries that follow.",
     items: ["Technical SEO fixes", "Clearer answers for buyers", "Visibility in AI tools (AEO)"],
+    pricing: {
+      from: "From R10,000",
+      detail: "Once-off, for a review and a ranked list of fixes. Making the fixes is quoted separately.",
+      factors: "How many pages need reviewing.",
+    },
     hero: {
       intro:
         "SEO and answer engine optimisation (AEO) that help buyers find the right page in Google, ChatGPT and other AI tools.",
@@ -437,21 +456,21 @@ export const services: readonly Service[] = [
           body: "Fix what hides pages from search, like broken links or a page blocked by accident.",
           art: "search-results",
           span: "narrow",
-          cover: 240,
+          cover: 320,
         },
         {
           title: "Answers buyers want",
           body: "Add what buyers look for, like compatible models, delivery areas or lead times.",
           art: "buyer-answers",
           span: "narrow",
-          cover: 240,
+          cover: 320,
         },
         {
           title: "Answers AI tools can quote",
           body: "Clear, self-contained answers to real buyer questions, so AI tools like ChatGPT can find and quote them.",
           art: "ai-answer",
           span: "tall",
-          cover: 584,
+          cover: 744,
         },
       ],
     },
@@ -498,7 +517,7 @@ export const services: readonly Service[] = [
     faqs: [
       {
         q: "What does search work cost?",
-        a: "Search work starts with a fixed-scope review of the pages that matter and a ranked list of fixes. You choose what we change first, and it can continue as ongoing work once there’s a baseline.",
+        a: "A review starts from R10,000 excluding VAT. It covers the pages that matter and gives you a ranked list of fixes. Making the fixes is quoted separately, and you choose which come first.",
       },
       {
         q: "What is answer engine optimisation (AEO)?",

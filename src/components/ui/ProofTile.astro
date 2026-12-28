@@ -9,15 +9,17 @@
  *         attribution: a 46 avatar (radius 2), a 1 × 40 border/default rule
  *         and the name (Label) over the role (Body-sm, text/secondary), 12
  *         apart. Fills its row (min 420 in the Home bento).
- * result  the figure in H1 at the top and the detail (Body-sm,
- *         text/secondary) at the bottom; 260 tall from 1280 up.
+ * result  the figure in H1 with the detail (Body-sm, text/secondary) 12 below
+ *         it. The Home tile is 260 tall from 1280 up, with an optional Label
+ *         link at the bottom; `compact` (case studies) is 160 tall, no link.
  */
+import ArrowOut from "./ArrowOut.astro";
 import { Image } from "astro:assets";
 import type { ProofQuote, ProofResult } from "../../data/proof";
 
 type Props =
   | ({ type: "quote"; class?: string } & ProofQuote)
-  | ({ type: "result"; class?: string } & ProofResult);
+  | ({ type: "result"; size?: "default" | "compact"; class?: string } & ProofResult);
 
 const props = Astro.props;
 const tile = "flex min-w-0 flex-col justify-between gap-6 rounded-md bg-surface-subtle p-6 inset-ring inset-ring-line";
@@ -50,9 +52,17 @@ const tile = "flex min-w-0 flex-col justify-between gap-6 rounded-md bg-surface-
       </figcaption>
     </figure>
   ) : (
-    <div class:list={[tile, "min-h-[260px] min-w-[150px] xl:h-[260px]", props.class]}>
-      <p class="text-h1 text-pretty text-fg">{props.figure}</p>
-      <p class="text-body-sm text-pretty text-fg-muted">{props.body}</p>
+    <div class:list={[tile, props.size === "compact" ? "md:min-h-40" : "min-h-[220px] xl:min-h-[260px]", props.class]}>
+      <div class="flex flex-col gap-3">
+        <p class="text-h1 text-pretty text-fg">{props.figure}</p>
+        <p class="text-body-sm text-pretty text-fg-muted">{props.body}</p>
+      </div>
+      {props.href && (
+        <a href={props.href} class="inline-flex min-h-11 items-center gap-1.5 self-start text-label text-fg">
+          See what we built
+          <ArrowOut />
+        </a>
+      )}
     </div>
   )
 }

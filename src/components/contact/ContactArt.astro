@@ -23,7 +23,7 @@ const { variant } = Astro.props;
         <text x="250" y="139" class="font-mono" font-size="9">20 min</text>
         <rect x="506" y="117" width="32" height="18" rx="2" fill="var(--surface-strong)" />
         <rect x="522" y="119" width="14" height="14" rx="1" fill="white" />
-        {[252, 276, 300].map((x) => (
+        {[252, 276].map((x) => (
           <g transform={`translate(${x} 200)`} fill="white">
             <circle r="16" fill="var(--surface-strong)" stroke="white" stroke-width="2" />
             <circle cy="-4" r="4.5" />

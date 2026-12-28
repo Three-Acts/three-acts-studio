@@ -1,0 +1,48 @@
+---
+/**
+ * Figma Services › Pricing (1206:5869), Surface Section/Layout. H2 and a
+ * Body-lg intro, then 48 to a white price table: Service, Price and What
+ * changes the price, on 336 / 424 / 374 columns 32 apart. Each row sits on the
+ * baseline of its price. Below 1024 the rows stack and the header row goes.
+ */
+import Section from "../ui/Section.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import { services } from "../../data/services";
+
+const columns = "lg:grid lg:grid-cols-[336fr_424fr_374fr] lg:gap-x-8";
+---
+
+<Section id="pricing" theme="surface" labelledby="pricing-title" containerClass="flex flex-col gap-12">
+  <SectionHeading
+    id="pricing-title"
+    title="What each service costs"
+    intro="These are starting prices, excluding South African VAT. You get a fixed quote before any work begins."
+    introSize="body-lg"
+    introClass="max-w-[960px]!"
+  />
+  <div role="table" aria-labelledby="pricing-title" class="rounded-sm border border-line bg-surface px-6 lg:px-8">
+    <div role="row" class:list={["py-4 text-body text-fg-muted max-lg:sr-only", columns]}>
+      <span role="columnheader">Service</span>
+      <span role="columnheader">Price</span>
+      <span role="columnheader">What changes the price</span>
+    </div>
+    {
+      services.map(({ title, pricing }) => (
+        <div
+          role="row"
+          class:list={["flex flex-col gap-4 border-t border-line py-6 max-lg:nth-2:border-t-0 lg:min-h-[147px] lg:items-baseline", columns]}
+        >
+          <h3 role="rowheader" class="text-h4 text-fg">{title}</h3>
+          <div role="cell" class="flex flex-col gap-2">
+            <p class="text-h3 text-fg">{pricing.from}</p>
+            <p class="text-body text-fg-muted">{pricing.detail}</p>
+          </div>
+          <div role="cell" class="text-body text-fg-muted">
+            <p class="text-fg lg:hidden">What changes the price</p>
+            <p>{pricing.factors}</p>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</Section>

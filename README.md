@@ -15,7 +15,8 @@ pnpm check      # type-check .astro + .ts/.tsx
 | What | Where |
 | --- | --- |
 | Site name, email, URL | `src/data/site.ts` |
-| Where "Start a project" submissions go | `PUBLIC_ENQUIRY_ENDPOINT` in `.env` (see `.env.example`). The form POSTs JSON `{ name, email, company, topics[], message, source, page }` (`company` is always empty now that the form no longer asks for it; it stays for compatibility). Without it, the form opens the visitor's email app with the message pre-filled. |
+| Where "Start a project" submissions go | `PUBLIC_ENQUIRY_ENDPOINT` in `.env` (see `.env.example`). The form POSTs JSON `{ name, email, company, topics[], message, source, page }`. Without it, the form opens the visitor's email app with the message pre-filled. |
+| When a 20-minute call can be requested | `src/data/booking.ts`: the call times and closed days. Replace `openSlots` to read a calendar API. The chosen time goes to the same endpoint, in `message`, with the topic `20-minute call`. |
 | Production domain (canonical, sitemap, OG) | `site` in `astro.config.mjs` |
 
 The dedicated contact page is `/contact`; the homepage enquiry dialog and `/#start-project` remain supported. With no form endpoint, the site clearly switches to a prefilled email draft. This is not a submitted lead.

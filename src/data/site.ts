@@ -15,7 +15,7 @@ export const site = {
   enquiryEndpoint: import.meta.env.PUBLIC_ENQUIRY_ENDPOINT as string | undefined,
 } as const;
 
-/** Primary navigation (Figma Navigation/Header): Work · Services · About · Notes. Notes is the blog. */
+/** Primary navigation (Figma Navigation/Header): Work · Services · About · Blog. */
 export const nav = [
   { label: "Work", href: "/work" },
   { label: "Services", href: "/services" },

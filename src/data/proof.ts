@@ -26,6 +26,8 @@ export interface ProofQuote {
 export interface ProofResult {
   figure: string;
   body: string;
+  /** Where "See what we built" goes; no link without it. */
+  href?: string;
 }
 
 export interface ProofVideo {
@@ -42,8 +44,8 @@ export const quote: ProofQuote = {
 };
 
 export const results: readonly ProofResult[] = [
-  { figure: "7,400+", body: "[Adoption or time-saved figure from a live project.]" },
-  { figure: "[Result]", body: "[Outcome after launch, such as a change in conversion or revenue. Verified figures only.]" },
+  { figure: "7,400+", body: "[Adoption or time-saved figure from a live project.]", href: "/work" },
+  { figure: "[Result]", body: "[Outcome after launch, such as a change in conversion or revenue. Verified figures only.]", href: "/work" },
 ];
 
 export const video: ProofVideo = {

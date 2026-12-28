@@ -1,7 +1,7 @@
 ---
 /**
  * Home — Figma frame 433:1336: Hero, Purpose, Showreel, Services, Selected
- * work, Process, Results and FAQ, then the shared footer (its CTA band is the
+ * work, Process, Results, Pricing and FAQ, then the shared footer (its CTA band is the
  * page's closing call to action). No FAQPage JSON-LD on Home.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -19,6 +19,7 @@ import Services from "../components/home/Services.astro";
 import Work from "../components/home/Work.astro";
 import Process from "../components/home/Process.astro";
 import Results from "../components/home/Results.astro";
+import Pricing from "../components/home/Pricing.astro";
 
 import { site } from "../data/site";
 import { homeFaqs } from "../data/faq";
@@ -41,6 +42,7 @@ import { enquiryTopics } from "../data/services";
       intro="Every project moves through three parts. The last one keeps going after your site goes live."
     />
     <Results />
+    <Pricing />
 
     <Section id="faq" labelledby="faq-title">
       <FaqGroup id="faq-title" title="Before we begin" items={homeFaqs} open={[0]} />

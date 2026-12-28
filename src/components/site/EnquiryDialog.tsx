@@ -28,7 +28,7 @@ const copy = {
   call: {
     // U+2011 (non-breaking hyphen), as in Figma, keeps "20‑minute" on one line.
     title: "Book a 20\u2011minute call",
-    intro: "A short video call about your site and what you’d like to change. Bring a brief, a rough idea or just a question.",
+    intro: "A short video call with the developer about your site and what you’d like to change. Bring a brief, a rough idea or just a question.",
     duration: "20 minutes",
     detail: "Video call, link sent with the invite",
     icon: video,
