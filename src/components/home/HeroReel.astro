@@ -2,8 +2,9 @@
 /**
  * Figma page "Hero reel" (1454:33788): the work strip in the Home hero. Project
  * visuals, 316 tall and 8 apart, moving slowly from right to left in a loop.
- * Some are stills; the others are exported from the animated frames on that
- * page as short silent videos that start and end on their poster.
+ * Some are stills; the others are short silent videos that start and end on
+ * their poster. They are exported from the animated frames on that page, except
+ * Creative Seat's, which come from its own site and are GIFs in Figma.
  *
  * The list is drawn twice so the loop has no seam; the copy is hidden from
  * assistive tech. A video plays only while it is on screen. With reduced
@@ -20,13 +21,17 @@ const videos = import.meta.glob<string>("../../assets/work/reel/*.mp4", { query:
 const tiles = [
   { name: "designing-minds-menu", alt: "The Designing Minds shop menu open over an illustrated South African landscape" },
   { name: "richard-james-black-lung", alt: "Black Lung, a ceramic and gold sculpture, with its caption in the Richard James portfolio" },
+  { name: "creative-seat-pipeline", alt: "A Creative Seat job going live on a phone after the brief, design and motion steps" },
   { name: "preflight-months", alt: "A Preflight goal card counting research pieces published each month" },
   { name: "lumacast-three-ways", alt: "The LumaCast homepage introducing its Show, Stream and Automations screens" },
   { name: "designing-minds-covers", alt: "Three Designing Minds workbook covers on yellow, pink and green" },
+  { name: "moc-console-overview", alt: "The MOC Console overview with a daily quote and the work coming up" },
   { name: "richard-james-wall", alt: "An angled wall of works from the Richard James portfolio" },
   { name: "brand-house-onboarding", alt: "The Brand House setup dialog with a live preview of the brand" },
+  { name: "creative-seat-steps", alt: "Creative Seat steps, Brief, Design and Delivery, on a pink grid" },
   { name: "preflight-line", alt: "A Preflight goal card with mobile conversion rising towards its target" },
   { name: "lumacast-day-night", alt: "The LumaCast homepage on a phone against a daytime sky" },
+  { name: "source-editor", alt: "An article open in the Source editor beside the list of collections" },
   { name: "richard-james-rows", alt: "Rows of sculptures and paintings from the Richard James portfolio" },
   { name: "designing-minds-price", alt: "A Designing Minds summary bundle with its sale price" },
   { name: "brand-house-laptop", alt: "A brand guide open in Brand House on a laptop" },
@@ -79,7 +84,7 @@ const reel = await Promise.all(
   .hero-reel__track {
     display: flex;
     width: max-content;
-    animation: hero-reel 120s linear infinite;
+    animation: hero-reel 160s linear infinite;
   }
   .hero-reel__list {
     display: flex;
