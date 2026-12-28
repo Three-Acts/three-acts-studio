@@ -128,7 +128,7 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
   }
 
   return (
-    <form method="post" onSubmit={submit} className="rounded-sm border border-line p-4 sm:p-8">
+    <form method="post" onSubmit={submit} className="rounded-sm border border-line p-5 sm:p-8">
       <fieldset
         disabled={status === "submitting"}
         className="grid min-w-0 grid-cols-1 gap-x-3 gap-y-4 sm:grid-cols-2"

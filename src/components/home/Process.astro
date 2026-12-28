@@ -55,17 +55,17 @@ const titleId = `${id}-title`;
 
   <ol class="grid grid-cols-1 pt-12 md:grid-cols-3">
     {
-      steps.map((step, i) => (
+      steps.map((step) => (
         <li
           data-hover-group
-          class:list={["flex min-w-0 flex-col gap-6 py-6 md:border-l md:border-line", i > 0 && "max-md:border-t max-md:border-line"]}
+          class:list={["flex min-w-0 flex-col gap-6 border-l border-line py-6"]}
         >
-          <div class="flex w-full flex-col justify-center overflow-clip md:aspect-[420/282]">
+          <div class="flex w-full flex-col justify-center overflow-clip max-md:h-[282px] md:aspect-[420/282]">
             {step.art === "strategy" && <StrategyArt client:visible />}
             {step.art === "design-build" && <DesignBuildArt client:visible />}
             {step.art === "launch-evolve" && <LaunchEvolveArt client:visible />}
           </div>
-          <div class="flex flex-col gap-1 md:px-6">
+          <div class="flex flex-col gap-1 px-6">
             <h3 class="text-h6 text-pretty text-fg">{step.title}</h3>
             <p class="text-body-sm text-pretty text-fg-muted">{step.body}</p>
           </div>

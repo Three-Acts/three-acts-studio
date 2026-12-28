@@ -9,15 +9,15 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
   <section id="analytics-options" data-analytics-options data-analytics-settings data-gtm-id={id} hidden tabindex="-1" aria-labelledby="analytics-heading"
       class="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-[80] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-md border border-line bg-surface px-4 py-2 text-fg-muted shadow-2xl sm:left-auto sm:w-max sm:max-w-[calc(100vw-2rem)] xl:w-[526px]">
       <h2 id="analytics-heading" class="sr-only">Analytics preferences</h2>
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <div class="flex items-center justify-between gap-6">
         <div class="flex min-w-0 items-center gap-3">
           <img src={cookieMark.src} alt="" width={cookieMark.width} height={cookieMark.height} class="shrink-0" />
           <p class="text-body-sm"><a href="/cookies" class="underline underline-offset-3">A few cookies</a>, to help us understand site usage.</p>
         </div>
         <div class="flex shrink-0 items-center justify-end gap-2">
-          <button data-analytics-choice="granted" type="button" aria-label="Accept optional analytics" class="inline-flex min-h-11 cursor-pointer items-center rounded-sm px-3 text-label hover:text-fg sm:min-h-7 sm:px-0">Accept</button>
+          <button data-analytics-choice="granted" type="button" aria-label="Accept optional analytics" class="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-label hover:text-fg sm:min-h-7">Accept</button>
           <span aria-hidden="true" class="text-body-sm">/</span>
-          <button data-analytics-choice="denied" type="button" aria-label="Decline optional analytics" class="inline-flex min-h-11 cursor-pointer items-center rounded-sm px-3 text-label hover:text-fg sm:min-h-7 sm:px-0">Decline</button>
+          <button data-analytics-choice="denied" type="button" aria-label="Decline optional analytics" class="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-label hover:text-fg sm:min-h-7">Decline</button>
         </div>
       </div>
   </section>

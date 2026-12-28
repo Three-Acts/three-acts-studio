@@ -46,7 +46,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
   return (
     <div className="@container min-w-0 flex-1 rounded-sm border border-line bg-surface text-body text-fg">
       <div className="grid @min-[600px]:grid-cols-[1fr_248px]">
-        <div className="flex min-w-0 flex-col gap-4 p-3 @min-[400px]:p-6 @min-[600px]:h-[400px]">
+        <div className="flex min-w-0 flex-col gap-4 p-3 @min-[300px]:p-6 @min-[600px]:h-[400px]">
           <div className="flex items-center justify-between">
             <p aria-live="polite">
               <span className="font-medium">{monthName.format(first)}</span>{" "}
@@ -78,7 +78,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
           <div
             role="radiogroup"
             aria-label="Call date"
-            className="grid flex-1 auto-rows-[40px] grid-cols-7 grid-rows-[28px] gap-1 @min-[600px]:auto-rows-fr"
+            className="grid flex-1 auto-rows-[52px] grid-cols-7 grid-rows-[28px] gap-1 @min-[600px]:auto-rows-fr"
           >
             {weekdays.map((name) => (
               <span key={name} aria-hidden="true" className="grid place-items-center text-body-sm text-fg-muted">
@@ -106,7 +106,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
             ))}
           </div>
         </div>
-        <div className="border-t border-line p-3 @min-[400px]:p-6 @min-[600px]:border-t-0 @min-[600px]:border-l">
+        <div className="border-t border-line p-3 @min-[300px]:p-6 @min-[600px]:border-t-0 @min-[600px]:border-l">
           <div className="mb-4 flex items-center justify-between">
             <p aria-live="polite">
               <span className="font-medium">{weekdays[selected.getUTCDay() - 1]}</span>{" "}
@@ -129,7 +129,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
           <div
             role="group"
             aria-label="Call times in Johannesburg (UTC+2)"
-            className="grid grid-cols-2 gap-2 @min-[600px]:grid-cols-1"
+            className="grid grid-cols-1 gap-2"
           >
             {openSlots(selected, now).map(({ time, start }) => (
               <button
