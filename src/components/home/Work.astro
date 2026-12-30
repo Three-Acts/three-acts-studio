@@ -11,14 +11,15 @@
 import Section from "../ui/Section.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
 import PortfolioCard from "../ui/PortfolioCard.astro";
-import { projects } from "../../data/work";
+import { projects, type ProjectCard } from "../../data/work";
 
-// Home frame copy, verbatim ("kooks" is in the frame; see the Home notes).
+// Home frame copy.
+const cards: readonly ProjectCard[] = projects;
 const homeSummaries: Record<string, string> = {
   "designing-minds": "Online shop for CAPS-aligned learning resources",
   "richard-james": "Artist portfolio with a custom CMS",
   preflight: "Desktop workspace for AI agents",
-  "brand-house": "Teach your agent how your brand kooks",
+  "brand-house": "Teach your agent how your brand looks",
 };
 ---
 
@@ -32,7 +33,7 @@ const homeSummaries: Record<string, string> = {
 
   <div class="grid grid-cols-1 gap-x-2 gap-y-6 pt-12 md:grid-cols-2">
     {
-      projects.map((project) => (
+      cards.map((project) => (
         <PortfolioCard
           title={project.title}
           summary={homeSummaries[project.slug] ?? project.line}

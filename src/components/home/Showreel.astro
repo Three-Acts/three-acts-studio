@@ -13,10 +13,16 @@
  *   TX/Dot-matrix 3 the dotted "3".
  *   Every offset is a share of the 1264 panel width (cqw), so the panel keeps
  *   its composition at any size.
+ * Video           the panel is the cover: "Play showreel" swaps it for the
+ *                 video, which fills the same panel (its top and bottom 8.5 %
+ *                 are cropped; full screen shows all of it). Nothing is
+ *                 downloaded before that. The cover returns when it ends.
+ *                 The play button is not drawn in Figma.
  * Grid            four notes, 48 below the panel, 48 column gaps; each 24 top
  *                 and bottom padding, a 24 icon (12 under it), the title (H6,
  *                 h3) and a line (Body-sm, text/secondary), 4 apart.
  */
+import Button from "../ui/Button.astro";
 import Section from "../ui/Section.astro";
 import photo from "../../assets/home/showreel-photo.png";
 import gridMask from "../../assets/home/showreel-grid-mask.svg";
@@ -25,11 +31,16 @@ import iconChats from "../../assets/home/showreel-icon-chats.svg";
 import iconWrench from "../../assets/home/showreel-icon-wrench.svg";
 import iconNotePencil from "../../assets/home/showreel-icon-note-pencil.svg";
 import iconMagnifyingGlass from "../../assets/home/showreel-icon-magnifying-glass.svg";
+// no-inline: a file under 4 KB would otherwise become a data: URL.
+import captions from "../../assets/home/showreel.en.vtt?url&no-inline";
+
+/** Hosted on Cloudflare R2. Replacing the file at this address updates the site. */
+const video = "https://media.threeacts.dev/motion/three-acts-on-monday.mp4";
 
 const notes = [
   {
-    title: "Talk to the maker",
-    body: "No account managers or hand-offs. You speak directly with the person designing and building your site.",
+    title: "Work directly with the builder",
+    body: "The person who designs and builds your site is the one you talk to, and brings in more people when a project needs them.",
     icon: iconChats,
   },
   {
@@ -51,14 +62,25 @@ const notes = [
 ---
 
 <Section id="showreel" label="Showreel" pad="bottom">
-  <div class="showreel-panel relative overflow-clip rounded-sm" aria-hidden="true" style={`--grid-mask: url(${gridMask.src})`}>
-    <img class="showreel-photo" src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" />
-    <span class="showreel-grain"></span>
-    <span class="showreel-grid"></span>
-    <img class="showreel-dots" src={dots.src} width={dots.width} height={dots.height} alt="" loading="lazy" decoding="async" />
+  <div class="showreel-panel relative overflow-clip rounded-sm" data-showreel style={`--grid-mask: url(${gridMask.src})`}>
+    <div data-showreel-cover>
+      <div aria-hidden="true">
+        <img class="showreel-photo" src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" />
+        <span class="showreel-grain"></span>
+        <span class="showreel-grid"></span>
+        <img class="showreel-dots" src={dots.src} width={dots.width} height={dots.height} alt="" loading="lazy" decoding="async" />
+      </div>
+      <Button class="absolute! bottom-4 left-4 md:bottom-6 md:left-6" data-showreel-play>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.6v10.8a.5.5 0 0 0 .76.43l8.8-5.4a.5.5 0 0 0 0-.86l-8.8-5.4a.5.5 0 0 0-.76.43Z" /></svg>
+        Play showreel
+      </Button>
+    </div>
+    <video class="absolute inset-0 size-full object-cover" src={video} preload="none" controls playsinline hidden aria-label="Three Acts showreel">
+      <track kind="captions" src={captions} srclang="en" label="English" />
+    </video>
   </div>
 
-  <ul class="grid grid-cols-1 gap-x-12 pt-12 sm:grid-cols-2 xl:grid-cols-4">
+  <ul class="grid grid-cols-1 gap-x-12 gap-y-2 pt-12 sm:grid-cols-2 xl:grid-cols-4">
     {
       notes.map(({ title, body, icon }) => (
         <li class="flex min-w-0 flex-col gap-1 py-6">
@@ -70,6 +92,31 @@ const notes = [
     }
   </ul>
 </Section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-showreel]").forEach((panel) => {
+    const cover = panel.querySelector<HTMLElement>("[data-showreel-cover]");
+    const play = panel.querySelector<HTMLButtonElement>("[data-showreel-play]");
+    const video = panel.querySelector("video");
+    if (!cover || !play || !video) return;
+
+    play.addEventListener("click", () => {
+      cover.hidden = true;
+      video.hidden = false;
+      video.focus({ preventScroll: true });
+      // If the browser refuses to start it, the video's own controls are there.
+      video.play().catch(() => {});
+    });
+
+    video.addEventListener("ended", async () => {
+      if (document.fullscreenElement === video) await document.exitFullscreen().catch(() => {});
+      const hadFocus = document.activeElement === video;
+      video.hidden = true;
+      cover.hidden = false;
+      if (hadFocus) play.focus({ preventScroll: true });
+    });
+  });
+</script>
 
 <style>
   .showreel-panel {

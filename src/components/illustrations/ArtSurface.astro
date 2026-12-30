@@ -1,0 +1,90 @@
+---
+/**
+ * The surface behind an illustration: a 1px line grid that fades out towards
+ * the edges, with the drawing centred on it. Figma paints the fades as
+ * rectangles over the grid; here the grid is a background and the fade a mask,
+ * so both follow the surface at any size.
+ *
+ * tone   light = Media/Art grid on surface/subtle; dark = the "How it runs" bands
+ * step   grid spacing; a line always runs through the centre of the surface
+ * fade   light: left/right, top and bottom fade lengths in px
+ *        dark: how far from the middle the grid starts to fade, in %
+ * lines  dark: line opacity
+ */
+interface Props {
+  tone?: "light" | "dark";
+  step?: number;
+  fade?: readonly [sides: number, top: number, bottom: number];
+  clear?: number;
+  lines?: number;
+  class?: string;
+  style?: string;
+}
+
+const {
+  tone = "light",
+  step = 32,
+  fade = [140, 64, 80],
+  clear = 30,
+  lines = 0.07,
+  class: className,
+  style = "",
+} = Astro.props;
+
+const [sides, top, bottom] = fade;
+const variables = [
+  `--grid-step: ${step}px`,
+  ...(tone === "light"
+    ? [`--fade-x: ${sides}px`, `--fade-top: ${top}px`, `--fade-bottom: ${bottom}px`]
+    : [`--clear: ${clear}%`, `--line: rgb(255 255 255 / ${lines})`]),
+  style,
+].join("; ");
+---
+
+<div class:list={["art-surface", `art-surface--${tone}`, className]} style={variables}>
+  <span class="art-surface__grid" aria-hidden="true"></span>
+  <slot />
+</div>
+
+<style>
+  .art-surface {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: clip;
+  }
+  .art-surface > :global(.illustration) {
+    position: relative;
+  }
+  .art-surface__grid {
+    --half: calc(var(--grid-step) / 2);
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, transparent var(--half), var(--line) 0 calc(var(--half) + 1px), transparent 0) center / var(--grid-step)
+        100%,
+      linear-gradient(to bottom, transparent var(--half), var(--line) 0 calc(var(--half) + 1px), transparent 0) center / 100%
+        var(--grid-step);
+    pointer-events: none;
+  }
+  .art-surface--light {
+    --line: rgb(227 227 223 / 0.6);
+    background: var(--surface-subtle);
+  }
+  .art-surface--light .art-surface__grid {
+    mask:
+      linear-gradient(to right, transparent, #000 var(--fade-x), #000 calc(100% - var(--fade-x)), transparent),
+      linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+    mask-composite: intersect;
+  }
+  .art-surface--dark {
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+  }
+  .art-surface--dark .art-surface__grid {
+    mask: radial-gradient(50% 50% at 50% 50%, #000 var(--clear), transparent 100%);
+  }
+</style>

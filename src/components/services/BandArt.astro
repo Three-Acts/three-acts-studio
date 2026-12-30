@@ -1,19 +1,23 @@
 ---
 /** The picture in a service page's dark band, by its key in services.ts. */
 import type { BandArt } from "../../data/services";
-import BuildPreview from "./art/BuildPreview.astro";
-import SwitchOver from "./art/SwitchOver.astro";
-import HealthCheck from "./art/HealthCheck.astro";
-import TitleChange from "./art/TitleChange.astro";
+import ArtSurface from "../illustrations/ArtSurface.astro";
+import Illustration from "../illustrations/Illustration.astro";
 
 interface Props {
   art: BandArt;
 }
 
 const { art } = Astro.props;
+
+const grids = {
+  "build-preview": { step: 48 },
+  "switch-over": { step: 44 },
+  "health-check": { step: 44, lines: 0.05, clear: 35 },
+  "title-change": { step: 44, clear: 45 },
+};
 ---
 
-{art === "build-preview" && <BuildPreview />}
-{art === "switch-over" && <SwitchOver />}
-{art === "health-check" && <HealthCheck />}
-{art === "title-change" && <TitleChange />}
+<ArtSurface tone="dark" {...grids[art]}>
+  <Illustration name={art} />
+</ArtSurface>

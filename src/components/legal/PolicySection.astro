@@ -21,10 +21,10 @@ const { title, id } = Astro.props;
 
 <section
   aria-labelledby={id}
-  class="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-3 border-t border-line pt-6 lg:grid-cols-5 lg:border-t-0 lg:pt-0"
+  class="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-6 lg:grid-cols-5"
 >
-  <SectionHeading layout="action-right" size="h4" id={id} title={title} class="lg:col-span-2 lg:pt-6" />
-  <div class="lg:col-span-3 lg:border-t lg:border-line lg:pt-[23px]">
+  <SectionHeading layout="action-right" size="h4" id={id} title={title} class="pt-6 lg:col-span-2" />
+  <div class="border-t border-line pt-[23px] lg:col-span-3">
     <div class="policy-copy flex max-w-(--container-text) flex-col gap-4 text-body text-fg">
       <slot />
     </div>

@@ -1,0 +1,377 @@
+---
+/**
+ * Figma "Blog cover/Landscape" (1462:238): Article × Size Lead / Card / Mobile.
+ * A soft landscape (TX/photo, 40 past every edge, layer blur 8 and 8 % monotone
+ * noise), a white line grid through the centre (48 apart, 32 on Mobile) and one
+ * plain idea from the article, centred. Decorative: the card title carries it.
+ *
+ * Lead    1264 × 560, art at 1.4
+ * Card    3/2 (628 × 419), art at 1
+ * Mobile  below md, every cover: 358 × 280, art at 0.68
+ *
+ * The art keeps its Figma sizes (Blog art/*, 1462:27, 1462:41, 1462:52) written
+ * as multiples of --u, which is one art pixel at the width the cover has.
+ */
+import { Image } from "astro:assets";
+import type { ArticleCover } from "../../data/blog";
+import teamEdit from "../../assets/blog/landscape-team-edit.jpg";
+import fixMoveOrRebuild from "../../assets/blog/landscape-fix-move-or-rebuild.jpg";
+import foundByAi from "../../assets/blog/landscape-found-by-ai.jpg";
+
+interface Props {
+  cover: ArticleCover;
+  lead?: boolean;
+  eager?: boolean;
+}
+
+const { cover, lead = false, eager = false } = Astro.props;
+
+const photos = {
+  "team-edit": teamEdit,
+  "fix-move-or-rebuild": fixMoveOrRebuild,
+  "found-by-ai": foundByAi,
+} satisfies Record<ArticleCover, unknown>;
+
+const sizes = lead ? "(min-width: 1328px) 1344px, 110vw" : "(min-width: 1328px) 708px, (min-width: 768px) 56vw, 120vw";
+---
+
+<div class:list={["cover rounded-sm", lead ? "cover--lead" : "cover--card"]} aria-hidden="true">
+  <Image
+    class="photo"
+    src={photos[cover]}
+    alt=""
+    widths={[480, 720, 1080, 1600]}
+    sizes={sizes}
+    quality={90}
+    format="webp"
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : undefined}
+    decoding="async"
+  />
+  <span class="grain"></span>
+  <span class="grid-lines"></span>
+
+  {
+    cover === "team-edit" && (
+      <div class="art edit">
+        <div class="window">
+          <div class="bar">
+            <span class="dots"><i /><i /><i /></span>
+            <span class="mono">contact page</span>
+          </div>
+          <div class="form">
+            <span class="label">Opening hours</span>
+            <span class="input">Mon to Sat, 08:00 to 17:00<i /></span>
+            <span class="foot">
+              <span class="mono status">Draft saved</span>
+              <span class="publish">Publish</span>
+            </span>
+          </div>
+        </div>
+        <svg class="cursor" viewBox="0 0 22 22" fill="none">
+          <path d="M3 2l16 7-6.6 2.4L9.6 18.6 3 2Z" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" />
+        </svg>
+        <span class="tag">Your colleague</span>
+      </div>
+    )
+  }
+  {
+    cover === "fix-move-or-rebuild" && (
+      <div class="art choose">
+        <div class="row row--fix"><span>People get stuck at the form</span><span class="answer">Fix</span></div>
+        <div class="row row--move"><span>The platform can’t do the job</span><span class="answer">Move</span></div>
+        <div class="row row--rebuild"><span>The business has changed</span><span class="answer">Rebuild</span></div>
+      </div>
+    )
+  }
+  {
+    cover === "found-by-ai" && (
+      <div class="art ask">
+        <span class="question">Which filter fits a Model 300?</span>
+        <div class="reply">
+          <span>Model 300 takes the same filter as the 200 series.</span>
+          <span class="source"><span class="mono">Source</span><span class="citation">yoursite.com</span></span>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .cover {
+    --step: 32px;
+    --scale: calc(0.68 / 358);
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 358 / 280;
+    overflow: clip;
+    user-select: none;
+  }
+  @media (min-width: 768px) {
+    .cover {
+      --step: 48px;
+    }
+    .cover--lead {
+      --scale: calc(1.4 / 1264);
+      aspect-ratio: 1264 / 560;
+    }
+    .cover--card {
+      --scale: calc(1 / 628);
+      aspect-ratio: 3 / 2;
+    }
+  }
+
+  .photo {
+    position: absolute;
+    top: -40px;
+    left: -40px;
+    width: calc(100% + 80px);
+    max-width: none;
+    height: calc(100% + 80px);
+    object-fit: cover;
+    filter: blur(4px); /* Figma layer blur 8 is twice the CSS radius */
+  }
+  /* The same grain as the showreel panel on Home (black, 8 %, density 0.5). */
+  .grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.16' intercept='-0.08'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  }
+  .grid-lines {
+    --half: calc(var(--step) / 2);
+    --line: #ffffff47;
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, transparent var(--half), var(--line) 0 calc(var(--half) + 1px), transparent 0) center / var(--step) 100%,
+      linear-gradient(to bottom, transparent var(--half), var(--line) 0 calc(var(--half) + 1px), transparent 0) center / 100% var(--step);
+  }
+
+  .art {
+    --u: calc(100cqw * var(--scale));
+    --card-shadow: 0 calc(4 * var(--u)) calc(8 * var(--u)) calc(-2 * var(--u)) #1018280a,
+      0 calc(24 * var(--u)) calc(48 * var(--u)) calc(-12 * var(--u)) #1018281f;
+    position: relative;
+    color: #1a1a1a;
+    white-space: nowrap;
+  }
+  .mono {
+    font: 400 calc(12 * var(--u)) / calc(17 * var(--u)) var(--font-mono);
+    color: #676767;
+  }
+
+  /* Blog art/Team edit, 420 × 242 */
+  .edit {
+    width: calc(420 * var(--u));
+    height: calc(242 * var(--u));
+  }
+  .window {
+    height: calc(212 * var(--u));
+    border: 1px solid #e3e3df;
+    border-radius: calc(8 * var(--u));
+    background: #fff;
+    box-shadow: var(--card-shadow);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    height: calc(42 * var(--u));
+    padding-inline: calc(16 * var(--u));
+    border-bottom: 1px solid #e3e3df;
+  }
+  .dots {
+    display: flex;
+    gap: calc(5 * var(--u));
+  }
+  .dots i {
+    width: calc(6 * var(--u));
+    height: calc(6 * var(--u));
+    border-radius: 50%;
+    background: #e3e3df;
+  }
+  .form {
+    display: flex;
+    flex-direction: column;
+    padding: calc(20 * var(--u));
+  }
+  .label {
+    font-size: calc(14 * var(--u));
+    line-height: calc(20 * var(--u));
+    font-weight: 500;
+  }
+  .input {
+    display: flex;
+    align-items: center;
+    gap: calc(2 * var(--u));
+    height: calc(50 * var(--u));
+    margin-block: calc(8 * var(--u)) calc(18 * var(--u));
+    padding-inline: calc(12 * var(--u));
+    border: max(1px, calc(1.5 * var(--u))) solid #3275ff;
+    border-radius: calc(4 * var(--u));
+    font-size: calc(16 * var(--u));
+    line-height: calc(23 * var(--u));
+  }
+  .input i {
+    width: max(1px, calc(1.5 * var(--u)));
+    height: calc(20 * var(--u));
+    background: #3275ff;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+  }
+  .status::before {
+    width: calc(7 * var(--u));
+    height: calc(7 * var(--u));
+    border-radius: 50%;
+    background: #3275ff;
+    content: "";
+  }
+  .publish {
+    height: calc(32 * var(--u));
+    padding-inline: calc(14 * var(--u));
+    border-radius: calc(4 * var(--u));
+    background: linear-gradient(to bottom, #3275ff, #285df5);
+    box-shadow:
+      inset 0 1px 1px 0 #ffffff26,
+      0 calc(2 * var(--u)) calc(4 * var(--u)) 0 #141f5766,
+      0 0 0 1px #2b64f8;
+    color: #fff;
+    font-size: calc(14 * var(--u));
+    line-height: calc(32 * var(--u));
+    font-weight: 500;
+  }
+  .cursor {
+    position: absolute;
+    top: calc(188 * var(--u));
+    left: calc(352 * var(--u));
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+  }
+  .tag {
+    position: absolute;
+    top: calc(208 * var(--u));
+    left: calc(338 * var(--u));
+    padding: calc(6 * var(--u)) calc(10 * var(--u));
+    border-radius: calc(4 * var(--u));
+    background: #1a1a1a;
+    color: #fff;
+    font-size: calc(13 * var(--u));
+    line-height: calc(19 * var(--u));
+    font-weight: 500;
+  }
+
+  /* Blog art/Fix, move or rebuild, 464 × 256 */
+  .choose {
+    width: calc(464 * var(--u));
+    height: calc(256 * var(--u));
+  }
+  .row {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: calc(420 * var(--u));
+    height: calc(67 * var(--u));
+    padding-inline: calc(20 * var(--u));
+    border: 1px solid #e3e3df;
+    border-radius: calc(8 * var(--u));
+    background: #fff;
+    box-shadow: var(--card-shadow);
+    font-size: calc(17 * var(--u));
+    line-height: calc(25 * var(--u));
+    /* Figma's x and y are the rotated top left corner. */
+    transform-origin: 0 0;
+  }
+  .row--fix {
+    top: calc(6 * var(--u));
+    left: 0;
+    border: max(1px, calc(1.5 * var(--u))) solid #3275ff;
+    font-weight: 500;
+    rotate: 1.2deg;
+  }
+  .row--move {
+    top: calc(92 * var(--u));
+    left: calc(44 * var(--u));
+    rotate: -0.8deg;
+  }
+  .row--rebuild {
+    top: calc(178 * var(--u));
+    left: calc(14 * var(--u));
+    rotate: 0.6deg;
+  }
+  .answer,
+  .citation {
+    padding: calc(4 * var(--u)) calc(10 * var(--u));
+    border: 1px solid #e3e3df;
+    border-radius: calc(4 * var(--u));
+    background: #f7f7f7;
+    color: #676767;
+    font: 400 calc(13 * var(--u)) / calc(19 * var(--u)) var(--font-mono);
+  }
+  .row--fix .answer,
+  .citation {
+    border-color: #3275ff;
+    background: #dce7ff;
+    color: #3275ff;
+  }
+
+  /* Blog art/Found by AI, 460 × 174 */
+  .ask {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: calc(12 * var(--u));
+    width: calc(460 * var(--u));
+  }
+  .question {
+    padding: calc(13 * var(--u)) calc(18 * var(--u));
+    border-radius: calc(8 * var(--u));
+    background: #1a1a1a;
+    box-shadow:
+      0 calc(2 * var(--u)) calc(4 * var(--u)) calc(-2 * var(--u)) #1018280a,
+      0 calc(12 * var(--u)) calc(24 * var(--u)) calc(-4 * var(--u)) #10182814;
+    color: #fff;
+    font-size: calc(16 * var(--u));
+    line-height: calc(23 * var(--u));
+  }
+  .reply {
+    display: flex;
+    flex-direction: column;
+    gap: calc(14 * var(--u));
+    width: 100%;
+    padding: calc(20 * var(--u));
+    border: 1px solid #e3e3df;
+    border-radius: calc(8 * var(--u));
+    background: #fff;
+    box-shadow: var(--card-shadow);
+    font-size: calc(17 * var(--u));
+    line-height: calc(26 * var(--u));
+  }
+  .source {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--u));
+  }
+  .citation {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    padding-block: calc(5 * var(--u));
+  }
+  .citation::before {
+    width: calc(7 * var(--u));
+    height: calc(7 * var(--u));
+    background: #3275ff;
+    content: "";
+  }
+</style>

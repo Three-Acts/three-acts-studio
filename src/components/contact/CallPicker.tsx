@@ -1,8 +1,7 @@
 import { useEffect, useId, useState } from "react";
+import { openSlots } from "../../data/booking";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const times = ["09:00", "09:30", "10:30", "11:00", "14:00", "15:30"];
-const closures = new Set(["2026-12-24", "2026-12-25", "2026-12-31"]);
 const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
 const fullDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeZone: "UTC" });
 const twelveHourTime = new Intl.DateTimeFormat("en-US", {
@@ -12,16 +11,7 @@ const twelveHourTime = new Intl.DateTimeFormat("en-US", {
   hour12: true,
 });
 
-// Calendar days use UTC date fields. The studio requests calls in South African
-// Standard Time (UTC+2 year-round), irrespective of the visitor's time zone.
-function openSlots(day: Date, now: number) {
-  const date = day.toISOString().slice(0, 10);
-  if (day.getUTCDay() === 0 || day.getUTCDay() === 6 || closures.has(date)) return [];
-  return times
-    .map((time) => ({ time, start: new Date(`${date}T${time}:00+02:00`) }))
-    .filter(({ start }) => start.getTime() > now);
-}
-
+// Calendar days use UTC date fields, irrespective of the visitor's time zone.
 function firstOpenDay(from: number, now: number) {
   const day = new Date(Math.max(from, now));
   day.setUTCHours(0, 0, 0, 0);
@@ -56,7 +46,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
   return (
     <div className="@container min-w-0 flex-1 rounded-sm border border-line bg-surface text-body text-fg">
       <div className="grid @min-[600px]:grid-cols-[1fr_248px]">
-        <div className="flex min-w-0 flex-col gap-4 p-3 @min-[400px]:p-6 @min-[600px]:h-[400px]">
+        <div className="flex min-w-0 flex-col gap-4 p-3 @min-[300px]:p-6 @min-[600px]:h-[400px]">
           <div className="flex items-center justify-between">
             <p aria-live="polite">
               <span className="font-medium">{monthName.format(first)}</span>{" "}
@@ -88,7 +78,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
           <div
             role="radiogroup"
             aria-label="Call date"
-            className="grid flex-1 auto-rows-[40px] grid-cols-7 grid-rows-[28px] gap-1 @min-[600px]:auto-rows-fr"
+            className="grid flex-1 auto-rows-[52px] grid-cols-7 grid-rows-[28px] gap-1 @min-[600px]:auto-rows-fr"
           >
             {weekdays.map((name) => (
               <span key={name} aria-hidden="true" className="grid place-items-center text-body-sm text-fg-muted">
@@ -116,7 +106,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
             ))}
           </div>
         </div>
-        <div className="border-t border-line p-3 @min-[400px]:p-6 @min-[600px]:border-t-0 @min-[600px]:border-l">
+        <div className="border-t border-line p-3 @min-[300px]:p-6 @min-[600px]:border-t-0 @min-[600px]:border-l">
           <div className="mb-4 flex items-center justify-between">
             <p aria-live="polite">
               <span className="font-medium">{weekdays[selected.getUTCDay() - 1]}</span>{" "}
@@ -139,7 +129,7 @@ export default function CallPicker({ onSelect }: { onSelect: (slot: Date) => voi
           <div
             role="group"
             aria-label="Call times in Johannesburg (UTC+2)"
-            className="grid grid-cols-2 gap-2 @min-[600px]:grid-cols-1"
+            className="grid grid-cols-1 gap-2"
           >
             {openSlots(selected, now).map(({ time, start }) => (
               <button

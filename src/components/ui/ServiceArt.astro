@@ -9,10 +9,9 @@
  * 320 height and is centred/clipped by its container (Card/Service cover,
  * Service Row art cell); below 768 it scales to the available width.
  *
- * Simple art ("Media/Service art — Simple/…", 814:158 …): the art grid, four
- * fades and the exported motif. Platform Migrations also carries two Geist Mono
- * 8px text layers, "old site" (text/muted) and "new site" (text/secondary),
- * drawn over the motif; they sit in the motif box and scale with it.
+ * Simple art ("Media/Service art — Simple/…", 814:112 …): the animated line
+ * drawing on the art grid. It is 320 tall from 768 up and as tall as the
+ * drawing below that, so it is never cut off.
  */
 import designDevelopment from "../../assets/services/art/design-development.svg";
 import searchVisibility from "../../assets/services/art/search-visibility.svg";
@@ -20,11 +19,8 @@ import searchVisibilityWide from "../../assets/services/art/search-visibility-wi
 import platformMigrations from "../../assets/services/art/platform-migrations.svg";
 import platformMigrationsWide from "../../assets/services/art/platform-migrations-wide.svg";
 import siteCare from "../../assets/services/art/site-care.svg";
-import simpleArtGrid from "../../assets/services/simple-art-grid.svg";
-import simpleDesignDevelopment from "../../assets/services/simple-design-development.svg";
-import simpleSearchVisibility from "../../assets/services/simple-search-visibility.svg";
-import simplePlatformMigrations from "../../assets/services/simple-platform-migrations.svg";
-import simpleSiteCare from "../../assets/services/simple-site-care.svg";
+import ArtSurface from "../illustrations/ArtSurface.astro";
+import Illustration from "../illustrations/Illustration.astro";
 
 export type ServiceArtName = "design-development" | "search-visibility" | "platform-migrations" | "site-care";
 
@@ -45,33 +41,13 @@ const art = {
   "platform-migrations": { wide: platformMigrationsWide, narrow: platformMigrations },
   "site-care": { wide: siteCare, narrow: siteCare },
 }[service][variant];
-
-const simpleArt = {
-  "design-development": simpleDesignDevelopment,
-  "search-visibility": simpleSearchVisibility,
-  "platform-migrations": simplePlatformMigrations,
-  "site-care": simpleSiteCare,
-}[service];
 ---
 
 {
   simple ? (
-    <div class:list={["service-art--simple", layout === "hero" && "service-art--hero", className]} aria-hidden="true">
-      <img class="service-art__grid" src={simpleArtGrid.src} alt="" width="1280" height="320" />
-      <span class="service-art__fade service-art__fade--left" />
-      <span class="service-art__fade service-art__fade--right" />
-      <span class="service-art__fade service-art__fade--top" />
-      <span class="service-art__fade service-art__fade--bottom" />
-      <span class="service-art__motif">
-        <img src={simpleArt.src} alt="" width="768" height="320" loading={eager ? "eager" : "lazy"} decoding="async" />
-        {service === "platform-migrations" && (
-          <>
-            <span class="service-art__label service-art__label--old">old site</span>
-            <span class="service-art__label service-art__label--new">new site</span>
-          </>
-        )}
-      </span>
-    </div>
+    <ArtSurface class:list={["service-art--simple", layout === "hero" && "service-art--hero", className]}>
+      <Illustration name={service} scale={layout === "hero" ? 811.078 / 768 : 1} />
+    </ArtSurface>
   ) : (
     <img
       src={art.src}
@@ -89,126 +65,18 @@ const simpleArt = {
 }
 
 <style>
-  .service-art--simple {
-    position: relative;
-    width: 100%;
-    height: 320px;
-    min-width: 0;
-    overflow: hidden;
-  }
-  .service-art__grid,
-  .service-art__motif,
-  .service-art__fade {
-    position: absolute;
-    display: block;
-    pointer-events: none;
-  }
-  .service-art__grid {
-    width: 1280px;
-    height: 320px;
-    max-width: none;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-  }
-  .service-art__motif {
-    width: 768px;
-    height: 320px;
-    max-width: none;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    container-type: size;
-  }
-  .service-art__motif img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-  }
-  /* Figma: left calc(50% - 152px) / top calc(50% - 119px) and calc(50% + 24px) /
-     calc(50% - 3px) in the 768 × 320 art, as fractions of the motif box. */
-  .service-art__label {
-    position: absolute;
-    font-family: var(--font-mono);
-    font-size: calc(100cqw * 8 / 768);
-    line-height: normal;
-    white-space: nowrap;
-  }
-  .service-art__label--old {
-    left: calc(100% * 232 / 768);
-    top: calc(100% * 41 / 320);
-    color: var(--color-fg-subtle);
-  }
-  .service-art__label--new {
-    left: calc(100% * 408 / 768);
-    top: calc(100% * 157 / 320);
-    color: var(--color-fg-muted);
-  }
-  .service-art__fade--left,
-  .service-art__fade--right {
-    top: 0;
-    bottom: 0;
-    width: 140px;
-  }
-  .service-art__fade--left {
-    left: 0;
-    background: linear-gradient(90deg, #f7f7f7, #f7f7f700);
-  }
-  .service-art__fade--right {
-    right: 0;
-    background: linear-gradient(90deg, #f7f7f700, #f7f7f7);
-  }
-  .service-art__fade--top,
-  .service-art__fade--bottom {
-    left: 0;
-    right: 0;
-    height: 64px;
-  }
-  .service-art__fade--top {
-    top: 0;
-    background: linear-gradient(180deg, #f7f7f7, #f7f7f700);
-  }
-  .service-art__fade--bottom {
-    bottom: 0;
-    height: 80px;
-    background: linear-gradient(180deg, #f7f7f700, #f7f7f7);
-  }
-  .service-art--hero {
-    width: 811.08px;
-    height: 337.949px;
-  }
-  .service-art--hero .service-art__grid {
-    width: 166.6667%;
-    height: 100%;
-  }
-  .service-art--hero .service-art__motif {
-    width: 100%;
-    height: 100%;
-  }
-  .service-art--hero .service-art__fade--left,
-  .service-art--hero .service-art__fade--right {
-    width: 18.23%;
-  }
-  .service-art--hero .service-art__fade--top {
-    height: 20%;
-  }
-  .service-art--hero .service-art__fade--bottom {
-    height: 25%;
-  }
-  @media (width < 80rem) {
-    .service-art--hero {
-      width: min(100%, 768px);
+  @media (width >= 48rem) {
+    :global(.service-art--simple) {
+      height: 320px;
+    }
+    :global(.service-art--hero) {
       height: auto;
-      aspect-ratio: 12 / 5;
     }
-    .service-art--hero .service-art__grid {
-      width: 166.6667%;
-      height: 100%;
-    }
-    .service-art--hero .service-art__motif {
-      width: 100%;
-      height: 100%;
+  }
+  /* Figma mobile crops the empty space above the drawing in a hero. */
+  @media (width < 48rem) {
+    :global(.service-art--hero > .illustration) {
+      margin-top: -6.2%;
     }
   }
 </style>

@@ -6,7 +6,7 @@
  * and the byline (Body-sm, 16 below), then 48 to a 2/1 Media/Artwork 1000 wide.
  * Body (453:4648): 64 top, 96 bottom; one 1000 prose column, blocks 48 apart:
  * lead paragraph and first section, a second 2/1 artwork, the remaining
- * sections, then the in-article CTA (640 wide, surface/subtle, 32 padding,
+ * sections, then the in-article CTA (704 wide, so its text lines up with the column; surface/subtle, 32 padding,
  * radius/md: H4 title, Body intro, primary button). The footer CTA band follows.
  * Both artworks are the Figma placeholder image, as drawn.
  */
@@ -38,7 +38,7 @@ const ctaHref = `/contact?from=blog${cta.service ? `&service=${cta.service}` : "
 const artworkSizes = "(min-width: 1064px) 1000px, 100vw";
 // Figma's checklist bullet cell is 8 × 30 with the 6px dot at y 12, so a
 // one-line item is 30 tall; LongForm's cell is one line (26) tall.
-const longFormClass = "w-full [&_li>span:first-child]:h-[30px]";
+const longFormClass = "w-full [&_li>span:first-child]:h-[30px] [&_ul]:gap-3";
 ---
 
 <BaseLayout title={article.title} description={article.summary}>
@@ -63,7 +63,7 @@ const longFormClass = "w-full [&_li>span:first-child]:h-[30px]";
             <LongForm intro={article.intro} sections={sections.slice(0, 1)} class={longFormClass} />
             <Artwork ratio="2/1" image={placeholder} alt="" sizes={artworkSizes} class="w-full" />
             <LongForm sections={sections.slice(1)} class={longFormClass} />
-            <aside class="w-full max-w-(--container-text) rounded-md bg-surface-subtle p-8" aria-labelledby="article-cta-title">
+            <aside class="w-full max-w-[704px] rounded-md bg-surface-subtle p-8 max-sm:p-6" aria-labelledby="article-cta-title">
               <SectionHeading id="article-cta-title" level={2} size="h4" introSize="body" title={cta.title} intro={cta.lead}>
                 <Fragment slot="actions">
                   <Button href={ctaHref} data-enquiry-link="blog">{cta.label}</Button>
