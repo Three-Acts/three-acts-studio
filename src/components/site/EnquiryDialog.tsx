@@ -14,7 +14,8 @@ type Props = {
   serviceTopics?: { slug: string; title: string }[];
 };
 
-// Figma overlays: "Send your project" (909:3954) and "Book a call" (909:4028).
+// Figma overlays: "Send your project" (909:3508), "Book a call" (909:3066) and its
+// "Your details" step (1465:44002); phones 1454:78337, 1454:78083 and 1465:44620.
 const copy = {
   project: {
     title: "Send us your project",
@@ -38,6 +39,8 @@ const copy = {
 };
 
 type Mode = keyof typeof copy;
+
+const squareButton = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm border border-line-default bg-surface";
 
 export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }: Props) {
   const [open, setOpen] = useState(false);
@@ -120,31 +123,57 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        {/* Figma Overlay layer: black 20 % with a 6 px background blur (CSS 5 px renders the same softness). */}
-        <Dialog.Backdrop className="fixed inset-0 z-[90] bg-black/20 backdrop-blur-[5px]" />
-        {/* 1024 wide; 64 top, 32 sides and bottom; a 7-column grid (32 gaps): intro 2, booker or form 5. */}
+        {/* Full screen, no card. Below md: one column with the switch link at the foot.
+            From xl: intro (280), then the booker or form, centred in the window. */}
         <Dialog.Popup
           ref={popup}
           initialFocus={title}
           finalFocus={returnFocus}
-          className="fixed top-1/2 left-1/2 z-[91] grid max-h-[94dvh] w-[min(1024px,calc(100%-32px))] -translate-1/2 grid-cols-1 gap-6 overflow-y-auto overscroll-contain rounded-sm border border-line bg-surface px-5 pt-14 pb-6 text-fg shadow-[0_24px_48px_#11111129] outline-none sm:w-[min(1024px,calc(100%-48px))] sm:px-8 sm:pt-16 sm:pb-8 lg:grid-cols-7 lg:gap-8"
+          className="fixed inset-0 z-[91] overflow-y-auto overscroll-contain bg-surface text-fg outline-none"
         >
-          <Dialog.Close
-            aria-label="Close"
-            disabled={sending}
-            className="absolute top-[11px] right-[11px] grid size-8 cursor-pointer place-items-center rounded-xs border border-line-default bg-surface sm:top-[15px] sm:right-8"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Dialog.Close>
-          <div className="flex flex-col gap-12 lg:col-span-2">
-            <div className="flex flex-col gap-6">
-              <div className="flex flex-col gap-2">
-                <Dialog.Title ref={title} tabIndex={-1} className="text-h3 text-balance outline-none">{content.title}</Dialog.Title>
-                <Dialog.Description className="text-body text-fg-muted">{content.intro}</Dialog.Description>
+          <div className="relative mx-auto flex min-h-full max-w-[calc(var(--container-content)+2*var(--gutter))] flex-col gap-6 px-(--gutter) pt-4 pb-6 md:gap-12 md:pt-8 md:pb-14 xl:grid xl:min-h-0 xl:grid-cols-[280px_minmax(0,1fr)] xl:grid-rows-[1fr_auto] xl:gap-x-24 xl:gap-y-6 xl:pt-[max(108px,calc((100dvh-508px)/2))]">
+            <Dialog.Close
+              aria-label="Close"
+              disabled={sending}
+              className={`${squareButton} absolute top-4 right-(--gutter) md:top-8`}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Dialog.Close>
+            <div className="flex flex-col gap-3 md:gap-6">
+              {slot && (
+                <button
+                  type="button"
+                  aria-label="Change time"
+                  disabled={sending}
+                  onClick={() => setSlot(undefined)}
+                  className={`${squareButton} md:hidden`}
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              )}
+              <div className="flex flex-col gap-3 md:gap-2">
+                <Dialog.Title
+                  ref={title}
+                  tabIndex={-1}
+                  className={`text-h3 text-balance outline-none md:pr-13 xl:pr-0 ${slot ? "" : "flex min-h-11 items-center pr-13 md:block md:min-h-0"}`}
+                >
+                  {slot ? (
+                    <>
+                      <span className="md:hidden">Your details</span>
+                      <span className="max-md:hidden">{content.title}</span>
+                    </>
+                  ) : content.title}
+                </Dialog.Title>
+                <Dialog.Description className={`max-w-[560px] text-body text-fg-muted ${isCall ? "max-md:hidden" : ""}`}>
+                  {content.intro}
+                  {!isCall && <span className="md:hidden"> We reply within two working days.</span>}
+                </Dialog.Description>
               </div>
-              <div className="flex flex-col gap-3 text-body-sm text-pretty">
+              <div className={`flex flex-col gap-2 text-body-sm text-pretty md:gap-3 ${isCall && !slot ? "" : "max-md:hidden"}`}>
                 <p className="flex items-center gap-2">
                   <img alt="" width="20" height="20" src={clock.src} className="shrink-0" />
                   {content.duration}
@@ -155,7 +184,26 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
                 </p>
               </div>
             </div>
-            <p className="border-t border-line pt-4 text-body-sm text-pretty text-fg-muted">
+            <div className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+              {/* Preserve a draft while the visitor checks call times. */}
+              <div hidden={isCall}>
+                <EnquiryForm {...{ email, endpoint, topics, source, topic, setSending }} />
+              </div>
+              {isCall && (
+                <>
+                  <div hidden={!!slot}>
+                    <CallPicker onSelect={setSlot} />
+                  </div>
+                  {slot && (
+                    <EnquiryForm
+                      {...{ email, endpoint, topics, source, slot, setSending }}
+                      changeTime={() => setSlot(undefined)}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+            <p className={`mt-auto text-body-sm text-pretty text-fg-muted xl:mt-0 ${slot ? "max-md:hidden" : ""}`}>
               {content.prompt}{" "}
               {/* A link (not a button) so it wraps mid-phrase as Figma draws it. */}
               <a
@@ -165,31 +213,14 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
                 className="text-fg underline decoration-from-font [text-underline-position:from-font]"
                 onClick={(event) => {
                   event.preventDefault();
-                  if (!sending) setMode(isCall ? "project" : "call");
+                  if (sending) return;
+                  setSlot(undefined);
+                  setMode(isCall ? "project" : "call");
                 }}
               >
                 {content.link}
               </a>
             </p>
-          </div>
-          <div className="min-w-0 lg:col-span-5">
-            {/* Preserve a draft while the visitor checks call times. */}
-            <div hidden={isCall}>
-              <EnquiryForm {...{ email, endpoint, topics, source, topic, setSending }} />
-            </div>
-            {isCall && (
-              <>
-                <div hidden={!!slot}>
-                  <CallPicker onSelect={setSlot} />
-                </div>
-                {slot && (
-                  <EnquiryForm
-                    {...{ email, endpoint, topics, source, slot, setSending }}
-                    changeTime={() => setSlot(undefined)}
-                  />
-                )}
-              </>
-            )}
           </div>
         </Dialog.Popup>
       </Dialog.Portal>
