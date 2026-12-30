@@ -40,7 +40,7 @@ import { services } from "../../data/services";
       {
         services.map((service, i) => (
           <ServiceRow title={service.title} summary={service.summary} items={service.items} href={`/services/${service.slug}`}>
-            <ServiceArt service={service.slug} simple eager={i === 0} />
+            <ServiceArt service={service.slug} simple layout="row" eager={i === 0} />
           </ServiceRow>
         ))
       }

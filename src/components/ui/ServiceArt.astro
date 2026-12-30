@@ -11,7 +11,9 @@
  *
  * Simple art ("Media/Service art — Simple/…", 814:112 …): the animated line
  * drawing on the art grid. It is 320 tall from 768 up and as tall as the
- * drawing below that, so it is never cut off.
+ * drawing below that, so it is never cut off. In a Service Row on a phone
+ * (layout="row") the empty space around the drawing is trimmed to Figma's
+ * 358 × 240 cell; the drawing itself is still whole.
  */
 import designDevelopment from "../../assets/services/art/design-development.svg";
 import searchVisibility from "../../assets/services/art/search-visibility.svg";
@@ -29,7 +31,7 @@ interface Props {
   variant?: "wide" | "narrow";
   eager?: boolean;
   simple?: boolean;
-  layout?: "standard" | "hero";
+  layout?: "standard" | "hero" | "row";
   class?: string;
 }
 
@@ -41,11 +43,17 @@ const art = {
   "platform-migrations": { wide: platformMigrationsWide, narrow: platformMigrations },
   "site-care": { wide: siteCare, narrow: siteCare },
 }[service][variant];
+
+/** Top of the drawing in the 358 wide mobile Service Row (Figma 1454:73528). */
+const rowTop = { "design-development": -1, "platform-migrations": -12, "site-care": -7, "search-visibility": -43 }[service];
 ---
 
 {
   simple ? (
-    <ArtSurface class:list={["service-art--simple", layout === "hero" && "service-art--hero", className]}>
+    <ArtSurface
+      class:list={["service-art--simple", layout !== "standard" && `service-art--${layout}`, className]}
+      style={layout === "row" ? `--row-top: ${((rowTop / 358) * 100).toFixed(2)}%` : undefined}
+    >
       <Illustration name={service} scale={layout === "hero" ? 811.078 / 768 : 1} />
     </ArtSurface>
   ) : (
@@ -77,6 +85,14 @@ const art = {
   @media (width < 48rem) {
     :global(.service-art--hero > .illustration) {
       margin-top: -6.2%;
+    }
+    :global(.service-art--row > .illustration) {
+      aspect-ratio: 358 / 240;
+      min-height: 0;
+      overflow: clip;
+    }
+    :global(.service-art--row > .illustration > svg) {
+      margin-top: var(--row-top);
     }
   }
 </style>
