@@ -37,7 +37,7 @@ export const articles: readonly Article[] = [
       {
         title: "Search didn’t go away, it got another layer",
         paragraphs: [
-          "In [a 2026 survey of US consumers](https://www.brightlocal.com/research/lcrs-ai-trust/), 45% said they use AI tools to find local businesses, up from 6% the year before. That’s a massive jump. But they don’t just take the answer and run with it, because 88% of the people using AI this way said they check if the reviews it mentions are legitimate. So AI can put you on the list, and what people find when they check you out is what gets you the call.",
+          "In [a 2026 survey of US consumers](https://www.brightlocal.com/research/lcrs-ai-trust/), 45% said they use AI tools to find local businesses, up from 6% the year before. That’s a massive jump. But they don’t just take the answer and run with it, because 88% of the people using AI this way said they check if a review is legitimate or look at where it came from. So AI can put you on the list, and what people find when they check you out is what gets you the call.",
           "Normal search has changed as well. Google now puts an AI summary above the results for a lot of searches. When [Pew looked at how 900 US adults browsed](https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/) in March 2025, people clicked a normal result in 8% of visits with a summary, compared to 15% without one. With fewer clicks going around, you want to be one of the names people see in the answer itself.",
         ],
       },
