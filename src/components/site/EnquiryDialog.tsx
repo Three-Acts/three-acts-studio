@@ -158,11 +158,11 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
                   </svg>
                 </button>
               )}
-              <div className="flex flex-col gap-3 md:gap-2">
+              <div className="flex flex-col gap-3 md:gap-1">
                 <Dialog.Title
                   ref={title}
                   tabIndex={-1}
-                  className={`text-h3 text-balance outline-none ${slot ? "" : "flex min-h-11 items-center pr-13 md:block md:pr-0 md:min-h-0"}`}
+                  className={`text-h4 text-balance outline-none ${slot ? "" : "flex min-h-11 items-center pr-13 md:block md:pr-0 md:min-h-0"}`}
                 >
                   {slot ? (
                     <>

@@ -140,8 +140,10 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
       >
         {slot && (
           <div className="col-span-full flex flex-col items-start gap-2">
-            <p className="text-h6">{callDate.format(slot).replace(/^(\w+), /, "$1 ").replace(" at ", ", ")}</p>
-            <p className="text-body-sm text-fg-muted">Johannesburg time (UTC+2). We’ll check availability and confirm your call by email.</p>
+            <div className="flex flex-col gap-1">
+              <p className="text-h6">{callDate.format(slot).replace(/^(\w+), /, "$1 ").replace(" at ", ", ")}</p>
+              <p className="text-body-sm text-fg-muted">Johannesburg time (UTC+2). We’ll check availability and confirm your call by email.</p>
+            </div>
             {/* On phones the overlay's back button does this. */}
             <button type="button" className="cursor-pointer text-body-sm underline underline-offset-2 max-md:hidden" onClick={changeTime}>
               Change time
