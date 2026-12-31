@@ -120,15 +120,15 @@ export const servicesFaqs: Faq[] = [
   },
   {
     q: "How do we pay for a project?",
-    a: "You pay 50% up front and 50% when the job is done, whether we build on our platform or yours. Any monthly fees only start once your site launches.",
+    a: "You pay 50% up front and 50% when the job is done, whichever platform your site is built on. Any monthly costs only start once your site launches.",
   },
   {
     q: "What if a full rebuild is more than we need?",
     a: "Then we’ll tell you. Sometimes the fix is one page or one form, and that’s a better use of your money than starting again. Larger sites and stores can also launch in phases, most important part first.",
   },
   {
-    q: "Do we pay for hosting?",
-    a: "If your site runs on our platform, there’s a monthly fee for it, starting when the site launches. If you’d rather use a platform of your own, we can build your site there instead, and you pay that provider directly.",
+    q: "Are hosting and storage included?",
+    a: "No. The prices above are for our work. Running costs like hosting and storage are separate, and you only start paying them once your site launches. What they come to depends on the platform, and we can build on whichever one suits you.",
   },
   {
     q: "Do we have to pay for care after launch?",
