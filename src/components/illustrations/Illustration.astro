@@ -7,9 +7,10 @@
  * instead of being cut off. The grid behind it belongs to the surface
  * (ArtSurface.astro), not to the drawing.
  *
- * Motion lives in motion.mjs. The picture is still until it scrolls into view;
- * then it loops, or plays once and again when its card is hovered. With reduced
- * motion, or without JavaScript, it stays the still picture. Decorative.
+ * Motion lives in motion.mjs. The picture waits, cleared, until it scrolls into
+ * view; then it builds up and loops, or plays once and again when its card is
+ * hovered. With reduced motion, or without JavaScript, it stays the still
+ * picture. Decorative.
  */
 import { illustrations, motionCss } from "./motion.mjs";
 
@@ -63,20 +64,26 @@ const width = art.view[2] * (scale ?? art.scale ?? 1);
 <script>
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-  /** Starts the animation from its first frame, even when it has already run. */
-  const play = (art: HTMLElement) => {
+  /** Plays from the finished picture: it clears, then builds up again. */
+  const replay = (art: HTMLElement) => {
     delete art.dataset.play;
     void art.offsetWidth;
     art.dataset.play = "";
   };
 
+  /** Clears the picture, ready to build up the first time it is seen. */
+  const prepare = () => {
+    for (const art of document.querySelectorAll<HTMLElement>("[data-illustration]")) {
+      if (still.matches) delete art.dataset.play;
+      else art.dataset.play ??= "first";
+    }
+  };
+  prepare();
+  still.addEventListener("change", prepare);
+
   const watch = new IntersectionObserver(
     (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        const art = target as HTMLElement;
-        art.toggleAttribute("data-visible", isIntersecting);
-        if (isIntersecting && !still.matches && art.dataset.play === undefined) play(art);
-      }
+      for (const { target, isIntersecting } of entries) target.toggleAttribute("data-visible", isIntersecting);
     },
     { threshold: 0.4 },
   );
@@ -85,8 +92,9 @@ const width = art.view[2] * (scale ?? art.scale ?? 1);
     watch.observe(art);
     if (art.dataset.once === undefined) continue;
     (art.closest("article") ?? art).addEventListener("pointerenter", (event) => {
-      const running = art.getAnimations({ subtree: true }).some((a) => a.playState === "running");
-      if ((event as PointerEvent).pointerType === "mouse" && !still.matches && !running) play(art);
+      // Not while it is playing, or still waiting for its first turn.
+      const busy = art.getAnimations({ subtree: true }).some((a) => a.playState !== "finished");
+      if ((event as PointerEvent).pointerType === "mouse" && !still.matches && !busy) replay(art);
     });
   }
 </script>
