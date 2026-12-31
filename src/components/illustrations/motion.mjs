@@ -174,7 +174,7 @@ const health = ["Forms", "Links", "Checkout", "Updates", "Hosting"];
 const scanAt = (i) => [1.1, 1.7, 2.4, 2.75, 3.4][i];
 const isOk = (name) => name === "Checkout" || name === "Hosting";
 
-/** The frame every service page card is drawn in: 360 × 270, in the middle of the Figma component. */
+/** The feature cards are drawn at component size: 360 × 270, in the middle of 416 × 320. */
 const CARD = [28, 25, 360, 270];
 
 /* What piles up: one job at first, then the rest land on it, each once and for good. */
@@ -185,9 +185,10 @@ const drop = (i) =>
 
 /**
  * root   the Figma group that holds the drawing, without its grid and fades (or how its name starts)
- * view   the part of the Figma frame to show: x, y, width, height. Its middle is
- *        the frame's middle, so at full size the drawing sits where Figma has it.
- * scale  display size, where the page draws the art larger than the component
+ * view   the part of the drawing to show: x, y, width, height. Always 4:3, the
+ *        360 × 270 middle of the 416 × 320 (13:10) component, so every picture has
+ *        the same shape and any of them can stand in for another.
+ * scale  display size, for art that is always drawn larger than the component
  * extra  parts that are invisible at rest, which Figma leaves out of its export:
  *        a list of [insert after this layer, or null for the top, markup]
  * front  layers that pass over their neighbours, so they are drawn last
@@ -199,7 +200,7 @@ const drop = (i) =>
 export const illustrations = {
   "design-development": {
     root: "Motif",
-    view: [160, 0, 448, 320],
+    view: [175.88, -4.09, 416.25, 312.19],
     time: 6.2,
     from: 0.9,
     layers: {
@@ -213,7 +214,7 @@ export const illustrations = {
   },
   "search-visibility": {
     root: "Motif",
-    view: [200, 0, 368, 320],
+    view: [215.25, 40.69, 337.5, 253.12],
     time: 6.6,
     front: ["Your result card", "Your result", "Arrow"],
     from: 0.85,
@@ -249,7 +250,7 @@ export const illustrations = {
   },
   "platform-migrations": {
     root: "Motif",
-    view: [180, 0, 408, 320],
+    view: [192.75, 6.56, 382.5, 286.88],
     time: 6.8,
     from: 0.9,
     layers: {
@@ -267,7 +268,7 @@ export const illustrations = {
   },
   "site-care": {
     root: "Motif",
-    view: [168, 0, 432, 320],
+    view: [181.5, 2.12, 405, 303.75],
     time: 7,
     from: 0.8,
     layers: {
@@ -281,7 +282,7 @@ export const illustrations = {
   },
   customers: {
     root: "Motif",
-    view: [92, 0, 448, 400],
+    view: [102.25, 89.69, 427.5, 320.62],
     time: 6.6,
     from: 0.7,
     extra: [[null, ring(198, 274, 18)], [null, cursor(198, 272)]],
@@ -300,7 +301,7 @@ export const illustrations = {
   },
   "your-team": {
     root: "Motif",
-    view: [92, 0, 448, 400],
+    view: [102.25, 89.69, 427.5, 320.62],
     time: 7.2,
     from: 0.75,
     front: ["Caret"],
@@ -328,7 +329,7 @@ export const illustrations = {
   /* The dark bands. */
   "build-preview": {
     root: "Browser",
-    view: [51.7, 0, 648, 496],
+    view: [71.95, 20.19, 607.5, 455.62],
     time: 7.1,
     from: 0.9,
     layers: {
@@ -344,7 +345,7 @@ export const illustrations = {
   },
   "switch-over": {
     root: "Switch-over",
-    view: [123.7, 0, 504, 460],
+    view: [145.07, 57.03, 461.25, 345.94],
     time: 7.4,
     from: 0.9,
     layers: {
@@ -366,7 +367,7 @@ export const illustrations = {
   },
   "health-check": {
     root: "Site Care band",
-    view: [121.7, 0, 508, 460],
+    view: [145.07, 57.03, 461.25, 345.94],
     time: 6.8,
     from: 0.95,
     layers: {
@@ -390,7 +391,7 @@ export const illustrations = {
   },
   "title-change": {
     root: "Title change",
-    view: [59.7, 0, 632, 482],
+    view: [71.95, 13.19, 607.5, 455.62],
     time: 5.9,
     from: 0.95,
     layers: {

@@ -1,29 +1,21 @@
-import { useEffect, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import { Stage } from "../../motion/Stage";
 import { useCardActive } from "../../motion/useCardActive";
 import "./process.css";
 
 /**
- * Shared frame for the three Process illustrations (Figma 02 · Process storyboards).
+ * Shared frame for the three Process illustrations (Figma Illustration/Process).
  *
- * Each storyboard tile is 424×284 with a 376×236 "Art" frame centred in it. The homepage
- * (Figma 301:779) shows that tile at ~0.88 scale inside a ~373×201 slot, cropped top and
- * bottom. So the stage is the tile's width (424) and the slot's height at scale 1
- * (201 / 0.879 ≈ 228), with the Art frame centred: at 373px wide it renders exactly
- * like the homepage composition.
+ * The art is drawn in a 376 × 236 frame, centred on a 13:10 stage like every other
+ * illustration: 338 × 260 around the art, scaled up to the 416 × 320 component.
+ * It shrinks with its column. The grid behind it belongs to the page
+ * (ArtSurface.astro).
  */
-export const STAGE_W = 424;
-export const STAGE_H = 228;
+const STAGE_W = 416;
+const STAGE_H = 320;
+const SCALE = STAGE_W / 338;
 const ART_W = 376;
 const ART_H = 236;
-
-/** Figma Grid: 1px white @5% lines every 44px, faded by a radial vignette to the section bg. */
-const GRID_X = [22, 66, 110, 154, 198, 242, 286, 330, 374];
-const GRID_Y = [18, 62, 106, 150, 194];
-// Figma vignette: #1a1a1a radial overlay, clear until 35% then solid at the Art frame's edges.
-// As a mask it fades the lines the same way on any background.
-const GRID_MASK = "radial-gradient(closest-side, #000 35%, transparent 100%)";
-const gridStyle: CSSProperties = { maskImage: GRID_MASK, WebkitMaskImage: GRID_MASK };
 
 /** Figma easing names, as cubic-bezier tuples (motion's "easeOut"/"easeInOut"). */
 export const EASE_OUT = [0, 0, 0.58, 1] as const;
@@ -66,24 +58,9 @@ export function ProcessFrame({ rootRef, className, children, data }: ProcessFram
             top: (STAGE_H - ART_H) / 2,
             width: ART_W,
             height: ART_H,
+            transform: `scale(${SCALE})`,
           }}
         >
-          <svg
-            width={ART_W}
-            height={ART_H}
-            viewBox={`0 0 ${ART_W} ${ART_H}`}
-            className="absolute inset-0"
-            style={gridStyle}
-          >
-            <g fill="#fff" fillOpacity={0.05}>
-              {GRID_X.map((x) => (
-                <rect key={`v${x}`} x={x} y={0} width={1} height={ART_H} />
-              ))}
-              {GRID_Y.map((y) => (
-                <rect key={`h${y}`} x={0} y={y} width={ART_W} height={1} />
-              ))}
-            </g>
-          </svg>
           {children}
         </div>
       </Stage>

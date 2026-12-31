@@ -12,22 +12,16 @@ interface Props {
 const { art, h } = Astro.props;
 ---
 
-<ArtSurface step={h > 320 ? 48 : 32} class="feature-art" style={`--cover: ${h}px`}>
+<ArtSurface height={h} class="feature-art">
   <Illustration name={art} />
 </ArtSurface>
 
 <style>
-  /* Every drawing has the same shape. Stacked cards leave a little room above and
-     below it; from 1024 up they keep Figma's cover. */
-  :global(.feature-art) {
-    min-height: 300px;
-  }
-  :global(.art-surface.feature-art > .illustration) {
-    width: min(100% - 16px, var(--illustration-w));
-  }
-  @media (width >= 64rem) {
-    :global(.feature-art) {
-      height: var(--cover);
+  /* Stacked cards do not need Figma's cover height. */
+  @media (width < 64rem) {
+    :global(div.art-surface.feature-art) {
+      height: auto;
+      padding-block: 16px;
     }
   }
 </style>

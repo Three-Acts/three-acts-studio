@@ -9,11 +9,9 @@
  * 320 height and is centred/clipped by its container (Card/Service cover,
  * Service Row art cell); below 768 it scales to the available width.
  *
- * Simple art ("Media/Service art — Simple/…", 814:112 …): the animated line
- * drawing on the art grid. It is 320 tall from 768 up and as tall as the
- * drawing below that, so it is never cut off. In a Service Row on a phone
- * (layout="row") the empty space around the drawing is trimmed to Figma's
- * 358 × 240 cell; the drawing itself is still whole.
+ * Simple art (Figma Illustration/Service): the animated line drawing on the art
+ * grid, one shape everywhere. `layout` picks the size: a home card (320 tall), a
+ * Service Row (352) or a service page hero (360).
  */
 import designDevelopment from "../../assets/services/art/design-development.svg";
 import searchVisibility from "../../assets/services/art/search-visibility.svg";
@@ -44,17 +42,13 @@ const art = {
   "site-care": { wide: siteCare, narrow: siteCare },
 }[service][variant];
 
-/** Top of the drawing in the 358 wide mobile Service Row (Figma 1454:73528). */
-const rowTop = { "design-development": -1, "platform-migrations": -12, "site-care": -7, "search-visibility": -43 }[service];
+const size = { standard: { height: 320 }, row: { height: 352, scale: 1.1 }, hero: { height: 360, scale: 1.125 } }[layout];
 ---
 
 {
   simple ? (
-    <ArtSurface
-      class:list={["service-art--simple", layout !== "standard" && `service-art--${layout}`, className]}
-      style={layout === "row" ? `--row-top: ${((rowTop / 358) * 100).toFixed(2)}%` : undefined}
-    >
-      <Illustration name={service} scale={layout === "hero" ? 811.078 / 768 : 1} />
+    <ArtSurface height={size.height} class:list={["service-art--simple", className]}>
+      <Illustration name={service} scale={size.scale} />
     </ArtSurface>
   ) : (
     <img
@@ -71,28 +65,3 @@ const rowTop = { "design-development": -1, "platform-migrations": -12, "site-car
     />
   )
 }
-
-<style>
-  @media (width >= 48rem) {
-    :global(.service-art--simple) {
-      height: 320px;
-    }
-    :global(.service-art--hero) {
-      height: auto;
-    }
-  }
-  /* Figma mobile crops the empty space above the drawing in a hero. */
-  @media (width < 48rem) {
-    :global(.service-art--hero > .illustration) {
-      margin-top: -6.2%;
-    }
-    :global(.service-art--row > .illustration) {
-      aspect-ratio: 358 / 240;
-      min-height: 0;
-      overflow: clip;
-    }
-    :global(.service-art--row > .illustration > svg) {
-      margin-top: var(--row-top);
-    }
-  }
-</style>

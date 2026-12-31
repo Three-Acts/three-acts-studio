@@ -2,10 +2,9 @@
 /**
  * An illustration from Figma, drawn as inline SVG and animated with CSS.
  *
- * The drawing is cropped to its motif and is at most its Figma size, so on a
- * wide cover it sits 1:1 where Figma has it and on a phone it shrinks to fit
- * instead of being cut off. The grid behind it belongs to the surface
- * (ArtSurface.astro), not to the drawing.
+ * Every illustration has the same shape, 13:10 in Figma (416 × 320). What shows
+ * here is its 360 × 270 middle; the surface it sits on (ArtSurface.astro) adds
+ * the gap to the walls and the grid. It shrinks to fit instead of being cut off.
  *
  * Motion lives in motion.mjs. The picture waits, cleared, until it scrolls into
  * view; then it builds up and loops, or plays once and again when its card is
@@ -18,7 +17,7 @@ export type IllustrationName = keyof typeof illustrations;
 
 interface Props {
   name: IllustrationName;
-  /** Display size relative to Figma; defaults to the size the art was drawn for. */
+  /** Display size relative to the Figma component. */
   scale?: number;
   class?: string;
 }
@@ -26,8 +25,8 @@ interface Props {
 const files = import.meta.glob<string>("../../assets/illustrations/*.svg", { query: "?raw", import: "default", eager: true });
 
 const { name, scale, class: className } = Astro.props;
-const art = illustrations[name] as { view: number[]; scale?: number; once?: boolean };
-const width = art.view[2] * (scale ?? art.scale ?? 1);
+const art = illustrations[name] as { scale?: number; once?: boolean };
+const width = 360 * (scale ?? art.scale ?? 1);
 ---
 
 <div

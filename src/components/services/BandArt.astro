@@ -9,15 +9,8 @@ interface Props {
 }
 
 const { art } = Astro.props;
-
-const grids = {
-  "build-preview": { step: 48 },
-  "switch-over": { step: 44 },
-  "health-check": { step: 44, lines: 0.05, clear: 35 },
-  "title-change": { step: 44, clear: 45 },
-};
 ---
 
-<ArtSurface tone="dark" {...grids[art]}>
-  <Illustration name={art} />
+<ArtSurface tone="dark" height={500}>
+  <Illustration name={art} scale={1.5625} />
 </ArtSurface>

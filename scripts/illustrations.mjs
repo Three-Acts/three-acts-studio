@@ -6,7 +6,8 @@
  * Export the component from Figma as SVG with "Include id attribute" on, named
  * after its key in src/components/illustrations/motion.mjs (stores.svg, …).
  * The script keeps the drawing only (the grid and its fades are CSS), wraps each
- * layer that moves in <g data-l="…"> and writes src/assets/illustrations/.
+ * layer that moves in <g data-l="…"> and writes src/assets/illustrations/. The
+ * export and the site's view share their middle, so the drawing is moved there.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -59,6 +60,11 @@ const extract = (art, { root, view, layers, extra, front }) => ({
         }
         // A frame that cuts off its content would cut a layer off while it moves.
         open(drawing);
+        // The middle of the export (13:10, any size) goes to the middle of the view.
+        const [, , w, h] = svg.attributes.viewBox.split(" ").map(Number);
+        const x = +(view[0] + view[2] / 2 - w / 2).toFixed(2);
+        const y = +(view[1] + view[3] / 2 - h / 2).toFixed(2);
+        if (x || y) drawing.attributes.transform = `translate(${x} ${y}) ${drawing.attributes.transform ?? ""}`.trim();
         svg.children = [...svg.children.filter((node) => node.name === "defs"), drawing];
         svg.attributes = { xmlns: "http://www.w3.org/2000/svg", viewBox: view.join(" "), fill: "none" };
       },
@@ -82,16 +88,18 @@ const unwrap = {
 for (const [art, spec] of Object.entries(illustrations)) {
   if (only.length && !only.includes(art)) continue;
   let source = await readFile(join(folder, `${art}.svg`), "utf8");
+  // Parts that were visible while exporting are already in the file.
+  const extra = (spec.extra ?? []).filter(([, markup]) => !source.includes(`id="${/data-extra="([^"]+)"/.exec(markup)[1]}"`));
   // Top parts go in first and are moved to the end once parsed, so they keep their order.
-  const top = (spec.extra ?? []).filter(([after]) => !after).map(([, markup]) => markup);
+  const top = extra.filter(([after]) => !after).map(([, markup]) => markup);
   source = source.replace(`<g id="${spec.root}">`, (open) => open + top.join(""));
-  for (const [after, markup] of spec.extra ?? []) {
+  for (const [after, markup] of extra) {
     if (after) source = source.replace(new RegExp(`<path id="${after}"[^>]*/>`), (path) => path + markup);
   }
   const { data } = optimize(source, {
     floatPrecision: 2,
     plugins: [
-      extract(art, spec),
+      extract(art, { ...spec, extra }),
       "removeUselessDefs",
       { name: "cleanupIds", params: { minify: true } },
       { name: "prefixIds", params: { prefix: art, prefixClassNames: false } },

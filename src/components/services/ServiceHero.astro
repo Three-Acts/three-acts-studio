@@ -3,13 +3,8 @@
  * Figma service page hero (Section/Hero, Hug): "Hero body (5 col · 2+3)".
  * Columns 1–2: the Page hero (Section/Heading, Stacked) with the H1, the intro
  * (Body-sm, text/secondary, ≤ 480) and two Standard buttons. Columns 3–5: the
- * service's simple art (Illustration/Service hero).
- *
- * In the frame the art is drawn 811.08 × 337.95 in a 745.6 × 310.49 cell,
- * pulled 38.48 left and 27.46 up, so its bottom meets the cell bottom. Those
- * proportions are kept as percentages of the cell, so the art scales with the
- * grid; it is clipped a gutter past the content edge so it never leaves the
- * panel at tablet widths. Below 1024 it follows the buttons at full width.
+ * service's illustration, 360 tall and centred. Below 1024 it follows the
+ * buttons at full width.
  */
 import HeroSurface from "../ui/HeroSurface.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
@@ -28,7 +23,7 @@ const { secondary } = service.hero;
 ---
 
 <HeroSurface labelledby="service-title">
-  <div class="service-hero__body grid grid-cols-1 gap-y-6 lg:grid-cols-5 lg:gap-x-(--grid-gutter)">
+  <div class="grid grid-cols-1 gap-y-6 lg:grid-cols-5 lg:gap-x-(--grid-gutter)">
     <SectionHeading
       id="service-title"
       level={1}
@@ -55,28 +50,20 @@ const { secondary } = service.hero;
         }
       </Fragment>
     </SectionHeading>
-    <div class="service-hero__art min-w-0 lg:col-span-3">
+    <div class="service-hero__art pointer-events-none min-w-0 lg:col-span-3">
       <ServiceArt service={service.slug} simple layout="hero" eager />
     </div>
   </div>
 </HeroSurface>
 
 <style>
-  /* Unlayered so the wrapper scales over ServiceArt's own utility classes. */
-  .service-hero__art :global(.service-art--simple) {
-    pointer-events: none;
-  }
-  @media (width >= 64rem) {
-    /* Clip box = the container's padding edge (the panel edge below 1328). */
-    .service-hero__body {
-      margin-inline: calc(-1 * var(--gutter));
-      padding-inline: var(--gutter);
-      overflow-x: clip;
+  /* On a phone the panel is the wall, so the drawing runs the full text width. */
+  @media (width < 48rem) {
+    .service-hero__art :global(.art-surface) {
+      min-height: 260px;
     }
-    .service-hero__art :global(.service-art--simple) {
-      width: calc(100% * 811.078 / 745.6);
-      aspect-ratio: 811.078 / 337.949;
-      margin: calc(100% * -27.46 / 745.6) 0 0 calc(100% * -38.48 / 745.6);
+    .service-hero__art :global(.illustration) {
+      width: 100%;
     }
   }
 </style>

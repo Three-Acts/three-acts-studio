@@ -111,8 +111,8 @@ const expectations = [
         {
           sides.map((side) => (
             <article class="flex min-w-0 flex-col overflow-clip rounded-md bg-surface-subtle">
-              <ArtSurface class="side-art">
-                <Illustration name={side.art} />
+              <ArtSurface height={400}>
+                <Illustration name={side.art} scale={1.25} />
               </ArtSurface>
               <div class="flex flex-col gap-1.5 px-8 pt-2 pb-8 xl:pr-24">
                 <h3 class="text-h5 text-pretty text-fg">{side.title}</h3>
@@ -240,20 +240,6 @@ const expectations = [
 </BaseLayout>
 
 <style>
-  /* Media/About art (837:92 / 837:161): 400 tall beside each other, as tall as
-     the drawing when stacked. */
-  @media (width >= 48rem) {
-    :global(.side-art) {
-      aspect-ratio: 628 / 400;
-    }
-  }
-  /* Figma mobile: 358 × 300. */
-  @media (width < 48rem) {
-    :global(.side-art > .illustration) {
-      margin-top: -5.6%;
-    }
-  }
-
   /* White 7% hairlines every 48px (x 37, y 8 first) under a radial vignette. */
   .who-visual__grid {
     position: absolute;
