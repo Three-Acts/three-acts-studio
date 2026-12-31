@@ -6,7 +6,7 @@
 const times = ["09:00", "09:30", "10:30", "11:00", "14:00", "15:30"];
 
 /** Days the studio is closed, besides weekends. */
-const closures = new Set(["2026-12-24", "2026-12-25", "2026-12-31"]);
+const closures = new Set(["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"]);
 
 export type CallSlot = { time: string; start: Date };
 
