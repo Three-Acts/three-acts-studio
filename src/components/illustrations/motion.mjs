@@ -357,9 +357,10 @@ export const illustrations = {
       ),
       "Ready tag": join(pop(0.3, 2.85, { s: 0.6 }), pulse(4.25, 1.2, 0.8)),
       "Next route": { o: [[0.3, 1], [0.6, 0.25, "inOut"], [4.05, 0.25], [4.45, 1, "inOut"]] },
-      Toggle: press(3.7, 0.94),
-      Knob: { m: [[3.8, 0, 0], [4.35, 26, 0, "inOut"], [6.7, 26, 0], [7.25, 0, 0, "inOut"]] },
-      "Next position": { o: [[3.8, 1], [4, 0, "out"], [7.05, 0], [7.3, 1, "out"]] },
+      // The switch only ever goes from old to new: it fades out and is set back while nobody sees it.
+      Toggle: join(press(3.7, 0.94), { o: [[6.55, 1], [6.8, 0, "in"], [7, 0], [7.3, 1, "out"]] }),
+      Knob: { m: [[3.8, 0, 0], [4.35, 26, 0, "inOut"], [6.9, 26, 0], [6.91, 0, 0, "hold"]] },
+      "Next position": { o: [[3.8, 1], [4, 0, "out"], [6.9, 0], [6.91, 1, "hold"]] },
       "Live route": { o: [[3.95, 1], [4.4, 0.25, "inOut"], [6.85, 0.25], [7.3, 1, "inOut"]] },
       "Live dot": { o: [[4.05, 1], [4.4, 0.15, "inOut"], [7, 0.15], [7.3, 1, "inOut"]] },
     },
@@ -370,13 +371,15 @@ export const illustrations = {
     time: 6.8,
     from: 0.95,
     layers: {
+      // The highlight only ever works down the list: it fades out before it starts at the top or picks a row.
       "Row highlight": {
+        o: [[0.2, 1], [0.44, 0, "in"], [0.6, 0], [0.85, 1, "out"], [4.05, 1], [4.3, 0, "in"], [4.4, 0], [4.7, 1, "out"]],
         m: [
-          [0.35, 0, 0], [0.9, 0, -51.2, "inOut"], [scanAt(1) - 0.2, 0, -51.2],
+          [0.5, 0, 0], [0.51, 0, -51.2, "hold"], [scanAt(1) - 0.2, 0, -51.2],
           [scanAt(1) + 0.15, 0, 0, "inOut"], [scanAt(2) - 0.2, 0, 0],
           [scanAt(2) + 0.15, 0, 51.2, "inOut"], [scanAt(3) - 0.2, 0, 51.2],
           [scanAt(3) + 0.15, 0, 101.6, "inOut"], [scanAt(4) - 0.2, 0, 101.6],
-          [scanAt(4) + 0.15, 0, 151.8, "inOut"], [4.05, 0, 151.8], [4.75, 0, 0, "inOut"],
+          [scanAt(4) + 0.15, 0, 151.8, "inOut"], [4.35, 0, 151.8], [4.36, 0, 0, "hold"],
         ],
       },
       ...Object.assign(
