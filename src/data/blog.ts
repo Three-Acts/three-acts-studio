@@ -17,7 +17,7 @@ type Article = {
   cover: ArticleArt;
   /** Second picture, inside the article, after this many sections. */
   picture: { art: ArticleArt; after: number };
-  /** Byline under the intro: "{published} · {readTime}". ISO date, shown as "4 January 2027". */
+  /** Byline under the intro: "{published} · {readTime}". ISO date, shown as "1 January 2027". */
   published: string;
   readTime: string;
   intro: string;
@@ -33,7 +33,7 @@ export const articles: readonly Article[] = [
     summary: "They search, and they ask AI. Here’s how to show up in both without doing the work twice.",
     cover: "search-and-ask",
     picture: { art: "worth-quoting", after: 2 },
-    published: "2027-01-04",
+    published: "2027-01-01",
     readTime: "3 min read",
     intro: "Think about the last time you needed someone for a job. You probably searched, opened a few tabs, and maybe asked ChatGPT who it would go with. Your customers are doing the same thing. Ranking on Google still matters, but now you also want to come up wherever else people happen to ask.",
     sections: [
@@ -86,7 +86,7 @@ export const articles: readonly Article[] = [
     summary: "Businesses change all the time and websites tend to stay behind. Here’s what you get back when yours catches up.",
     cover: "site-catching-up",
     picture: { art: "monthly-check", after: 3 },
-    published: "2027-01-04",
+    published: "2027-01-01",
     readTime: "3 min read",
     intro: "Most websites are right on the day they launch. Then the business moves. You add a service, drop another one, put your prices up, and the site stays exactly where it was. Nothing is broken, so nobody touches it. But everyone who lands on it is meeting an older version of you.",
     sections: [
@@ -139,7 +139,7 @@ export const articles: readonly Article[] = [
     summary: "AI takes a beginner part of the way and a professional a lot further. The gap is knowing what to build.",
     cover: "prompt-box",
     picture: { art: "same-tool", after: 1 },
-    published: "2027-01-04",
+    published: "2027-01-01",
     readTime: "3 min read",
     intro: "Anyone can type a few lines into a box now and get a website out. Honestly, that’s amazing. But just because you can do something doesn’t mean you can take it all the way, and having a website is very different from having one that brings in work.",
     sections: [
