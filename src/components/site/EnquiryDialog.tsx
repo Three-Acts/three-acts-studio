@@ -123,25 +123,28 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        {/* Full screen, no card. Below md: one column with the switch link at the foot.
-            From xl: intro (280), then the booker or form, centred in the window. */}
+        {/* Figma Overlay layer: black 20 % with a 6 px background blur (CSS 5 px renders the same softness). */}
+        <Dialog.Backdrop className="fixed inset-0 z-[90] bg-black/20 backdrop-blur-[5px] max-md:transition-opacity max-md:duration-300 max-md:data-ending-style:opacity-0 max-md:data-starting-style:opacity-0" />
+        {/* Phones: full screen, sliding up over the page so it's clear something opened (a fade with
+            reduced motion). From md: a 1024 dialog that simply appears; from lg a 7-column grid,
+            intro 2 and booker or form 5. */}
         <Dialog.Popup
           ref={popup}
           initialFocus={title}
           finalFocus={returnFocus}
-          className="fixed inset-0 z-[91] overflow-y-auto overscroll-contain bg-surface text-fg outline-none"
+          className="fixed inset-0 z-[91] overflow-y-auto overscroll-contain bg-surface text-fg outline-none max-md:transition-[translate,opacity] max-md:duration-450 max-md:ease-[cubic-bezier(0.32,0.72,0,1)] max-md:data-ending-style:duration-300 max-md:motion-safe:data-ending-style:translate-y-full max-md:motion-safe:data-starting-style:translate-y-full max-md:motion-reduce:data-ending-style:opacity-0 max-md:motion-reduce:data-starting-style:opacity-0 md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[94dvh] md:w-[min(1024px,calc(100%-48px))] md:-translate-1/2 md:rounded-sm md:border md:border-line md:shadow-[0_24px_48px_#11111129]"
         >
-          <div className="relative mx-auto flex min-h-full max-w-[calc(var(--container-content)+2*var(--gutter))] flex-col gap-6 px-(--gutter) pt-4 pb-6 md:gap-12 md:pt-8 md:pb-14 xl:grid xl:min-h-0 xl:grid-cols-[280px_minmax(0,1fr)] xl:grid-rows-[1fr_auto] xl:gap-x-24 xl:gap-y-6 xl:pt-[max(108px,calc((100dvh-508px)/2))]">
+          <div className="relative flex min-h-full flex-col gap-6 px-(--gutter) pt-4 pb-6 md:grid md:min-h-0 md:grid-cols-1 md:px-8 md:pt-16 md:pb-8 lg:grid-cols-7 lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-12">
             <Dialog.Close
               aria-label="Close"
               disabled={sending}
-              className={`${squareButton} absolute top-4 right-(--gutter) md:top-8`}
+              className={`${squareButton} absolute top-4 right-(--gutter) md:top-[15px] md:right-8 md:size-8 md:rounded-xs`}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </Dialog.Close>
-            <div className="flex flex-col gap-3 md:gap-6">
+            <div className="flex flex-col gap-3 md:gap-6 lg:col-span-2">
               {slot && (
                 <button
                   type="button"
@@ -159,7 +162,7 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
                 <Dialog.Title
                   ref={title}
                   tabIndex={-1}
-                  className={`text-h3 text-balance outline-none md:pr-13 xl:pr-0 ${slot ? "" : "flex min-h-11 items-center pr-13 md:block md:min-h-0"}`}
+                  className={`text-h3 text-balance outline-none ${slot ? "" : "flex min-h-11 items-center pr-13 md:block md:pr-0 md:min-h-0"}`}
                 >
                   {slot ? (
                     <>
@@ -168,7 +171,7 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
                     </>
                   ) : content.title}
                 </Dialog.Title>
-                <Dialog.Description className={`max-w-[560px] text-body text-fg-muted ${isCall ? "max-md:hidden" : ""}`}>
+                <Dialog.Description className={`text-body text-fg-muted ${isCall ? "max-md:hidden" : ""}`}>
                   {content.intro}
                   {!isCall && <span className="md:hidden"> We reply within two working days.</span>}
                 </Dialog.Description>
@@ -184,7 +187,7 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
                 </p>
               </div>
             </div>
-            <div className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+            <div className="min-w-0 md:order-last lg:order-none lg:col-span-5 lg:col-start-3 lg:row-span-2 lg:row-start-1">
               {/* Preserve a draft while the visitor checks call times. */}
               <div hidden={isCall}>
                 <EnquiryForm {...{ email, endpoint, topics, source, topic, setSending }} />
@@ -203,7 +206,7 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
                 </>
               )}
             </div>
-            <p className={`mt-auto text-body-sm text-pretty text-fg-muted xl:mt-0 ${slot ? "max-md:hidden" : ""}`}>
+            <p className={`mt-auto text-body-sm text-pretty text-fg-muted md:mt-6 md:border-t md:border-line md:pt-4 lg:col-span-2 lg:mt-0 lg:self-start ${slot ? "max-md:hidden" : ""}`}>
               {content.prompt}{" "}
               {/* A link (not a button) so it wraps mid-phrase as Figma draws it. */}
               <a
