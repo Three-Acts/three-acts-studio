@@ -68,7 +68,7 @@ src/
     ui/              Shared design-system components, one per Figma role:
                      Button, Section, HeroSurface, SectionHeading, CtaPanel, FaqList/FaqItem,
                      ServiceArt, ServiceCard, ServiceRow, TextCard, Artwork, PortfolioCard, LongForm
-    site/            Header, Footer (with analytics preferences), EnquiryDialog, Analytics
+    site/            Header, Footer, EnquiryDialog, Analytics
     home/            One component per homepage section (Hero, Statement, Services, Process, Work, Proof)
     services/        ServiceHero (service detail heading + artwork)
     blog/            ArticleArtwork
