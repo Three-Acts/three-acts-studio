@@ -14,6 +14,7 @@
  * accent/default|hover|pressed|subtle → --accent-*            → bg-accent, bg-accent-hover, bg-accent-pressed, bg-accent-subtle
  * accent/on-accent                → --accent-on-accent        → text-on-accent
  * focus/ring                      → --focus-ring              → ring-focus, shadow-focus
+ * button-secondary/border|shadow-strong|shadow-soft → --button-secondary-* → used by .btn-secondary
  * status/success|warning|danger|info (+ subtle) → --status-*  → text-success, bg-success-subtle …
  * radius/xs…2xl                   → --radius-*                → rounded-xs … rounded-2xl
  * spacing/3xs…4xl (2…96)          → Tailwind's 4px scale      → 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24
@@ -52,6 +53,10 @@
   --accent-subtle: #dce7ff;
   --accent-on-accent: #ffffff;
   --focus-ring: #3275ff;
+  /* One colour at 100, 40 and 20 % */
+  --button-secondary-border: #e3e3df;
+  --button-secondary-shadow-strong: #e3e3df66;
+  --button-secondary-shadow-soft: #e3e3df33;
   --status-success: #15803d;
   --status-success-subtle: #dcfce7;
   --status-warning: #92400e;
@@ -120,6 +125,9 @@
   --accent-subtle: #083ca8;
   --accent-on-accent: #1a1a1a;
   --focus-ring: #73a1ff;
+  --button-secondary-border: #4a4a4a;
+  --button-secondary-shadow-strong: #4a4a4a66;
+  --button-secondary-shadow-soft: #4a4a4a33;
   --status-success: #86efac;
   --status-success-subtle: #052e16;
   --status-warning: #fcd34d;
@@ -396,10 +404,10 @@
     color: var(--text-primary);
     box-shadow:
       var(--btn-inner),
-      0 1px 1px 0 #e3e3df33,
-      0 2px 4px 0 #e3e3df66,
-      0 1px 5px -2px #e3e3df66,
-      0 0 0 1px #e3e3df;
+      0 1px 1px 0 var(--button-secondary-shadow-soft),
+      0 2px 4px 0 var(--button-secondary-shadow-strong),
+      0 1px 5px -2px var(--button-secondary-shadow-strong),
+      0 0 0 1px var(--button-secondary-border);
   }
   .btn-secondary:hover,
   .btn-secondary:active {
