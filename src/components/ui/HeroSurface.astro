@@ -6,8 +6,10 @@
  *
  * hug   96 top (spacing/4xl; 80 / 64 on tablet / mobile), 48 bottom
  *       (container/padding-block/tight). Title at y 144 under the 48 px header.
- * full  800 tall from 768 up (hero/height/full), content bottom-aligned 48
- *       above the panel edge. Hugs its content on phones.
+ * full  fills the screen from 768 up: the viewport less the nav bar and the
+ *       inset under the panel (hero/height/full is that height drawn on one
+ *       frame), content bottom-aligned 48 above the panel edge. Grows when the
+ *       content is taller. Hugs its content on phones.
  *
  * Content sits in the 1264 page container, so at 1440 it lines up with x 88
  * (16 inset + 48 panel padding + 24 content padding in Figma).
@@ -61,7 +63,7 @@ const { height = "hug", id, labelledby, class: className, containerClass } = Ast
   }
   @media (width >= 48rem) {
     .is-full {
-      min-height: 800px; /* hero/height/full */
+      min-height: calc(100svh - var(--header-h) - var(--panel-inset)); /* hero/height/full */
     }
   }
 </style>
