@@ -5,10 +5,11 @@
  *
  * TX/Media panel  1264 × 590.42 at 1440 (it scales with its width), radius 4.
  * Cover           a silent 6.6 s loop cut from the showreel between two of its
- *                 hard cuts (52.16 to 58.80 s), under a round play button in
- *                 the centre: 96, 64 on phones. It plays only while on screen.
- *                 With reduced motion, or if the browser won't autoplay, the
- *                 cover is the loop's poster.
+ *                 hard cuts (52.16 to 58.80 s), under Button/Media (black,
+ *                 as the loop is mostly bright; 1492:3596) in the centre: 96,
+ *                 64 on phones. It plays only while on screen. With reduced
+ *                 motion, or if the browser won't autoplay, the cover is the
+ *                 loop's poster.
  * Video           the button swaps the cover for the full showreel, with sound,
  *                 in the same panel (its top and bottom 8.5 % are cropped; full
  *                 screen shows all of it). It isn't downloaded before that. The
@@ -75,7 +76,7 @@ const notes = [
       />
       <button
         type="button"
-        class="absolute inset-0 m-auto flex size-16 cursor-pointer items-center justify-center rounded-full bg-accent text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed md:size-24"
+        class="absolute inset-0 m-auto flex size-16 cursor-pointer items-center justify-center rounded-full border border-white/16 bg-black/50 text-white backdrop-blur-xl transition-colors hover:bg-black/60 active:bg-black/70 md:size-24"
         aria-label="Play showreel"
         data-showreel-play
       >
