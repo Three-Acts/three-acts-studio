@@ -2,9 +2,11 @@
 /**
  * The process section: Figma Home › "Launch day isn’t the ending" (559:13289).
  * Dark Section/Layout; Section/Heading (Intro right); then three equal-width
- * stages 48 below. Every stage has a border/subtle hairline on its left, 24
- * top and bottom padding and 24 between the art and the copy; the copy (title
- * H6, h3; body Body-sm, text/secondary, 4 apart) is inset 24.
+ * stages 48 below. A border/subtle hairline sits between the stages: on the
+ * left of the second and third, or on their top where they stack on phones.
+ * Every stage has 24 top and bottom padding and 24 between the art and the
+ * copy; the copy (title H6, h3; body Body-sm, text/secondary, 4 apart) is
+ * inset 24.
  *
  * The art is the animated Process illustration for each act, on the dark art
  * grid in a 324 tall cell; each stage is its hover group (data-hover-group).
@@ -56,7 +58,7 @@ const titleId = `${id}-title`;
       steps.map((step) => (
         <li
           data-hover-group
-          class:list={["flex min-w-0 flex-col gap-6 border-l border-line py-6"]}
+          class="flex min-w-0 flex-col gap-6 border-line py-6 not-first:border-t md:not-first:border-t-0 md:not-first:border-l"
         >
           <ArtSurface tone="dark" height={324} class="process-art">
             <div class="relative w-full max-w-104">
