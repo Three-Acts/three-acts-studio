@@ -12,7 +12,8 @@
  * whose detail is itself a placeholder). Replace them with verified figures,
  * each linked to the case study that evidences it, before launch. The voice
  * message has no captions yet: add what is said to voice.captions. The caption
- * line stays hidden while that list is empty.
+ * line stays hidden while that list is empty. Then take the line about it off
+ * the Accessibility page.
  */
 import type { ImageMetadata } from "astro";
 import designingMindsLogo from "../assets/home/proof-avatar-designing-minds.png";

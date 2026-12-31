@@ -63,7 +63,7 @@ const total = clock(Math.round(duration));
     <span class="text-body-sm text-pretty text-fg-muted">{role}</span>
   </p>
 
-  <div class="relative size-38 self-center">
+  <div class="absolute top-1/2 left-1/2 size-38 -translate-1/2">
     <span class="voice__ring inset-0 opacity-7" aria-hidden="true" data-voice-ring="0.5"></span>
     <span class="voice__ring inset-3 opacity-10" aria-hidden="true" data-voice-ring="0.36"></span>
     <span class="voice__ring inset-6 opacity-14" aria-hidden="true" data-voice-ring="0.22"></span>
@@ -170,6 +170,14 @@ const total = clock(Math.round(duration));
         audio.play().catch(() => setPlaying(false));
       }),
     );
+    // The slider's own step is fine, for dragging; the arrow keys move 5 seconds.
+    seek.addEventListener("keydown", (event) => {
+      const by = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[event.key];
+      if (!by || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      seek.value = String(Number(seek.value) + by);
+      seek.dispatchEvent(new Event("input"));
+    });
     seek.addEventListener("input", () => {
       if (audio.readyState) audio.currentTime = Number(seek.value);
       else startAt = Number(seek.value);
@@ -260,6 +268,12 @@ const total = clock(Math.round(duration));
     left: 214px;
     top: 150px;
     height: 85px;
+  }
+  /* The tile spans the grid between phone and desktop: move the digits clear of the rings. */
+  @media (width >= 48rem) and (width < 80rem) {
+    .voice__digits--small {
+      left: calc(50% + 100px);
+    }
   }
   .voice__ring {
     position: absolute;
