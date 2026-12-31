@@ -5,14 +5,14 @@
  * quote    Card/Proof tile, Type = Quote: a real, approved quote (Amy van
  *          Niekerk, Designing Minds) with the client's logo as the avatar.
  * results  Card/Proof tile, Type = Result.
- * voice    Card/Testimonial, Type = Audio: a client's voice message.
+ * voice    Card/Testimonial, Type = Audio: a voice message from the same client.
  *
- * LAUNCH BLOCKERS: the results and the speaker's name and role are Figma
- * placeholders, built as drawn on instruction ("[Result]", "[Client name]", "[Role @ Company]", the
- * bracketed details, and the "7,400+" figure, whose detail is itself a
- * placeholder). Replace them with verified figures (each linked to the case
- * study that evidences it), and give the recording its speaker and captions,
- * before launch.
+ * LAUNCH BLOCKERS: the results are Figma placeholders, built as drawn on
+ * instruction ("[Result]", the bracketed details, and the "7,400+" figure,
+ * whose detail is itself a placeholder). Replace them with verified figures,
+ * each linked to the case study that evidences it, before launch. The voice
+ * message has no captions yet: add what is said to voice.captions. The caption
+ * line stays hidden while that list is empty.
  */
 import type { ImageMetadata } from "astro";
 import designingMindsLogo from "../assets/home/proof-avatar-designing-minds.png";
@@ -59,8 +59,8 @@ export const results: readonly ProofResult[] = [
 
 // bars and levels were measured from the recording: measure them again if it changes.
 export const voice: ProofVoice = {
-  name: "[Client name]",
-  role: "[Role @ Company]",
+  name: "Amy van Niekerk",
+  role: "Designing Minds",
   src: "https://media.threeacts.dev/audio/testimonial-voice.mp3",
   duration: 50.6,
   captions: [],
