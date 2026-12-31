@@ -29,6 +29,7 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
   const started = useRef(false);
   const pending = useRef(false);
   const previous = useRef<{ body: string; key: string } | null>(null);
+  const type = slot ? "call" : "project";
   const requestedTime = slot ? `${callDate.format(slot)} SAST (UTC+2)` : "";
   const done = status === "sent" || status === "mailto";
 
@@ -74,7 +75,7 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
         payload.topics.join(", "),
         `— ${name} (${payload.email})`,
       ].filter(Boolean).join("\n\n");
-      trackEnquiry("enquiry_email_click", source, "draft");
+      trackEnquiry("enquiry_email_click", source, type, "draft");
       setStatus("mailto");
       location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(draft)}`;
       return;
@@ -101,9 +102,10 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
       if (result.ok !== true || typeof result.id !== "string" || !result.id.trim()) {
         throw new Error("Enquiry acceptance not confirmed");
       }
-      trackEnquiry("generate_lead", source, "form");
+      trackEnquiry("generate_lead", source, type, "form");
       setStatus("sent");
     } catch {
+      trackEnquiry("enquiry_error", source, type, "form");
       setStatus("error");
     } finally {
       pending.current = false;
@@ -135,7 +137,7 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
         onFocusCapture={() => {
           if (started.current) return;
           started.current = true;
-          trackEnquiry("enquiry_form_start", source);
+          trackEnquiry("enquiry_form_start", source, type);
         }}
       >
         {slot && (
