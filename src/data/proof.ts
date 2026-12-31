@@ -43,9 +43,10 @@ export const quote: ProofQuote = {
   avatar: { image: designingMindsLogo, alt: "" },
 };
 
+// From the shop's Google Analytics for the last months of 2026, rounded down.
 export const results: readonly ProofResult[] = [
-  { figure: "7,400+", body: "[Adoption or time-saved figure from a live project.]", href: "/work" },
-  { figure: "[Result]", body: "[Outcome after launch, such as a change in conversion or revenue. Verified figures only.]", href: "/work" },
+  { figure: "7,900+", body: "visitors we helped the Designing Minds shop reach in the last few months of 2026.", href: "/work/designing-minds" },
+  { figure: "3,700+", body: "of those visitors first found Designing Minds through unpaid search.", href: "/work/designing-minds" },
 ];
 
 export const video: ProofVideo = {
