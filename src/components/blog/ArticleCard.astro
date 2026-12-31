@@ -22,7 +22,7 @@ const { article, lead = false, eager = false } = Astro.props;
 ---
 
 <article class="group relative flex min-w-0 flex-col gap-4 has-focus-visible:rounded-sm has-focus-visible:shadow-focus">
-  <BlogCover art={article.cover} size={lead ? "lead" : "card"} eager={eager} />
+  <BlogCover cover={article.cover} size={lead ? "lead" : "card"} eager={eager} />
   <div class:list={["flex flex-col gap-2 px-1", lead && "md:flex-row md:items-center md:justify-between md:gap-6"]}>
     <div class:list={["flex min-w-0 flex-col gap-2", lead && "md:max-w-[760px]"]}>
       <h2 class:list={["text-h5 text-fg", lead && "md:text-h3"]}>

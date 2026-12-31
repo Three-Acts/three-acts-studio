@@ -1,5 +1,5 @@
-/** The drawings on the article covers and pictures (components/blog/BlogCover.astro). */
-export type ArticleArt = "search-and-ask" | "worth-quoting" | "site-catching-up" | "monthly-check" | "prompt-box" | "same-tool";
+/** The pictures in src/assets/blog, each as `<name>-wide.png` and `<name>-3x2.png`. */
+export type ArticleCover = "pointers-and-shop" | "steps" | "door";
 
 type ArticleSection = {
   title: string;
@@ -14,9 +14,7 @@ type Article = {
   /** Card line on /blog, intro under the article title and the page description. */
   summary: string;
   /** Picture on the card and under the article title. */
-  cover: ArticleArt;
-  /** Second picture, inside the article, after this many sections. */
-  picture: { art: ArticleArt; after: number };
+  cover: ArticleCover;
   /** Byline under the intro: "{published} · {readTime}". ISO date, shown as "1 January 2027". */
   published: string;
   readTime: string;
@@ -31,8 +29,7 @@ export const articles: readonly Article[] = [
     slug: "people-dont-only-google-you-anymore",
     title: "People don’t only Google you anymore",
     summary: "They search, and they ask AI. Here’s how to show up in both without doing the work twice.",
-    cover: "search-and-ask",
-    picture: { art: "worth-quoting", after: 2 },
+    cover: "pointers-and-shop",
     published: "2027-01-01",
     readTime: "3 min read",
     intro: "Think about the last time you needed someone for a job. You probably searched, opened a few tabs, and maybe asked ChatGPT who it would go with. Your customers are doing the same thing. Ranking on Google still matters, but now you also want to come up wherever else people happen to ask.",
@@ -84,8 +81,7 @@ export const articles: readonly Article[] = [
     slug: "is-your-website-keeping-up-with-your-business",
     title: "Is your website keeping up with your business?",
     summary: "Businesses change all the time and websites tend to stay behind. Here’s what you get back when yours catches up.",
-    cover: "site-catching-up",
-    picture: { art: "monthly-check", after: 3 },
+    cover: "steps",
     published: "2027-01-01",
     readTime: "3 min read",
     intro: "Most websites are right on the day they launch. Then the business moves. You add a service, drop another one, put your prices up, and the site stays exactly where it was. Nothing is broken, so nobody touches it. But everyone who lands on it is meeting an older version of you.",
@@ -137,8 +133,7 @@ export const articles: readonly Article[] = [
     slug: "should-you-build-your-own-website-with-ai",
     title: "You can build your own website with AI. Should you?",
     summary: "AI takes a beginner part of the way and a professional a lot further. The gap is knowing what to build.",
-    cover: "prompt-box",
-    picture: { art: "same-tool", after: 1 },
+    cover: "door",
     published: "2027-01-01",
     readTime: "3 min read",
     intro: "Anyone can type a few lines into a box now and get a website out. Honestly, that’s amazing. But just because you can do something doesn’t mean you can take it all the way, and having a website is very different from having one that brings in work.",

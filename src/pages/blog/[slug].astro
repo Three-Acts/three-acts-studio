@@ -4,11 +4,10 @@
  * Header (590:4242): 96 top, no bottom padding; a 640 column centred in a 1000
  * prose column holds the title (H2 style, the page h1), the summary (Body-lg)
  * and the byline (date and read time, Body-sm, 16 below), then 48 to the
- * article's cover drawing, 2/1 and 1000 wide.
+ * article's cover, 1000 wide (3/2 below md).
  * Body (453:4648): 64 top, 96 bottom; one 1000 prose column, blocks 48 apart:
- * lead paragraph and first sections, the second picture where the article sets
- * it, the remaining sections, then the in-article CTA (704 wide, so its text lines up with the column; surface/subtle, 32 padding,
- * radius/md: H4 title, Body intro, primary button). The footer CTA band follows.
+ * lead paragraph and sections, then the in-article CTA (704 wide, so its text
+ * lines up with the column; surface/subtle, 32 padding, radius/md: H4 title, Body intro, primary button). The footer CTA band follows.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
@@ -25,7 +24,7 @@ export function getStaticPaths() {
 
 type Props = { article: (typeof articles)[number] };
 const { article } = Astro.props;
-const { cta, picture } = article;
+const { cta } = article;
 const published = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(article.published));
 const sections = article.sections.map(({ title, paragraphs, checklist }) => ({
   heading: title,
@@ -51,7 +50,7 @@ const longFormClass = "w-full [&_li>span:first-child]:h-[30px] [&_ul]:gap-3";
               <SectionHeading id="article-title" level={1} size="h2" introSize="body-lg" title={article.title} intro={article.summary} />
               <p class="text-body-sm text-fg-muted"><time datetime={article.published}>{published}</time> · {article.readTime}</p>
             </div>
-            <div class="w-full"><BlogCover art={article.cover} size="article" eager /></div>
+            <div class="w-full"><BlogCover cover={article.cover} size="article" eager /></div>
           </div>
         </div>
       </header>
@@ -59,9 +58,7 @@ const longFormClass = "w-full [&_li>span:first-child]:h-[30px] [&_ul]:gap-3";
       <div class="bg-canvas pt-(--section-normal) pb-(--section-relaxed)">
         <div class="container-page">
           <div class="mx-auto flex max-w-[1000px] flex-col items-center gap-12">
-            <LongForm intro={article.intro} sections={sections.slice(0, picture.after)} class={longFormClass} />
-            <div class="w-full"><BlogCover art={picture.art} size="article" /></div>
-            <LongForm sections={sections.slice(picture.after)} class={longFormClass} />
+            <LongForm intro={article.intro} sections={sections} class={longFormClass} />
             <aside class="w-full max-w-[704px] rounded-md bg-surface-subtle p-8 max-sm:p-6" aria-labelledby="article-cta-title">
               <SectionHeading id="article-cta-title" level={2} size="h4" introSize="body" title={cta.title} intro={cta.lead}>
                 <Fragment slot="actions">
