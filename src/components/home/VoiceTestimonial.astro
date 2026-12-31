@@ -252,7 +252,8 @@ const total = clock(Math.round(duration));
   }
   .voice__digits--large {
     left: 40px;
-    top: 430px;
+    /* 430 on the 688 tall card; measured from the middle so the shorter phone card keeps it between the rings and the waveform. */
+    top: calc(50% + 86px);
     height: 102px;
   }
   .voice__digits--small {
