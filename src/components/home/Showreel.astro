@@ -11,15 +11,17 @@
  *                 motion, or if the browser won't autoplay, the cover is the
  *                 loop's poster.
  * Video           the button swaps the cover for the full showreel, with sound,
- *                 in the same panel (its top and bottom 8.5 % are cropped; full
- *                 screen shows all of it). It isn't downloaded before that. The
- *                 cover returns when it ends.
+ *                 in VideoPlayer, in the same panel (its top and bottom 8.5 %
+ *                 are cropped; full screen shows all of it). It isn't
+ *                 downloaded before that. The cover returns when it ends or is
+ *                 closed.
  * Grid            four notes, 48 below the panel, 48 column gaps; each 24 top
  *                 and bottom padding, a 24 icon (12 under it), the title (H6,
  *                 h3) and a line (Body-sm, text/secondary), 4 apart.
  */
 import { getImage } from "astro:assets";
 import Section from "../ui/Section.astro";
+import VideoPlayer from "../ui/VideoPlayer.astro";
 import poster from "../../assets/home/showreel-poster.jpg";
 import loop from "../../assets/home/showreel-loop.mp4?url&no-inline";
 import iconChats from "../../assets/home/showreel-icon-chats.svg";
@@ -83,9 +85,7 @@ const notes = [
         <svg class="size-6 md:size-9" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.6v10.8a.5.5 0 0 0 .76.43l8.8-5.4a.5.5 0 0 0 0-.86l-8.8-5.4a.5.5 0 0 0-.76.43Z" /></svg>
       </button>
     </div>
-    <video class="absolute inset-0 size-full object-cover" src={video} preload="none" controls playsinline hidden aria-label="Three Acts showreel" data-showreel-video>
-      <track kind="captions" src={captions} srclang="en" label="English" />
-    </video>
+    <VideoPlayer src={video} label="Three Acts showreel" duration={69} captions={captions} />
   </div>
 
   <ul class="grid grid-cols-1 gap-x-12 gap-y-2 pt-12 sm:grid-cols-2 xl:grid-cols-4">
@@ -108,8 +108,9 @@ const notes = [
     const cover = panel.querySelector<HTMLElement>("[data-showreel-cover]");
     const play = panel.querySelector<HTMLButtonElement>("[data-showreel-play]");
     const loop = panel.querySelector<HTMLVideoElement>("[data-showreel-loop]");
-    const video = panel.querySelector<HTMLVideoElement>("[data-showreel-video]");
-    if (!cover || !play || !loop || !video) return;
+    const player = panel.querySelector<HTMLElement>("[data-player]");
+    const video = player?.querySelector("video");
+    if (!cover || !play || !loop || !player || !video) return;
 
     // A hidden cover never intersects, so the loop also stops behind the full video.
     let onScreen = false;
@@ -125,16 +126,15 @@ const notes = [
 
     play.addEventListener("click", () => {
       cover.hidden = true;
-      video.hidden = false;
-      video.focus({ preventScroll: true });
-      // If the browser refuses to start it, the video's own controls are there.
+      player.hidden = false;
+      player.querySelector<HTMLElement>("[data-player-toggle]")?.focus({ preventScroll: true });
+      // If the browser refuses to start it, the player's own button is there.
       video.play().catch(() => {});
     });
 
-    video.addEventListener("ended", async () => {
-      if (document.fullscreenElement === video) await document.exitFullscreen().catch(() => {});
-      const hadFocus = document.activeElement === video;
-      video.hidden = true;
+    player.addEventListener("playerclose", () => {
+      const hadFocus = player.contains(document.activeElement);
+      player.hidden = true;
       cover.hidden = false;
       if (hadFocus) play.focus({ preventScroll: true });
     });

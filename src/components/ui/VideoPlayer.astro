@@ -1,0 +1,235 @@
+---
+/**
+ * The site's own player for a full video, in place of the browser's controls.
+ * It fills its (positioned) parent and starts hidden: show it, then play the
+ * video. It sends a bubbling "playerclose" event when the visitor closes it or
+ * the video ends, and its owner puts the cover back.
+ *
+ * Picture  press to pause or play. A tap while the controls are away only
+ *          brings them back.
+ * Bar      Figma Video player/Bar (1701:327): play / pause, time, sound, full
+ *          screen. 50 high, 24 from the bottom of the picture, 8 on phones.
+ *          No scrubber, speed, download or captions button, by design.
+ * Close    44, top right, 24 in (8 on phones). Not in full screen.
+ * Captions are shown while the sound is off, above the bar.
+ *
+ * Bar and close fade out after 2 s without movement while the video plays, and
+ * stay while the video is paused or the keyboard is on them.
+ *
+ * iPhones may not let a page put anything but a bare video, with Apple's
+ * controls, in full screen. There the player fills the window instead.
+ */
+interface Props {
+  src: string;
+  label: string;
+  /** Seconds, shown before the file has loaded. */
+  duration: number;
+  /** Address of a WebVTT file. */
+  captions?: string;
+}
+const { src, label, duration, captions } = Astro.props;
+const total = `${Math.floor(duration / 60)}:${String(Math.floor(duration % 60)).padStart(2, "0")}`;
+
+const glass = "border border-white/16 bg-black/60 text-white backdrop-blur-xl";
+const button =
+  "flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/12 active:bg-white/20";
+---
+
+<div class="player absolute inset-0" data-theme="dark" role="group" aria-label={label} hidden data-player>
+  <video class="player__video size-full object-cover" src={src} preload="none" playsinline disablepictureinpicture aria-label={label} data-player-video>
+    {captions && <track kind="captions" src={captions} srclang="en" label="English" />}
+  </video>
+
+  <button type="button" class:list={["player__control player__close absolute top-2 right-2 flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-black/70 active:bg-black/80 md:top-6 md:right-6", glass]} aria-label="Close video" data-player-close>
+    <svg class="size-5" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z" /></svg>
+  </button>
+
+  <div class="player__foot pointer-events-none absolute inset-x-2 bottom-2 flex flex-col items-center gap-2 md:inset-x-6 md:bottom-6 md:gap-3">
+    <p class="rounded-sm bg-black/60 px-3 py-1 text-center text-body-sm text-balance text-white md:text-body" hidden data-player-caption></p>
+    <div class:list={["player__control pointer-events-auto flex items-center rounded-full px-1.25 py-0.5", glass]}>
+      <button type="button" class={button} aria-label="Pause" data-player-toggle>
+        <svg class="size-4.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path class="player__when-paused" d="M4.5 2.6v10.8a.5.5 0 0 0 .76.43l8.8-5.4a.5.5 0 0 0 0-.86l-8.8-5.4a.5.5 0 0 0-.76.43Z" />
+          <path class="player__when-playing" d="M4 2.5h2.75v11H4zM9.25 2.5H12v11H9.25z" />
+        </svg>
+      </button>
+      <span class="pr-3 pl-1 text-body-sm whitespace-nowrap tabular-nums" data-player-time>{`0:00 / ${total}`}</span>
+      <button type="button" class={button} aria-label="Turn sound off" data-player-sound>
+        <svg class="size-5" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+          <path class="player__when-sound" d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z" />
+          <path class="player__when-muted" d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm101.66-61.3a8,8,0,0,1-11.32,11.32L216,139.31l-18.34,18.35a8,8,0,0,1-11.32-11.32L204.69,128l-18.35-18.34a8,8,0,0,1,11.32-11.32L216,116.69l18.34-18.35a8,8,0,0,1,11.32,11.32L227.31,128Z" />
+        </svg>
+      </button>
+      <button type="button" class={button} aria-label="Full screen" data-player-full>
+        <svg class="size-5" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+          <path class="player__when-inline" d="M216,48V88a8,8,0,0,1-16,0V56H168a8,8,0,0,1,0-16h40A8,8,0,0,1,216,48ZM88,200H56V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H88a8,8,0,0,0,0-16Zm120-40a8,8,0,0,0-8,8v32H168a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,208,160ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,16,0V56H88a8,8,0,0,0,0-16Z" />
+          <path class="player__when-full" d="M152,96V48a8,8,0,0,1,16,0V88h40a8,8,0,0,1,0,16H160A8,8,0,0,1,152,96ZM96,152H48a8,8,0,0,0,0,16H88v40a8,8,0,0,0,16,0V160A8,8,0,0,0,96,152Zm112,0H160a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V168h40a8,8,0,0,0,0-16ZM96,40a8,8,0,0,0-8,8V88H48a8,8,0,0,0,0,16H96a8,8,0,0,0,8-8V48A8,8,0,0,0,96,40Z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  document.querySelectorAll<HTMLElement>("[data-player]").forEach((player) => {
+    const find = <T extends HTMLElement>(name: string) => player.querySelector<T>(`[data-player-${name}]`);
+    const video = find<HTMLVideoElement>("video");
+    const toggle = find<HTMLButtonElement>("toggle");
+    const sound = find<HTMLButtonElement>("sound");
+    const full = find<HTMLButtonElement>("full");
+    const close = find<HTMLButtonElement>("close");
+    const time = find("time");
+    const caption = find("caption");
+    if (!video || !toggle || !sound || !full || !close || !time || !caption) return;
+
+    const length = time.textContent?.split(" / ")[1] ?? "";
+
+    // The controls step away while the video plays and nothing moves.
+    let timer = 0;
+    const wake = () => {
+      delete player.dataset.idle;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!video.paused && !player.querySelector("button:focus-visible")) player.dataset.idle = "";
+      }, 2000);
+    };
+
+    const press = () => {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    };
+
+    const track = video.textTracks[0];
+    const drawCaption = () => {
+      const cue = video.muted ? (track?.activeCues?.[0] as VTTCue | undefined) : undefined;
+      caption.textContent = cue?.text.replace(/\s+/g, " ") ?? "";
+      caption.hidden = !cue;
+    };
+    track?.addEventListener("cuechange", drawCaption);
+
+    const drawState = () => {
+      player.toggleAttribute("data-paused", video.paused);
+      toggle.setAttribute("aria-label", video.paused ? "Play" : "Pause");
+      wake();
+    };
+    video.addEventListener("play", () => {
+      // Read here, never drawn by the browser. Not before, or the file loads with the page.
+      if (track) track.mode = "hidden";
+      drawState();
+    });
+    video.addEventListener("pause", drawState);
+    video.addEventListener("timeupdate", () => {
+      time.textContent = `${clock(video.currentTime)} / ${video.duration ? clock(video.duration) : length}`;
+    });
+    video.addEventListener("error", () => (time.textContent = "Couldn’t load"));
+    video.addEventListener("volumechange", () => {
+      player.toggleAttribute("data-muted", video.muted);
+      sound.setAttribute("aria-label", video.muted ? "Turn sound on" : "Turn sound off");
+      drawCaption();
+    });
+
+    // Full screen, or the whole window where the browser has no full screen for pages.
+    const isFilled = () => player.hasAttribute("popover");
+    const isFull = () => document.fullscreenElement === player || isFilled();
+    const drawFull = () => {
+      player.toggleAttribute("data-full", isFull());
+      full.setAttribute("aria-label", isFull() ? "Leave full screen" : "Full screen");
+      wake();
+    };
+    const fill = (on: boolean) => {
+      if (on) {
+        player.setAttribute("popover", "manual");
+        player.showPopover();
+      } else player.removeAttribute("popover");
+      document.documentElement.style.overflow = on ? "hidden" : "";
+      drawFull();
+    };
+    const leaveFull = async () => {
+      if (isFilled()) fill(false);
+      else if (document.fullscreenElement === player) await document.exitFullscreen().catch(() => {});
+    };
+    full.addEventListener("click", () => {
+      if (isFull()) leaveFull();
+      else if (document.fullscreenEnabled) player.requestFullscreen().catch(() => {});
+      else if ("showPopover" in player) fill(true);
+    });
+    document.addEventListener("fullscreenchange", drawFull);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isFilled()) fill(false);
+    });
+
+    const finish = async () => {
+      await leaveFull();
+      video.pause();
+      video.currentTime = 0;
+      clearTimeout(timer);
+      player.dispatchEvent(new Event("playerclose", { bubbles: true }));
+    };
+    close.addEventListener("click", finish);
+    video.addEventListener("ended", finish);
+
+    toggle.addEventListener("click", press);
+    sound.addEventListener("click", () => (video.muted = !video.muted));
+    // A tap also moves the "pointer", so remember what it found.
+    let wasIdle = false;
+    player.addEventListener("pointerdown", (event) => {
+      wasIdle = event.pointerType !== "mouse" && "idle" in player.dataset;
+      wake();
+    });
+    player.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "mouse") wake();
+    });
+    player.addEventListener("focusin", wake);
+    video.addEventListener("click", () => {
+      if (!wasIdle) press();
+    });
+    video.addEventListener("contextmenu", (event) => event.preventDefault());
+  });
+</script>
+
+<style>
+  .player__control {
+    transition:
+      opacity 0.3s,
+      visibility 0.3s,
+      background-color 0.15s;
+  }
+  .player[data-idle] {
+    cursor: none;
+  }
+  .player[data-idle] .player__control {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .player:not([data-paused]) .player__when-paused,
+  .player[data-paused] .player__when-playing,
+  .player:not([data-muted]) .player__when-muted,
+  .player[data-muted] .player__when-sound,
+  .player:not([data-full]) .player__when-full,
+  .player[data-full] .player__when-inline,
+  .player[data-full] .player__close {
+    display: none;
+  }
+  .player[data-full] {
+    background: #000;
+  }
+  .player[data-full] .player__video {
+    object-fit: contain;
+  }
+  .player[data-full] .player__foot {
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .player[popover] {
+    position: fixed;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+  }
+</style>
