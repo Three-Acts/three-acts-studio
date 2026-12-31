@@ -69,7 +69,7 @@ const introStyle = { "body-lg": "text-body-lg", body: "text-body", "body-sm": "t
   (layout === "stacked" || layout === "centered") && (
     <div class:list={["flex flex-col gap-6", layout === "centered" ? "items-center text-center" : "items-start", className]}>
       <div class:list={["flex w-full flex-col gap-1", layout === "centered" && "items-center"]}>
-        <Heading id={id} class:list={[titleStyle, layout === "centered" ? "max-w-[720px]" : "max-w-[640px]", "text-pretty text-fg", titleClass]}>
+        <Heading id={id} class:list={[titleStyle, layout === "centered" ? "max-w-[720px]" : "max-w-[640px]", "text-fg", titleClass]}>
           <TitleText title={title} />
         </Heading>
         {intro && <p class:list={[introStyle, "max-w-[480px] text-pretty text-fg-muted", introClass]}>{intro}</p>}
@@ -87,7 +87,7 @@ const introStyle = { "body-lg": "text-body-lg", body: "text-body", "body-sm": "t
   layout === "action-right" && (
     <div class:list={["flex flex-col gap-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6", className]}>
       <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <Heading id={id} class:list={[titleStyle, "max-w-[640px] text-pretty text-fg", titleClass]}>
+        <Heading id={id} class:list={[titleStyle, "max-w-[640px] text-fg", titleClass]}>
           <TitleText title={title} />
         </Heading>
         {intro && <p class:list={[introStyle, "max-w-[480px] text-pretty text-fg-muted", introClass]}>{intro}</p>}
@@ -110,7 +110,7 @@ const introStyle = { "body-lg": "text-body-lg", body: "text-body", "body-sm": "t
         className,
       ]}
     >
-      <Heading id={id} class:list={[titleStyle, "max-w-[640px] text-pretty text-fg lg:col-span-3", titleClass]}>
+      <Heading id={id} class:list={[titleStyle, "max-w-[640px] text-fg lg:col-span-3", titleClass]}>
         <TitleText title={title} />
       </Heading>
       {(intro || hasActions) && (

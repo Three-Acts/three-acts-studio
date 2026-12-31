@@ -20,12 +20,12 @@ const id = "service-band-title";
 
 <Section theme="dark" labelledby={id} containerClass="grid grid-cols-1 items-start gap-6 lg:grid-cols-5 lg:gap-x-(--grid-gutter)">
   <div class="flex min-w-0 flex-col gap-12 lg:col-span-2">
-    <SectionHeading id={id} title={band.title} intro={band.intro} titleClass="xl:text-wrap!" introClass="xl:text-wrap!" />
+    <SectionHeading id={id} title={band.title} intro={band.intro} introClass="xl:text-wrap!" />
     <ol class="flex flex-col gap-8">
       {
         band.steps.map((step) => (
           <li class="flex flex-col gap-1">
-            <h3 class="text-h6 max-xl:text-pretty text-fg">{step.title}</h3>
+            <h3 class="text-h6 text-fg">{step.title}</h3>
             <p class="text-body text-fg-muted">{step.body}</p>
           </li>
         ))

@@ -28,7 +28,7 @@ const { intro, sections, class: className } = Astro.props;
   {
     sections.map(({ heading, blocks }) => (
       <section class="flex flex-col gap-1">
-        <h2 class="text-h4 max-xl:text-balance">{heading}</h2>
+        <h2 class="text-h4">{heading}</h2>
         <div class="flex flex-col gap-6">
           {blocks.map((block) =>
             block.type === "paragraph" ? (

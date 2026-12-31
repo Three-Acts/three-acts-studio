@@ -4,7 +4,7 @@
  *
  * Titles always wrap naturally, with no forced line breaks. Below 1280 each
  * sentence is kept whole where it fits ("One studio. / For the whole story.",
- * not "One studio. For / the whole story.") and its lines are balanced.
+ * not "One studio. For / the whole story.") (global.css balances the lines).
  */
 interface Props {
   title: string;
@@ -14,4 +14,4 @@ const { title } = Astro.props;
 const sentences = title.split(/(?<=[.?!])\s+(?=\S)/);
 ---
 
-{sentences.map((sentence, i) => <>{i > 0 ? " " : ""}<span class="max-xl:inline-block max-xl:text-balance">{sentence}</span></>)}
+{sentences.map((sentence, i) => <>{i > 0 ? " " : ""}<span class="max-xl:inline-block">{sentence}</span></>)}

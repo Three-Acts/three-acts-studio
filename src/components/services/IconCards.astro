@@ -44,7 +44,7 @@ const icons: Record<IconName, ImageMetadata> = {
 ---
 
 <Section labelledby={id}>
-  <SectionHeading id={id} layout="centered" title={iconCards.title} intro={iconCards.intro} titleClass="xl:text-wrap!" introClass="xl:text-wrap!" />
+  <SectionHeading id={id} layout="centered" title={iconCards.title} intro={iconCards.intro} introClass="xl:text-wrap!" />
   <div class="grid grid-cols-1 gap-2 pt-12 lg:grid-cols-3">
     {
       iconCards.cards.map((card) => (
@@ -52,7 +52,7 @@ const icons: Record<IconName, ImageMetadata> = {
           <div class="pb-3">
             <img src={icons[card.icon].src} alt="" width="24" height="24" class="size-6" />
           </div>
-          <h3 class="text-h6 max-xl:text-pretty text-fg">{card.title}</h3>
+          <h3 class="text-h6 text-fg">{card.title}</h3>
           <p class="max-w-[480px] text-body-sm max-xl:text-pretty text-fg-muted">{card.body}</p>
         </article>
       ))

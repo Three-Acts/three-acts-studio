@@ -451,6 +451,17 @@
        strips scroll inside their own viewport; clip keeps position: sticky working. */
     overflow-x: clip;
   }
+  /* No heading ends on a single word, without forced breaks: even lines below
+     1280, and from 1280 the natural wrap Figma draws, minus lone last words. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    @media (width >= 80rem) {
+      text-wrap: pretty;
+    }
+  }
   ::selection {
     background: color-mix(in srgb, var(--accent-default) 22%, transparent);
   }
