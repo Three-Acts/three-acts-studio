@@ -1,0 +1,293 @@
+---
+/**
+ * Figma "Card/Proof tile" (56:64), Type = Audio: a client's voice message.
+ * Use it through ProofTile (type="audio"), not on its own.
+ *
+ * #3b4a3f under a blurred photo (layer blur 30, i.e. CSS blur 15; monotone
+ * noise black 14 %), bleeding 40 / 24 / 40 / 40 past the card; the "slate"
+ * gradients top and bottom; two masked Geist Mono digit textures. On top,
+ * spread top to bottom:
+ *
+ * Who          name (Label) over role (Body-sm), 4 apart.
+ * Voice pulse  Button/Media (white, 80) inside three rings (104, 128, 152).
+ *              While playing, each ring grows with the loudness of the voice.
+ *              The loudness is measured beforehand and stored in the data, so
+ *              it needs no Web Audio and no cross-origin access to the file.
+ *              With reduced motion the rings stay still.
+ * Foot         the caption being spoken, then play / pause, the waveform
+ *              (44 bars, 45 % until played; drag or use the arrow keys to
+ *              seek) and the time.
+ *
+ * The file is not downloaded until someone presses play.
+ */
+import { Image } from "astro:assets";
+import type { ProofVoice } from "../../data/proof";
+import photo from "../../assets/home/proof-video-photo.png";
+import maskLarge from "../../assets/home/proof-digit-mask-lg.svg";
+import maskSmall from "../../assets/home/proof-digit-mask-sm.svg";
+
+type Props = ProofVoice & { class?: string };
+const { name, role, src, duration, captions, bars, levels, class: className } = Astro.props;
+
+const digitsLarge = [
+  "1 1 1 1 1 1 1 1 1 1 1 1",
+  "1 1 1 1 1 1 1 1 1 1 1 1",
+  "1 1 1 1 1 1 1 1 1 1 1 1",
+  "1 1 0 1 1 1 1 1 1 1 1 1",
+  "1 1 0 0 1 1 1 1 0 0 1 1",
+  "0 0 0 1 0 0 0 0 0 1 1 0",
+];
+const digitsSmall = digitsLarge.slice(1);
+
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const total = clock(Math.round(duration));
+---
+
+<div
+  class:list={["voice relative flex min-w-0 flex-col justify-between overflow-clip rounded-md p-6", className]}
+  data-voice
+  data-levels={levels}
+  data-captions={JSON.stringify(captions)}
+>
+  <Image src={photo} alt="" widths={[480, 960]} sizes="480px" format="webp" quality={80} loading="lazy" decoding="async" class="voice__photo" />
+  <span class="voice__grain" aria-hidden="true"></span>
+  <span class="voice__slate voice__slate--top" aria-hidden="true"></span>
+  <span class="voice__slate voice__slate--bottom" aria-hidden="true"></span>
+  <span class="voice__digits voice__digits--large" aria-hidden="true" style={`mask-image: url(${maskLarge.src})`}>
+    {digitsLarge.map((line) => <span>{line}</span>)}
+  </span>
+  <span class="voice__digits voice__digits--small" aria-hidden="true" style={`mask-image: url(${maskSmall.src})`}>
+    {digitsSmall.map((line) => <span>{line}</span>)}
+  </span>
+
+  <p class="relative flex flex-col gap-1">
+    <span class="text-label text-fg">{name}</span>
+    <span class="text-body-sm text-pretty text-fg-muted">{role}</span>
+  </p>
+
+  <div class="absolute top-1/2 left-1/2 size-38 -translate-1/2">
+    <span class="voice__ring inset-0 opacity-7" aria-hidden="true" data-voice-ring="0.5"></span>
+    <span class="voice__ring inset-3 opacity-10" aria-hidden="true" data-voice-ring="0.36"></span>
+    <span class="voice__ring inset-6 opacity-14" aria-hidden="true" data-voice-ring="0.22"></span>
+    <button
+      type="button"
+      class="absolute inset-9 flex cursor-pointer items-center justify-center rounded-full border border-white/30 bg-white/24 text-white backdrop-blur-xl transition-colors hover:bg-white/32 active:bg-white/40"
+      aria-label={`Play voice testimonial from ${name}`}
+      data-voice-play
+    >
+      <svg class="size-7.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path data-voice-icon="play" d="M4.5 2.6v10.8a.5.5 0 0 0 .76.43l8.8-5.4a.5.5 0 0 0 0-.86l-8.8-5.4a.5.5 0 0 0-.76.43Z" />
+        <path data-voice-icon="pause" class="hidden" d="M4 2.5h2.75v11H4zM9.25 2.5H12v11H9.25z" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="relative flex flex-col gap-4">
+    <p class="text-body text-pretty text-fg" hidden data-voice-caption></p>
+    <div class="flex items-center gap-3">
+      <button type="button" class="-m-3 cursor-pointer p-3 text-fg" tabindex="-1" aria-hidden="true" data-voice-play>
+        <svg class="size-4" viewBox="0 0 16 16" fill="currentColor">
+          <path data-voice-icon="play" d="M4.5 2.6v10.8a.5.5 0 0 0 .76.43l8.8-5.4a.5.5 0 0 0 0-.86l-8.8-5.4a.5.5 0 0 0-.76.43Z" />
+          <path data-voice-icon="pause" class="hidden" d="M4 2.5h2.75v11H4zM9.25 2.5H12v11H9.25z" />
+        </svg>
+      </button>
+      <div class="voice__wave relative flex h-7 min-w-0 flex-1 items-center justify-between rounded-xs">
+        {bars.map((height) => <span class="w-0.5 rounded-[1px] bg-fg opacity-45" style={`height: ${height}px`} data-voice-bar />)}
+        <input
+          type="range"
+          class="voice__seek absolute inset-0 m-0 size-full cursor-pointer opacity-0"
+          min="0"
+          max={duration}
+          step="0.1"
+          value="0"
+          aria-label="Position in the recording"
+          aria-valuetext={`0:00 of ${total}`}
+          data-voice-seek
+        />
+      </div>
+      <span class="text-body-sm whitespace-nowrap text-fg tabular-nums" data-voice-time>{`0:00 / ${total}`}</span>
+    </div>
+  </div>
+  <audio src={src} preload="none" data-voice-audio></audio>
+</div>
+
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  document.querySelectorAll<HTMLElement>("[data-voice]").forEach((card) => {
+    const audio = card.querySelector<HTMLAudioElement>("[data-voice-audio]");
+    const seek = card.querySelector<HTMLInputElement>("[data-voice-seek]");
+    const time = card.querySelector<HTMLElement>("[data-voice-time]");
+    const caption = card.querySelector<HTMLElement>("[data-voice-caption]");
+    if (!audio || !seek || !time || !caption) return;
+
+    const buttons = card.querySelectorAll<HTMLButtonElement>("[data-voice-play]");
+    const icons = card.querySelectorAll<SVGPathElement>("[data-voice-icon]");
+    const bars = card.querySelectorAll<HTMLElement>("[data-voice-bar]");
+    const rings = card.querySelectorAll<HTMLElement>("[data-voice-ring]");
+    const playLabel = buttons[0].getAttribute("aria-label") ?? "Play";
+    const duration = Number(seek.max);
+    const total = clock(Math.round(duration));
+    const levels = [...(card.dataset.levels ?? "")].map((digit) => parseInt(digit, 36) / 35);
+    const cues: { start: number; end: number; text: string }[] = JSON.parse(card.dataset.captions ?? "[]");
+
+    let loudness = 0;
+    let frame = 0;
+    /** Where the listener put the slider before the file had loaded. */
+    let startAt = 0;
+
+    const draw = () => {
+      const now = Math.min(audio.readyState ? audio.currentTime : startAt, duration);
+      seek.value = String(now);
+      seek.setAttribute("aria-valuetext", `${clock(now)} of ${total}`);
+      time.textContent = audio.error ? "Couldn’t load" : `${clock(now)} / ${total}`;
+      bars.forEach((bar, i) => (bar.style.opacity = i / bars.length < now / duration ? "1" : ""));
+      const cue = audio.paused ? undefined : cues.find(({ start, end }) => now >= start && now < end);
+      caption.textContent = cue?.text ?? "";
+      caption.hidden = !cue;
+
+      const target = audio.paused || still.matches ? 0 : (levels[Math.floor(now * 20)] ?? 0);
+      // Fast up, slower down, so the rings follow syllables without flicker.
+      loudness += (target - loudness) * (target > loudness ? 0.45 : 0.14);
+      if (loudness < 0.005) loudness = 0;
+      rings.forEach((ring) => (ring.style.scale = String(1 + loudness * Number(ring.dataset.voiceRing))));
+      frame = audio.paused && !loudness ? 0 : requestAnimationFrame(draw);
+    };
+    const redraw = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    const setPlaying = (playing: boolean) => {
+      icons.forEach((icon) => icon.classList.toggle("hidden", (icon.dataset.voiceIcon === "pause") !== playing));
+      buttons[0].setAttribute("aria-label", playing ? "Pause voice testimonial" : playLabel);
+      redraw();
+    };
+
+    buttons.forEach((button) =>
+      button.addEventListener("click", () => {
+        if (!audio.paused) return audio.pause();
+        // After a failed download, ask for the file again.
+        if (audio.error) audio.load();
+        audio.play().catch(() => setPlaying(false));
+      }),
+    );
+    // The slider's own step is fine, for dragging; the arrow keys move 5 seconds.
+    seek.addEventListener("keydown", (event) => {
+      const by = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[event.key];
+      if (!by || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      seek.value = String(Number(seek.value) + by);
+      seek.dispatchEvent(new Event("input"));
+    });
+    seek.addEventListener("input", () => {
+      if (audio.readyState) audio.currentTime = Number(seek.value);
+      else startAt = Number(seek.value);
+      redraw();
+    });
+    audio.addEventListener("loadedmetadata", () => {
+      if (startAt) audio.currentTime = startAt;
+      startAt = 0;
+    });
+    audio.addEventListener("play", () => setPlaying(true));
+    audio.addEventListener("pause", () => setPlaying(false));
+    audio.addEventListener("error", () => setPlaying(false));
+    audio.addEventListener("ended", () => {
+      audio.currentTime = 0;
+      setPlaying(false);
+    });
+
+    // One voice at a time: this and the showreel stop each other.
+    document.addEventListener(
+      "play",
+      ({ target }) => {
+        if (!(target instanceof HTMLMediaElement) || target.muted) return;
+        if (target !== audio) audio.pause();
+        else document.querySelectorAll<HTMLMediaElement>("video, audio").forEach((other) => {
+          if (other !== audio && !other.muted) other.pause();
+        });
+      },
+      true,
+    );
+  });
+</script>
+
+<style>
+  .voice {
+    background: #3b4a3f; /* raw fill on the Figma tile */
+  }
+  .voice__photo {
+    position: absolute;
+    top: -40px;
+    left: -40px;
+    width: calc(100% + 64px);
+    max-width: none;
+    height: calc(100% + 80px);
+    object-fit: cover;
+    /* Figma layer blur 30 = a Gaussian of σ 15 (Figma's blur value is twice the CSS radius). */
+    filter: blur(15px);
+  }
+  /* Monotone noise on the photo (black, 14 %, density 0.5): the Showreel grain
+     scaled to 14 %. */
+  .voice__grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.28' intercept='-0.14'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  }
+  .voice__slate {
+    position: absolute;
+    left: 0;
+    right: 0;
+  }
+  .voice__slate--top {
+    top: 0;
+    height: 200px;
+    background: linear-gradient(#15181db8, #15181d73 50%, #15181d00);
+  }
+  .voice__slate--bottom {
+    bottom: 0;
+    height: 140px;
+    background: linear-gradient(#15181d00, #15181d80);
+  }
+  .voice__digits {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    width: 152px;
+    color: #ffffff99;
+    font: 400 11px / 1.5 var(--font-mono);
+    white-space: nowrap;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+  .voice__digits--large {
+    left: 40px;
+    /* 430 on the 688 tall card; measured from the middle so the shorter phone card keeps it between the rings and the waveform. */
+    top: calc(50% + 86px);
+    height: 102px;
+  }
+  .voice__digits--small {
+    left: 214px;
+    top: 150px;
+    height: 85px;
+  }
+  /* The tile spans the grid between phone and desktop: move the digits clear of the rings. */
+  @media (width >= 48rem) and (width < 80rem) {
+    .voice__digits--small {
+      left: calc(50% + 100px);
+    }
+  }
+  .voice__ring {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+  }
+  /* The invisible slider over the waveform shows its focus on the waveform. */
+  .voice__seek:focus-visible {
+    outline: none;
+  }
+  .voice__wave:has(.voice__seek:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+  }
+</style>
