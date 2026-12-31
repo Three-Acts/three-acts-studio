@@ -10,6 +10,8 @@
  * an 8-wide bullet cell, one line tall, holding a 6px accent dot, then 16 to
  * the text.
  *
+ * `[words](https://…)` in a paragraph becomes an inline link.
+ *
  * The caller owns the surrounding section and its block padding.
  */
 type Block = { type: "paragraph"; text: string } | { type: "list"; items: readonly string[] };
@@ -21,6 +23,13 @@ interface Props {
 }
 
 const { intro, sections, class: className } = Astro.props;
+
+/** Splits a paragraph into plain text and links. */
+const inline = (text: string) =>
+  text.split(/(\[[^\]]+\]\(https:[^)]+\))/).map((part) => {
+    const link = part.match(/^\[([^\]]+)\]\((https:[^)]+)\)$/);
+    return link ? { text: link[1], href: link[2] } : { text: part };
+  });
 ---
 
 <div class:list={["mx-auto flex max-w-(--container-text) flex-col gap-12 text-body text-fg", className]}>
@@ -32,7 +41,7 @@ const { intro, sections, class: className } = Astro.props;
         <div class="flex flex-col gap-6">
           {blocks.map((block) =>
             block.type === "paragraph" ? (
-              <p class="text-pretty">{block.text}</p>
+              <p class="text-pretty">{inline(block.text).map(({ text, href }) => (href ? <a href={href} class="link-inline">{text}</a> : text))}</p>
             ) : (
               <ul role="list" class="flex flex-col gap-4">
                 {block.items.map((item) => (
