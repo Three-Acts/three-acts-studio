@@ -104,12 +104,28 @@ export const aboutFaqs: Faq[] = [
   },
 ];
 
-/** Services › "Before we begin." */
+/** Services › "Common pricing questions", under the price table. All closed at first. */
 export const servicesFaqs: Faq[] = [
-  entries.projectTypes,
-  entries.costAndTimeline,
-  entries.someoneElsesSite,
-  entries.searchAndAi,
+  {
+    q: "Why do your prices say “from”?",
+    a: "Because no two projects are the same size. The starting price covers a small project, and the table above shows what raises it for each service. Once we’ve agreed the scope, you get one fixed quote.",
+  },
+  {
+    q: "What’s included in the price of a new website?",
+    a: "Pages your team can edit, working previews as we build, help with the words and images, testing before launch, basic search setup and training for your team. That’s part of every new website, whatever its size.",
+  },
+  {
+    q: "Can the price change after we’ve agreed it?",
+    a: "Only if the scope changes. If you’d like to add something along the way, we agree it with you in writing first, so nothing turns up on the bill that you didn’t expect.",
+  },
+  {
+    q: "What if a full rebuild is more than we need?",
+    a: "Then we’ll tell you. Sometimes the fix is one page or one form, and that’s a better use of your money than starting again. Larger sites and stores can also launch in phases, most important part first.",
+  },
+  {
+    q: "Do we have to pay for care after launch?",
+    a: "No, Site Care is optional. We hand over with training and notes, so your team can make everyday updates without us. If you’d like us to stay on, care starts from R2,500 a month, excluding VAT.",
+  },
 ];
 
 /** Contact › "Before you get in touch" (Figma 806:32024: three items, first open). */

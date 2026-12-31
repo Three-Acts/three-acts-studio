@@ -3,7 +3,10 @@
  * Figma "Services — /services" (433:1397): a Hug hero surface with the page
  * heading (Intro right: H2 on the left, Body intro bottom-aligned on the
  * right), then "Services list": four Section/Service Rows 8 apart, list shown,
- * in the site's service order, and the price table. The footer's CTA band closes the page.
+ * in the site's service order, the price table, and the pricing FAQ. The
+ * footer's CTA band closes the page.
+ *
+ * JSON-LD: FAQPage for this page's questions, which appear nowhere else.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
@@ -11,15 +14,28 @@ import Footer from "../../components/site/Footer.astro";
 import HeroSurface from "../../components/ui/HeroSurface.astro";
 import Section from "../../components/ui/Section.astro";
 import SectionHeading from "../../components/ui/SectionHeading.astro";
+import FaqGroup from "../../components/ui/FaqGroup.astro";
 import ServiceArt from "../../components/ui/ServiceArt.astro";
 import ServiceRow from "../../components/ui/ServiceRow.astro";
 import ServicePrices from "../../components/services/ServicePrices.astro";
+import { servicesFaqs } from "../../data/faq";
 import { services } from "../../data/services";
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: servicesFaqs.map(({ q, a }) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+};
 ---
 
 <BaseLayout
   title="Web design, development and care"
   description="Website design and development, platform migrations, ongoing site care and search visibility, each starting with a fixed quote."
+  schema={[faqSchema]}
 >
   <Header />
   <main id="main">
@@ -47,6 +63,10 @@ import { services } from "../../data/services";
     </Section>
 
     <ServicePrices />
+
+    <Section id="faq" labelledby="faq-title">
+      <FaqGroup id="faq-title" title="Common pricing questions" items={servicesFaqs} />
+    </Section>
   </main>
   <Footer />
 </BaseLayout>
