@@ -56,6 +56,19 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
       document.head.append(script);
     }
 
+    /** Google Analytics' own cookies (_ga, _ga_<id>), set on this host or its parent domain. */
+    function clearAnalyticsCookies() {
+      const host = location.hostname;
+      const domains = ["", host, host.split(".").slice(-2).join(".")];
+      for (const cookie of document.cookie.split("; ")) {
+        const name = cookie.split("=")[0];
+        if (!/^_ga(_|$)/.test(name)) continue;
+        for (const domain of domains) {
+          document.cookie = `${name}=; Max-Age=0; path=/${domain && `; domain=${domain}`}`;
+        }
+      }
+    }
+
     function expand(open: boolean) {
       if (options) options.hidden = !open;
       toggles.forEach((toggle) => toggle.setAttribute("aria-expanded", String(open)));
@@ -83,6 +96,7 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
     });
     expand(saved !== "granted" && saved !== "denied");
     if (saved === "granted") activate();
+    if (saved === "denied") clearAnalyticsCookies();
 
     settings.querySelectorAll<HTMLButtonElement>("[data-analytics-choice]").forEach((button) => {
       button.addEventListener("click", (event) => {
@@ -92,6 +106,7 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
         else if (document.documentElement.dataset.analyticsConsent === "granted") {
           document.documentElement.dataset.analyticsConsent = "denied";
           gtag("consent", "update", { analytics_storage: "denied" });
+          clearAnalyticsCookies();
           try { if (localStorage.getItem(key) === "denied") location.reload(); } catch { /* consent remains denied */ }
         }
         expand(false);
