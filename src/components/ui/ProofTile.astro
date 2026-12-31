@@ -10,10 +10,11 @@
  *         and the name (Label) over the role (Body-sm, text/secondary), 12
  *         apart. Fills its row (min 420 in the Home bento).
  * result  the figure in H1 with the detail (Body-sm, text/secondary) 12 below
- *         it. The Home tile is 260 tall, with an optional Label
- *         link at the bottom; `compact` (case studies) is 160 tall, no link.
+ *         it. The Home tile is 260 tall, with an optional
+ *         secondary button at the bottom; `compact` (case studies) is 160 tall, no link.
  */
 import ArrowOut from "./ArrowOut.astro";
+import Button from "./Button.astro";
 import { Image } from "astro:assets";
 import type { ProofQuote, ProofResult } from "../../data/proof";
 
@@ -58,10 +59,10 @@ const tile = "flex min-w-0 flex-col justify-between gap-6 rounded-md bg-surface-
         <p class="text-body-sm text-pretty text-fg-muted">{props.body}</p>
       </div>
       {props.href && (
-        <a href={props.href} class="inline-flex min-h-11 items-center gap-1.5 self-start text-label text-fg">
+        <Button href={props.href} variant="secondary" class="self-start">
           See what we built
           <ArrowOut />
-        </a>
+        </Button>
       )}
     </div>
   )

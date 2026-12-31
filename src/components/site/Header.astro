@@ -3,7 +3,7 @@
  * Figma "Navigation/Header" (29:43).
  * Desktop (≥ 768): full width, Bar 48 tall with container/padding-inline/sm
  * (24 at 1440) and 4 px block padding. Logo 79.5×24; Work · Services · About ·
- * Blog as Link/Text (Label, 44 px targets, 24 gaps) and a primary Button/Standard.
+ * Blog as secondary Button/Standard, then a primary one, 12 apart.
  * Mobile: logo 66.6×20, the primary button and a 40×40 menu toggle (8 gap).
  * Menu=Open (917:1549): a full-height sheet. Its bar holds the logo and the
  * close toggle at its two ends (hairline under it); H3 link rows with hairlines; then
@@ -34,18 +34,14 @@ const ariaCurrent = (href: string) =>
     <a href="/" class="-m-1 flex shrink-0 items-center rounded-sm p-1" aria-label={`${site.name}, home`}>
       <img src="/brand/logo.svg" alt="" width="80" height="24" class="h-5 w-auto md:h-6" />
     </a>
-    <nav aria-label="Primary" class="flex items-center gap-2 md:gap-6">
-      <ul class="hidden items-center gap-6 md:flex">
+    <nav aria-label="Primary" class="flex items-center gap-2 md:gap-3">
+      <ul class="hidden items-center gap-3 md:flex">
         {
           nav.map((item) => (
             <li>
-              <a
-                href={item.href}
-                class="inline-flex min-h-11 items-center py-1 text-label text-fg"
-                aria-current={ariaCurrent(item.href)}
-              >
+              <Button href={item.href} variant="secondary" aria-current={ariaCurrent(item.href)}>
                 {item.label}
-              </a>
+              </Button>
             </li>
           ))
         }
