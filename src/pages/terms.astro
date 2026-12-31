@@ -3,17 +3,45 @@ import PolicyLayout from "../components/legal/PolicyLayout.astro";
 import PolicySection from "../components/legal/PolicySection.astro";
 import { site } from "../data/site";
 ---
-<PolicyLayout title="Terms of use" intro="These terms cover browsing threeacts.dev and contacting Three Acts through the site. They are not a client project agreement.">
+<PolicyLayout title="Terms of use" intro="These terms cover using threeacts.dev and contacting us through it. Client projects have their own agreement.">
+  <PolicySection id="about-these-terms" title="About these terms">
+    <p>Three Acts is a web design and development studio based in South Africa. In these terms, “we” and “us” mean Three Acts, and “the site” means threeacts.dev.</p>
+    <p>By using the site you accept these terms. If you don’t agree with them, please don’t use the site.</p>
+  </PolicySection>
   <PolicySection id="enquiries-and-agreements" title="Enquiries and project agreements">
-    <p>This site describes our services and lets you contact us. Sending an enquiry does not place an order, accept a quote or start work. If we work together, the scope, fees, timeline and project terms are agreed separately.</p>
+    <p>Sending an enquiry does not place an order, accept a quote or start work. A call time you choose on the site is a request until we confirm it by email.</p>
+    <p>If we work together, we agree the scope, fee, timeline and ownership of the work separately, before it begins. If that agreement and these terms differ, the agreement applies.</p>
+  </PolicySection>
+  <PolicySection id="prices-and-timelines" title="Prices and timelines">
+    <p>Prices on the site are starting prices in South African rand, excluding VAT. Timelines are typical, not promised. Both can change, and neither is an offer. The price that counts is the one in your quote.</p>
   </PolicySection>
   <PolicySection id="using-the-site" title="Using the site">
-    <p>Please use the site lawfully. Don’t interfere with its operation, send spam or share information you aren’t authorised to send. Our <a href="/privacy">Privacy notice</a> explains what happens when you contact us.</p>
+    <p>You’re welcome to browse the site, share it and link to it. Please don’t:</p>
+    <ul role="list">
+      <li>break the law or anyone’s rights while using it</li>
+      <li>try to damage it, overload it or get into parts that aren’t public</li>
+      <li>send spam, harmful code or false details through the forms</li>
+      <li>send information you don’t have permission to share.</li>
+    </ul>
+    <p>Our <a href="/privacy">Privacy notice</a> explains what happens to what you send, and <a href="/cookies">Cookies &amp; analytics</a> covers what the site stores in your browser.</p>
   </PolicySection>
-  <PolicySection id="content-and-links" title="Site content and links">
-    <p>Portfolio visuals, client names, trademarks and other material may belong to Three Acts, clients or their respective owners. Ask the relevant owner before reusing material unless the law or its licence permits that use. External sites have their own terms and privacy practices.</p>
+  <PolicySection id="content-and-ownership" title="Content and ownership">
+    <p>The site’s design, writing, illustrations and code belong to Three Acts, unless we say otherwise. You can quote a short passage if you credit us and link to the page. Ask us before copying more than that.</p>
+    <p>Client names, logos, products and artwork belong to the clients or their owners. We show them as examples of our work, and you need the owner’s permission to use them.</p>
+  </PolicySection>
+  <PolicySection id="case-studies-and-articles" title="Case studies and articles">
+    <p>Case studies describe what happened on one project. They don’t promise the same result on another, and we can’t guarantee search rankings or appearances in AI answers.</p>
+    <p>Articles are general information. Get advice about your own situation before you act on them.</p>
+  </PolicySection>
+  <PolicySection id="our-responsibility" title="Our responsibility">
+    <p>We try to keep the site accurate and working, but we can’t promise it will always be available, up to date or free of errors. Links to other sites are there to help, and those sites have their own terms and privacy practices.</p>
+    <p>As far as the law allows, we aren’t responsible for losses that come from using the site or relying on what it says. Nothing in these terms limits a right or responsibility that the law doesn’t allow us to limit.</p>
+  </PolicySection>
+  <PolicySection id="changes-and-law" title="Changes and governing law">
+    <p>We may update these terms as the site and our services change. The version on this page is the one that applies. Last updated 31 December 2026.</p>
+    <p>South African law applies to these terms. If you live in another country, you keep any consumer rights its law gives you.</p>
   </PolicySection>
   <PolicySection id="questions" title="Questions">
-    <p>Nothing here limits rights that cannot be limited by law. If you have a question about these terms, email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    <p>If you have a question about these terms, or want to use something from the site, email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
   </PolicySection>
 </PolicyLayout>

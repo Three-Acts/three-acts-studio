@@ -3,13 +3,32 @@ import PolicyLayout from "../components/legal/PolicyLayout.astro";
 import PolicySection from "../components/legal/PolicySection.astro";
 import { site } from "../data/site";
 ---
-<PolicyLayout title="Accessibility" intro="We want threeacts.dev to be usable with a keyboard, assistive technology and different screen sizes.">
-  <PolicySection id="our-approach" title="Our approach">
-    <p>We use <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2 Level AA</a> as a design target. The site has not had a full conformance assessment, so this is not a claim that every page meets that standard.</p>
-    <p>The site includes a skip link, labelled enquiry fields and FAQ answers that can be opened with a keyboard. The FAQ works without JavaScript. These notes cover the Three Acts site, not external sites linked from it.</p>
+<PolicyLayout title="Accessibility" intro="Everyone should be able to read threeacts.dev, find what they need and get in touch.">
+  <PolicySection id="our-standard" title="The standard we work to">
+    <p>We design and build this site to the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a>, Level AA. WCAG is the international standard for making websites work for people with disabilities. It has three levels, and AA is the middle one.</p>
+    <p>In December 2026 we checked the main pages with an automated testing tool, at desktop and phone widths, and with a keyboard. The site has not had an independent audit, so we don’t claim that every page meets every requirement.</p>
+  </PolicySection>
+  <PolicySection id="on-this-site" title="What that means on this site">
+    <ul role="list">
+      <li><strong>Keyboard.</strong> You can use every link, menu, button and form without a mouse. The item you’re on has a visible outline, and each page starts with a link that skips to the content.</li>
+      <li><strong>Zoom and small screens.</strong> Pages rearrange to fit a phone or a browser zoomed to 400%. Only the comparison table on the Contact page scrolls sideways.</li>
+      <li><strong>Screen readers.</strong> Pages have a clear heading order, form fields have labels, and pictures that carry information have descriptions.</li>
+      <li><strong>Colour.</strong> Page text and its background have a contrast of at least 4.5 to 1, or 3 to 1 for large text.</li>
+      <li><strong>Movement.</strong> If your device is set to reduce motion, moving pictures stay still and pages scroll normally.</li>
+      <li><strong>Video.</strong> The showreel plays only when you start it, and has captions.</li>
+    </ul>
+  </PolicySection>
+  <PolicySection id="known-limits" title="Known limits">
+    <ul role="list">
+      <li>Some pictures move by themselves, such as the strip of recent work on the Home page, and have no pause button. Your device’s reduce motion setting stops them.</li>
+      <li>Some illustrations include small, pale text. It is part of the picture, and you don’t need it to understand the page.</li>
+      <li>The showreel has no audio description.</li>
+      <li>These notes cover threeacts.dev. Sites we link to, including our clients’ sites, are separate.</li>
+    </ul>
   </PolicySection>
   <PolicySection id="tell-us" title="Tell us if something gets in the way">
-    <p>Email <a href={`mailto:${site.email}`}>{site.email}</a> with the page you were on and what you were trying to do. Information about your browser or assistive technology can help, but is optional.</p>
-    <p>If the project form is difficult to use, send your enquiry to the same email address. You can also ask for information in another format.</p>
+    <p>Email <a href={`mailto:${site.email}`}>{site.email}</a> with the page you were on and what you were trying to do. Your browser and any assistive technology you use are helpful to know, but optional. We’ll reply within two working days.</p>
+    <p>If a form is difficult to use, send your enquiry to the same address. You can also ask for anything on this site in another format.</p>
+    <p>Last updated 31 December 2026.</p>
   </PolicySection>
 </PolicyLayout>
