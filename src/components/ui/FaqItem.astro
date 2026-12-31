@@ -14,16 +14,15 @@
 interface Props {
   question: string;
   answer: string;
-  open?: boolean;
   class?: string;
 }
 
-const { question, answer, open = false, class: className } = Astro.props;
+const { question, answer, class: className } = Astro.props;
 // Keep numeric ranges ("3–6 weeks") on one line without touching the copy itself.
 const answerParts = answer.split(/(\d+–\d+)/);
 ---
 
-<details class:list={["faq-item group border-t border-line", className]} open={open}>
+<details class:list={["faq-item group border-t border-line", className]}>
   <summary
     class="group/row flex cursor-pointer list-none items-center gap-6 py-6 text-h6 text-fg transition-[color,padding] duration-200 ease-out select-none group-open:pb-1 hover:text-accent focus-visible:outline-hidden focus-visible:shadow-focus motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
   >
