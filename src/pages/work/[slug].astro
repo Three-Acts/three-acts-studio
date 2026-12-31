@@ -3,11 +3,11 @@
  * Figma case studies (Design page): Designing Minds, Richard James, Preflight
  * and LumaCast share one layout. Every section is white with 64 below it.
  *
- * Hero          96 top. H1, Body intro (480 wide), then 48 to the 2/1 cover.
- * The brief     H4 and Body-sm text; the project's button at the right edge.
+ * Hero          96 top. H2, Body intro (480 wide), then 48 to the 2/1 cover.
+ * The brief     H5 and Body-sm text; the project's button at the right edge.
  * What we built captioned groups 64 apart. In a group the images sit 8 apart (a
  *               9/10 pair, a 16/9 full or both), with a Body-sm caption 8 below.
- * Outcome       H4 and Body-sm text, then 24 to three result tiles 8 apart, or
+ * Outcome       H5 and Body-sm text, then 24 to three result tiles 8 apart, or
  *               the client's quote (two columns) beside two stacked results.
  * More          two other projects, 3/2 covers 8 apart.
  *
@@ -54,7 +54,7 @@ const caption = "max-w-[480px] text-body-sm text-pretty text-fg-muted";
   <Header />
   <main id="main">
     <Section pad="top" labelledby="case-title" class="pb-(--section-normal)">
-      <SectionHeading id="case-title" level={1} size="h1" introSize="body" title={study.title} intro={study.summary} />
+      <SectionHeading id="case-title" level={1} size="h2" introSize="body" title={study.title} intro={study.summary} />
       <Artwork
         ratio="2/1"
         image={study.cover.image}
@@ -68,7 +68,7 @@ const caption = "max-w-[480px] text-body-sm text-pretty text-fg-muted";
 
     <Section pad="none" labelledby="case-brief" class="pb-(--section-normal)">
       <div class="flex flex-col items-start gap-6 sm:flex-row sm:justify-between">
-        <SectionHeading id="case-brief" size="h4" title="The brief" intro={study.brief} />
+        <SectionHeading id="case-brief" size="h5" title="The brief" intro={study.brief} />
         {study.link && <Button href={study.link.href}>{study.link.label}<ArrowOut /></Button>}
       </div>
     </Section>
@@ -86,7 +86,7 @@ const caption = "max-w-[480px] text-body-sm text-pretty text-fg-muted";
     </Section>
 
     <Section pad="none" labelledby="case-outcome" class="pb-(--section-normal)">
-      <SectionHeading id="case-outcome" size="h4" title={outcome.title} intro={outcome.body} />
+      <SectionHeading id="case-outcome" size="h5" title={outcome.title} intro={outcome.body} />
       <div class="grid grid-cols-1 gap-2 pt-6 md:grid-cols-3">
         {outcome.quote && <ProofTile type="quote" {...outcome.quote} class="max-md:min-h-[420px] md:col-span-2 md:row-span-2" />}
         {outcome.results.map((result) => <ProofTile type="result" size="compact" {...result} class={outcome.quote && "min-h-40"} />)}
@@ -94,7 +94,7 @@ const caption = "max-w-[480px] text-body-sm text-pretty text-fg-muted";
     </Section>
 
     <Section pad="none" labelledby="case-more" class="pb-16">
-      <SectionHeading id="case-more" size="h4" title="More of our work" />
+      <SectionHeading id="case-more" size="h5" title="More of our work" />
       <ul class="grid grid-cols-1 gap-x-2 gap-y-6 pt-6 sm:grid-cols-2">
         {
           more.map((project) => (

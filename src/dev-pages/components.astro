@@ -199,7 +199,7 @@ const label = "text-mono text-fg-muted";
       <span id="faq-groups-title" class={label}>FAQ page groups · H4 headings · none open</span>
       {
         faqGroups.map((group, i) => (
-          <FaqGroup as="section" size="h4" id={`faq-group-${i}`} title={group.title} items={group.items} />
+          <FaqGroup as="section" size="h5" id={`faq-group-${i}`} title={group.title} items={group.items} />
         ))
       }
     </Section>
@@ -208,7 +208,7 @@ const label = "text-mono text-fg-muted";
       <CtaPanel
         id="cta-home"
         variant="footer"
-        title={"Got an idea?\nLet’s make it real."}
+        title={"Got an idea? Let’s make it real."}
         lead="Tell us what you’re imagining. We’ll reply within two working days with honest next steps."
         primary={{ label: "Start a project", href: "/contact?from=final-cta#enquiry", source: "final-cta" }}
         email={{ source: "final-cta" }}
@@ -217,7 +217,7 @@ const label = "text-mono text-fg-muted";
         id="cta-case"
         variant="panel"
         paddingBottom="normal"
-        title={"Working through\na similar problem?"}
+        title={"Working through a similar problem?"}
         lead="Tell us what you’re imagining. We’ll reply within two working days with honest next steps."
         primary={{ label: "Start a project", href: "/contact?from=work#enquiry", source: "work" }}
         email={{ source: "work" }}

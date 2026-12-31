@@ -64,7 +64,7 @@ const longFormClass = "w-full [&_li>span:first-child]:h-[30px] [&_ul]:gap-3";
             <Artwork ratio="2/1" image={placeholder} alt="" sizes={artworkSizes} class="w-full" />
             <LongForm sections={sections.slice(1)} class={longFormClass} />
             <aside class="w-full max-w-[704px] rounded-md bg-surface-subtle p-8 max-sm:p-6" aria-labelledby="article-cta-title">
-              <SectionHeading id="article-cta-title" level={2} size="h4" introSize="body" title={cta.title} intro={cta.lead}>
+              <SectionHeading id="article-cta-title" level={2} size="h5" introSize="body" title={cta.title} intro={cta.lead}>
                 <Fragment slot="actions">
                   <Button href={ctaHref} data-enquiry-link="blog">{cta.label}</Button>
                 </Fragment>

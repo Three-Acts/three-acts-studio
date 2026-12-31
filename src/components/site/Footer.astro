@@ -2,7 +2,7 @@
 /**
  * Figma "Navigation/Footer" (29:136), always in the Theme collection's Dark mode.
  *
- * CTA band (792:15802): H2 "What’s the next chapter / for your site?", a Body
+ * CTA band (792:15802): H3 "What’s the next chapter for your site?", a Body
  * intro in text/secondary as wide as the title, then a primary Button/Standard
  * and "Book a 20-minute call" as a secondary one (8 above, 12 between);
  * Figma keeps that row in Light mode, so the second button is white. 64 top, 36
@@ -60,12 +60,12 @@ const heading = "pb-2 text-eyebrow uppercase text-white/75";
       <section aria-labelledby="footer-cta-title" class="border-b border-surface-subtle">
         <div class="container-page pt-(--section-normal) pb-9">
           <div class="inline-grid gap-6">
-            <h2 id="footer-cta-title" class="text-h2 text-pretty">
-              What’s the next chapter <br class="max-md:hidden" />for your site?
-            </h2>
-            <p class="w-0 min-w-full text-body text-fg-muted">
-              Tell us where your site is now and where it needs to go. You’ll hear back within two working days.
-            </p>
+            <div class="grid gap-1">
+              <h2 id="footer-cta-title" class="text-h3">What’s the next chapter for your site?</h2>
+              <p class="w-0 min-w-full text-body text-fg-muted">
+                Tell us where your site is now and where it needs to go. You’ll hear back within two working days.
+              </p>
+            </div>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-4 pt-2">
               <Button href={ctaHref ?? enquiryHref} data-enquiry-link="footer">{ctaLabel}</Button>
               <Button

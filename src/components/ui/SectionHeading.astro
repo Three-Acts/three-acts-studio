@@ -2,24 +2,25 @@
 /**
  * Figma "Section/Heading" (700:66): Layout Stacked / Action right / Intro right / Layout4 (centred).
  *
- * stacked       title, 16 gap, intro; then 24 to the Actions slot (16 top, 12 gaps).
- *               Page headings use it with size="h1" and introSize="body-lg":
+ * stacked       title, 4 gap, intro; then 24 to the Actions slot (16 top, 12 gaps).
+ *               Page headings use it with size="h2" and introSize="body-lg":
  *               title ≤ 640, intro ≤ 480 (the page instances).
- * action-right  title and intro (8 gap) on the left, Actions at the right edge,
+ * action-right  title and intro (4 gap) on the left, Actions at the right edge,
  *               baseline-aligned. Sits in columns 1–2 beside FAQ items or policy copy.
  * intro-right   title (≤ 640) on the left; intro (≤ 480) flush with the right
  *               edge of columns 4–5 (x 784 at 1264, as every page instance draws it). `align="end"` bottom-aligns the row
  *               (Services hero); default is top.
- * centered      Layout4: stacked and centred.
+ * centered      Layout4: stacked and centred, title ≤ 720.
  *
  * Style ≠ semantics: `level` picks the element (h1 for a page heading), `size`
- * picks the text style. Titles render through TitleText ("\n" = a designed line
- * break from 768 up). `titleClass` / `introClass` add per-instance overrides
+ * picks the text style: h2 for a page hero, h3 (the default) for a section, h5
+ * for a small section. h1 is for the Home hero only. Never force a line break in
+ * a title. `titleClass` / `introClass` add per-instance overrides
  * (a wider measure, say) without forking the component.
  */
 import TitleText from "./TitleText.astro";
 
-type Size = "display" | "h1" | "h2" | "h3" | "h4";
+type Size = "display" | "h1" | "h2" | "h3" | "h4" | "h5";
 type IntroSize = "body-lg" | "body" | "body-sm";
 
 interface Props {
@@ -43,7 +44,7 @@ const {
   align = "start",
   id,
   level = 2,
-  size = "h2",
+  size = "h3",
   introSize = "body-sm",
   titleClass,
   introClass,
@@ -59,6 +60,7 @@ const titleStyle = {
   h2: "text-h2",
   h3: "text-h3",
   h4: "text-h4",
+  h5: "text-h5",
 }[size];
 const introStyle = { "body-lg": "text-body-lg", body: "text-body", "body-sm": "text-body-sm" }[introSize];
 ---
@@ -66,8 +68,8 @@ const introStyle = { "body-lg": "text-body-lg", body: "text-body", "body-sm": "t
 {
   (layout === "stacked" || layout === "centered") && (
     <div class:list={["flex flex-col gap-6", layout === "centered" ? "items-center text-center" : "items-start", className]}>
-      <div class:list={["flex w-full flex-col gap-4", layout === "centered" && "items-center"]}>
-        <Heading id={id} class:list={[titleStyle, "max-w-[640px] text-pretty text-fg", titleClass]}>
+      <div class:list={["flex w-full flex-col gap-1", layout === "centered" && "items-center"]}>
+        <Heading id={id} class:list={[titleStyle, layout === "centered" ? "max-w-[720px]" : "max-w-[640px]", "text-fg", titleClass]}>
           <TitleText title={title} />
         </Heading>
         {intro && <p class:list={[introStyle, "max-w-[480px] text-pretty text-fg-muted", introClass]}>{intro}</p>}
@@ -84,8 +86,8 @@ const introStyle = { "body-lg": "text-body-lg", body: "text-body", "body-sm": "t
 {
   layout === "action-right" && (
     <div class:list={["flex flex-col gap-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6", className]}>
-      <div class="flex min-w-0 flex-1 flex-col gap-2">
-        <Heading id={id} class:list={[titleStyle, "max-w-[640px] text-pretty text-fg", titleClass]}>
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <Heading id={id} class:list={[titleStyle, "max-w-[640px] text-fg", titleClass]}>
           <TitleText title={title} />
         </Heading>
         {intro && <p class:list={[introStyle, "max-w-[480px] text-pretty text-fg-muted", introClass]}>{intro}</p>}
@@ -103,12 +105,12 @@ const introStyle = { "body-lg": "text-body-lg", body: "text-body", "body-sm": "t
   layout === "intro-right" && (
     <div
       class:list={[
-        "flex flex-col gap-4 lg:grid lg:grid-cols-5 lg:gap-x-(--grid-gutter)",
+        "flex flex-col gap-1 lg:grid lg:grid-cols-5 lg:gap-x-(--grid-gutter)",
         align === "end" ? "lg:items-end" : "lg:items-start",
         className,
       ]}
     >
-      <Heading id={id} class:list={[titleStyle, "max-w-[640px] text-pretty text-fg lg:col-span-3", titleClass]}>
+      <Heading id={id} class:list={[titleStyle, "max-w-[640px] text-fg lg:col-span-3", titleClass]}>
         <TitleText title={title} />
       </Heading>
       {(intro || hasActions) && (

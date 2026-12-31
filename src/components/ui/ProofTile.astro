@@ -64,7 +64,7 @@ const tile = "flex min-w-0 flex-col justify-between gap-6 rounded-md bg-surface-
   props.type === "result" && (
     <div class:list={[tile, props.size === "compact" ? "md:min-h-40" : "min-h-[260px]", props.class]}>
       <div class="flex flex-col gap-3">
-        <p class="text-h1 text-pretty text-fg">{props.figure}</p>
+        <p class="text-h2 text-pretty text-fg">{props.figure}</p>
         <p class="text-body-sm text-pretty text-fg-muted">{props.body}</p>
       </div>
       {props.href && (

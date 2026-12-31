@@ -46,7 +46,7 @@ const builds = order.map((slug) => {
 ---
 
 <Section labelledby={id}>
-  <SectionHeading id={id} title="Recent builds" intro={intro} titleClass="xl:text-wrap!" introClass="xl:text-wrap!" />
+  <SectionHeading id={id} title="Recent builds" intro={intro} introClass="xl:text-wrap!" />
   <div class="grid grid-cols-1 gap-x-2 gap-y-6 pt-12 md:grid-cols-2">
     {builds.map((build) => <PortfolioCard title={build.title} summary={build.line} href={build.href} media={[build.preview]} />)}
   </div>

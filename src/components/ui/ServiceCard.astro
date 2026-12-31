@@ -1,7 +1,7 @@
 ---
 /**
  * Figma "Card/Service" (559:12458). surface/subtle, radius 4, a 320 cover
- * (slot — usually <ServiceArt>), then title (H5) and one line (Body-sm,
+ * (slot — usually <ServiceArt>), then title (H6) and one line (Body-sm,
  * text/secondary, ≤ 480) inset 18px, 16px bottom padding, 4px gaps.
  * The art is centred in the cover and clipped at its edges.
  *
@@ -30,7 +30,7 @@ const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
     <slot />
   </div>
   <div class="flex flex-col gap-1 px-4.5">
-    <Heading class="text-h5 text-fg">
+    <Heading class="text-h6 text-fg">
       {
         href ? (
           <a

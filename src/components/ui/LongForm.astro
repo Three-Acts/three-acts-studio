@@ -4,8 +4,8 @@
  * Article › "Body" (453:4648) share one layout:
  *
  * One centred 640 column. An optional lead paragraph, then sections 48 apart.
- * Each section is a subhead (H3 text style, rendered as h2 under the page h1)
- * with 16 below it, then its paragraphs and lists 24 apart. Paragraphs and list
+ * Each section is a subhead (H4 text style, rendered as h2 under the page h1)
+ * with 4 below it, then its paragraphs and lists 24 apart. Paragraphs and list
  * items are Body (16/26 at desktop) in text/primary. Lists put 16 between items; each item has
  * an 8-wide bullet cell, one line tall, holding a 6px accent dot, then 16 to
  * the text.
@@ -27,8 +27,8 @@ const { intro, sections, class: className } = Astro.props;
   {intro && <p class="text-pretty">{intro}</p>}
   {
     sections.map(({ heading, blocks }) => (
-      <section class="flex flex-col gap-4">
-        <h2 class="text-h3 max-xl:text-balance">{heading}</h2>
+      <section class="flex flex-col gap-1">
+        <h2 class="text-h4">{heading}</h2>
         <div class="flex flex-col gap-6">
           {blocks.map((block) =>
             block.type === "paragraph" ? (

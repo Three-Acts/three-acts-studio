@@ -38,7 +38,7 @@ interface Props {
 }
 
 const {
-  title = "Got an idea?\nLet’s make it real.",
+  title = "Got an idea? Let’s make it real.",
   lead = "Tell us what you’re imagining. We’ll reply within two working days with honest next steps.",
   primary,
   email,
@@ -78,7 +78,7 @@ const primaryAttrs = opensDialog
       )}
 
       <div class:list={["flex flex-col gap-6", variant === "footer" ? "max-w-[640px]" : "max-w-(--container-text)"]}>
-        <h2 id={id} class:list={["max-xl:text-balance", variant === "footer" ? "text-h1" : "text-h2 text-fg"]}>
+        <h2 id={id} class={variant === "footer" ? "text-h1" : "text-h2 text-fg"}>
           <TitleText title={title} />
         </h2>
         <p class:list={["text-body", variant === "footer" ? "max-w-[365px] text-[#9e9ea0]" : "max-w-[520px] max-xl:text-balance text-neutral-700"]}>{lead}</p>
