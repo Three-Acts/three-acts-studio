@@ -2,9 +2,10 @@
 /**
  * Figma page "Hero reel" (1454:33788): the work strip in the Home hero. Project
  * visuals, all 3:2 (474 × 316, 280 × 187 on phones) and 8 apart, moving slowly
- * from right to left in a loop. Some are stills; the others are short silent
+ * from right to left in a loop. One is a still; the others are short silent
  * videos that start and end on their poster. All are exported from the
- * 1920 × 1280 frames on that page.
+ * 1920 × 1280 frames on that page, except creative-seat-calculator and
+ * moc-console, which are recordings of the real apps (GIFs in Figma).
  *
  * The list is drawn twice so the loop has no seam; the copy is hidden from
  * assistive tech. A video plays only while it is on screen. With reduced
@@ -19,17 +20,17 @@ const videos = import.meta.glob<string>("../../assets/work/reel/*.mp4", { query:
 
 // In Figma order. A tile with a video of the same name is animated.
 const tiles = [
-  { name: "designing-minds-menu", alt: "The Designing Minds shop menu open over an illustrated South African landscape" },
-  { name: "richard-james-black-lung", alt: "Black Lung, a ceramic and gold sculpture, with its caption in the Richard James portfolio" },
+  { name: "designing-minds-menu", alt: "The Designing Minds shop menu opening over an illustrated South African landscape" },
+  { name: "richard-james-website", alt: "The Richard James website on a laptop, moving from one sculpture to the next" },
   { name: "preflight-months", alt: "A Preflight goal card counting research pieces published each month" },
-  { name: "lumacast-three-ways", alt: "The LumaCast homepage introducing its Show, Stream and Automations screens" },
+  { name: "creative-seat-calculator", alt: "The Creative Seat credit calculator adding up a month of design work" },
+  { name: "lumacast-screens", alt: "The Show, Stream and Automations screens in LumaCast" },
   { name: "designing-minds-covers", alt: "Three Designing Minds workbook covers on yellow, pink and green" },
-  { name: "richard-james-wall", alt: "An angled wall of works from the Richard James portfolio" },
-  { name: "brand-house-onboarding", alt: "The Brand House setup dialog with a live preview of the brand" },
+  { name: "moc-console", alt: "MOC Console moving through its overview, work calendar, requests and equipment" },
+  { name: "brand-house-onboarding", alt: "The Brand House setup dialog being filled in, with a live preview of the brand" },
   { name: "preflight-line", alt: "A Preflight goal card with mobile conversion rising towards its target" },
-  { name: "lumacast-day-night", alt: "The LumaCast homepage on a phone against a daytime sky" },
-  { name: "richard-james-rows", alt: "Rows of sculptures and paintings from the Richard James portfolio" },
-  { name: "designing-minds-price", alt: "A Designing Minds summary bundle with its sale price" },
+  { name: "lumacast-day-night", alt: "The LumaCast homepage on a phone, changing from day to night" },
+  { name: "designing-minds-price", alt: "A Designing Minds summary bundle with its sale price, being added to the cart" },
   { name: "brand-house-laptop", alt: "A brand guide open in Brand House on a laptop" },
 ];
 
