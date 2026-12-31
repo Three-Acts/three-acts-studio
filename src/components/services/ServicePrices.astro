@@ -1,6 +1,6 @@
 ---
 /**
- * Figma Services › Pricing (1206:5869), Surface Section/Layout. H2 and a
+ * Figma Services › Pricing (1206:5869), Surface Section/Layout. H3 and a
  * Body-lg intro, then 48 to a white price table: Service, Price and What
  * changes the price, on 336 / 424 / 374 columns 32 apart. Each row sits on the
  * baseline of its price. Below 1024 the rows stack and the header row goes.
@@ -32,9 +32,9 @@ const columns = "lg:grid lg:grid-cols-[336fr_424fr_374fr] lg:gap-x-8";
           role="row"
           class:list={["flex flex-col gap-4 border-t border-line py-6 max-lg:nth-2:border-t-0 lg:min-h-[147px] lg:items-baseline", columns]}
         >
-          <h3 role="rowheader" class="text-h4 text-fg">{title}</h3>
+          <h3 role="rowheader" class="text-h5 text-fg">{title}</h3>
           <div role="cell" class="flex flex-col gap-2">
-            <p class="text-h3 text-fg">{pricing.from}</p>
+            <p class="text-h4 text-fg">{pricing.from}</p>
             <p class="text-body text-fg-muted">{pricing.detail}</p>
           </div>
           <div role="cell" class="text-body text-fg-muted">

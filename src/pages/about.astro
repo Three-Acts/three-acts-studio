@@ -1,13 +1,13 @@
 ---
 /**
  * Figma "About" (950:5631):
- * Section/Hero Full (950:5821) — Stacked page heading (H1, Body-sm intro) with
+ * Section/Hero Full (950:5821) — Stacked page heading (H2, Body-sm intro) with
  *   Start a project / Book a 20-minute call.
- * Your site has two jobs — centred H2 and Body-sm intro, then 48 to two 628
- *   cards (8 apart), each a 400-tall clipped Media/About art over H5 + Body copy.
+ * Your site has two jobs — centred H3 and Body-sm intro, then 48 to two 628
+ *   cards (8 apart), each a 400-tall clipped Media/About art over H6 + Body copy.
  * Who you’ll work with (1064:4796) — Dark, 5-column band (2 + 3): heading and
  *   three points beside a video-call window (the portrait is still a silhouette).
- * Kind words (1065:5008) — H2, then a 5-column proof grid (8 apart): the quote
+ * Kind words (1065:5008) — H3, then a 5-column proof grid (8 apart): the quote
  *   (Card/Proof tile, 3 columns) and a Designing Minds work card (2 columns).
  * How we work (950:6003) — no top padding: four icon cards.
  * FAQ — Working with us (1054:41693).
@@ -88,7 +88,7 @@ const expectations = [
       <SectionHeading
         id="about-title"
         level={1}
-        size="h1"
+        size="h2"
         title="A small studio, so you work with the person building your site"
         intro="Three Acts is a web design and development studio. The person who builds your site is on every project from the first call to launch and after, and brings in more people when the work needs them."
         introClass="text-wrap!"
@@ -114,8 +114,8 @@ const expectations = [
               <ArtSurface class="side-art" fade={[159, 79, 0]}>
                 <Illustration name={side.art} />
               </ArtSurface>
-              <div class="flex flex-col gap-1.5 px-8 pt-2 pb-8 xl:pr-24">
-                <h3 class="text-h5 text-pretty text-fg">{side.title}</h3>
+              <div class="flex flex-col gap-1 px-8 pt-2 pb-8 xl:pr-24">
+                <h3 class="text-h6 text-pretty text-fg">{side.title}</h3>
                 <p class="text-body text-fg-muted">{side.body}</p>
               </div>
             </article>
