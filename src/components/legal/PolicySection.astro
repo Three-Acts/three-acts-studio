@@ -6,8 +6,9 @@
  * sit 24px under the top of the hairline (the copy pads 23 below the 1px rule;
  * PolicyLayout lifts the first title, as drawn).
  * Copy is Body, text/primary, up to 640 wide, paragraphs 16px apart; links are
- * underlined at the font's own thickness. Below 1024 the row stacks and the
- * hairline moves above the title.
+ * underlined at the font's own thickness. Lists follow the article
+ * Checklist: items 12 apart, a 6px accent dot in an 8-wide cell, 16 to the text.
+ * Below 1024 the row stacks and the hairline moves above the title.
  */
 import SectionHeading from "../ui/SectionHeading.astro";
 
@@ -37,6 +38,25 @@ const { title, id } = Astro.props;
     text-decoration-thickness: from-font;
     text-underline-position: from-font;
     overflow-wrap: anywhere;
+  }
+  .policy-copy :global(ul) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .policy-copy :global(li) {
+    position: relative;
+    padding-left: 24px;
+  }
+  .policy-copy :global(li)::before {
+    content: "";
+    position: absolute;
+    top: calc(0.5lh - 3px);
+    left: 1px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--accent-default);
   }
   .policy-copy :global(strong) {
     font-weight: 500;

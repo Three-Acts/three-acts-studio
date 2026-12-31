@@ -2,22 +2,38 @@
 import PolicyLayout from "../components/legal/PolicyLayout.astro";
 import PolicySection from "../components/legal/PolicySection.astro";
 import Button from "../components/ui/Button.astro";
+import { site } from "../data/site";
 ---
-<PolicyLayout title="Cookies & analytics" intro="Analytics is optional. You can use the site and send an enquiry without allowing it.">
-  <PolicySection id="change-your-choice" title="Change your analytics choice">
-    <p>Open Analytics preferences and choose <strong>Keep analytics off</strong> or <strong>Allow analytics</strong>. Your choices apply to this browser.</p>
+<PolicyLayout title="Cookies & analytics" intro="The site works without cookies. We use them only to understand visits, and only if you accept.">
+  <PolicySection id="change-your-choice" title="Change your choice">
+    <p>Choose <strong>Accept</strong> or <strong>Decline</strong> whenever you like. If you decline after accepting, analytics stops and the site deletes its analytics cookies from this browser. Your choice applies only to the browser you’re using.</p>
     {/* Shown and bound by site/Analytics.astro (it removes `hidden`) when analytics is configured. */}
     <Button variant="secondary" class="hidden self-start" data-analytics-toggle aria-expanded="false" aria-controls="analytics-options">
       Manage analytics preferences
     </Button>
     <noscript><p>JavaScript is off, so optional analytics cannot load. You can clear any stored site data in your browser settings.</p></noscript>
   </PolicySection>
-  <PolicySection id="remembering-your-choice" title="How we remember your choice">
-    <p>The site saves your allow or deny choice in your browser’s local storage under <code>threeacts.analytics</code>. This is not an analytics cookie. The site does not set an expiry for this preference. Clearing your site data or using another browser can cause the prompt to appear again.</p>
+  <PolicySection id="what-cookies-are" title="What cookies are">
+    <p>A cookie is a small file a website saves in your browser so it can recognise that browser later. Local storage does a similar job.</p>
+    <p>In the European Union, the <a href="https://eur-lex.europa.eu/eli/dir/2002/58/oj/eng">ePrivacy rules</a> and the <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng">GDPR</a> require a website to ask before it uses either one for optional things like analytics. We ask every visitor, wherever they are, and nothing optional loads until you accept.</p>
   </PolicySection>
-  <PolicySection id="google-analytics" title="Optional Google analytics">
-    <p>Only when you allow analytics does the site load Google Tag Manager for analytics. Google tags may use cookies or similar identifiers to measure visits and interactions, such as using the enquiry form. The analytics setup denies Google advertising and personalisation consent.</p>
-    <p>Turning analytics off stops optional tracking on future page loads. It does not remove cookies already set or undo data already collected. You can clear existing cookies through your browser settings. For more about how we handle information, read our <a href="/privacy">Privacy notice</a>.</p>
+  <PolicySection id="what-we-store" title="What the site stores">
+    <ul role="list">
+      <li><code>threeacts.analytics</code> remembers whether you accepted or declined, so we don’t ask on every page. It is saved in local storage when you choose, and stays until you clear your browser’s site data.</li>
+      <li><code>_ga</code> is a Google Analytics cookie, set only if you accept. It tells one browser from another, so we can count visitors. It lasts up to two years.</li>
+      <li><code>_ga_YS88M0NNTP</code> is a Google Analytics cookie, set only if you accept. It keeps track of your current visit. It lasts up to two years.</li>
+    </ul>
+  </PolicySection>
+  <PolicySection id="google-analytics" title="What analytics tells us">
+    <p>If you accept, the site loads Google Analytics through Google Tag Manager. It shows us which pages people visit and which actions they take, such as opening the enquiry form. We don’t send it the name, email address or message you type into a form.</p>
+    <p>Google’s advertising and personalisation features stay off. Google handles the analytics data for us, and explains <a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites like this one</a>.</p>
+  </PolicySection>
+  <PolicySection id="browser-settings" title="Block cookies in your browser">
+    <p>You can also block or delete cookies in your browser’s settings. The site and its forms will still work. If you clear the site’s data, we’ll ask for your choice again.</p>
+  </PolicySection>
+  <PolicySection id="more" title="More about your information">
+    <p>Our <a href="/privacy">Privacy notice</a> explains how we handle enquiries, and your rights. For questions about cookies, email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    <p>Last updated 31 December 2026.</p>
   </PolicySection>
 </PolicyLayout>
 

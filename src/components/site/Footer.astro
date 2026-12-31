@@ -11,8 +11,9 @@
  * 48 between the columns and the legal row. Columns on a 640 / 192 / 192 / 192
  * grid (32 × 24 gaps): brand + tagline (18 gap), Studio, Services, Contact
  * (Eyebrow headings, Label links with 44 px targets). Legal row under a
- * hairline, 12 above: © year, the policies and the Analytics preferences toggle
- * (shown and bound by Analytics.astro).
+ * hairline, 12 above: © year and the policies. The analytics choice is changed
+ * on /cookies. The year is the visitor's current one: the build writes the year
+ * it ran in, and the script corrects it so the static site never shows an old one.
  * The LinkedIn and X icons sit in a Figma layer named "Social (not on site)",
  * so they are not rendered.
  * Content lines up with the page container (x 88 at 1440).
@@ -107,7 +108,7 @@ const heading = "pb-2 text-eyebrow uppercase text-white/75";
     </div>
 
     <div class="flex flex-wrap items-center gap-x-5 border-t border-surface-subtle pt-3">
-      <p class="text-body-sm text-white/80">© {year} {site.name}</p>
+      <p class="text-body-sm text-white/80">© <span data-current-year>{year}</span> {site.name}</p>
       <nav aria-label="Site policies">
         <ul class="flex flex-wrap gap-x-4">
           {
@@ -121,15 +122,12 @@ const heading = "pb-2 text-eyebrow uppercase text-white/75";
           }
         </ul>
       </nav>
-      <button
-        data-analytics-toggle
-        type="button"
-        class="hidden min-h-11 cursor-pointer items-center text-body-sm text-fg"
-        aria-expanded="false"
-        aria-controls="analytics-options"
-      >
-        Analytics preferences
-      </button>
     </div>
   </footer>
 </div>
+
+<script>
+  document.querySelectorAll("[data-current-year]").forEach((year) => {
+    year.textContent = String(new Date().getFullYear());
+  });
+</script>
