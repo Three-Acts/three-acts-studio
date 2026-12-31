@@ -71,7 +71,7 @@ src/
     site/            Header, Footer (with analytics preferences), EnquiryDialog, Analytics
     home/            One component per homepage section (Hero, Statement, Services, Process, Work, Proof)
     services/        ServiceHero (service detail heading + artwork)
-    blog/            ArticleArtwork
+    blog/            ArticleCard, BlogCover (article covers and pictures), ArticleArtwork (previews only)
     legal/           PolicyLayout, PolicySection
     illustrations/   process/* animated process illustrations
     motion/          useCardActive (hover / in-view / reduced-motion), Stage (pixel-exact scaling)
@@ -84,7 +84,7 @@ src/
 
 - Case study or article: add an entry to `src/data/work.ts` or `blog.ts`; the index page, detail route and
   long-form body (`ui/LongForm`) pick it up. Home's work cards are a hand-picked list with their own one-line
-  copy in `components/home/Work.astro`, and an article's header art is chosen in `blog/ArticleArtwork.astro`.
+  copy in `components/home/Work.astro`, and an article's drawings are in `blog/BlogCover.astro`.
 - Service: add it to `src/data/services.ts` (detail route, footer and enquiry topics follow), then place it
   in the Services page `order`, the Home bento in `components/home/Services.astro`, and give it art in
   `ui/ServiceArt.astro`.

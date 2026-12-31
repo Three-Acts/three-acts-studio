@@ -1,44 +1,65 @@
 ---
 /**
- * Figma "Blog cover/Landscape" (1462:238): Article × Size Lead / Card / Mobile.
- * A soft landscape (TX/photo, 40 past every edge, layer blur 8 and 8 % monotone
- * noise), a white line grid through the centre (48 apart, 32 on Mobile) and one
- * plain idea from the article, centred. Decorative: the card title carries it.
+ * Figma "Blog cover/Landscape" (1462:238), Size Lead / Card / Mobile, and
+ * "Blog image/Article" (1482:45039), Size Desktop / Mobile. A soft landscape
+ * (TX/photo, 40 past every edge, layer blur 8 and 8 % monotone noise), a white
+ * line grid through the centre (48 apart, 32 on Mobile) and one plain idea from
+ * the article, centred. Decorative: the text beside it carries it.
  *
- * Lead    1264 × 560, art at 1.4
- * Card    3/2 (628 × 419), art at 1
- * Mobile  below md, every cover: 358 × 280, art at 0.68
+ * lead     1264 × 560, art at 1.4
+ * card     3/2 (628 × 419), art at 1
+ * article  2/1 (1000 × 500), art at 1.3
+ * Below md: lead and card are 358 × 280 with art at 0.68; article stays 2/1
+ * (358 × 179) with art at 0.56, or larger where the drawing is short.
  *
- * The art keeps its Figma sizes (Blog art/*, 1462:27, 1462:41, 1462:52) written
- * as multiples of --u, which is one art pixel at the width the cover has.
+ * The art keeps its Figma sizes (Blog art/*) written as multiples of --u, which
+ * is one art pixel at the width the cover has.
  */
 import { Image } from "astro:assets";
-import type { ArticleCover } from "../../data/blog";
-import teamEdit from "../../assets/blog/landscape-team-edit.jpg";
-import fixMoveOrRebuild from "../../assets/blog/landscape-fix-move-or-rebuild.jpg";
-import foundByAi from "../../assets/blog/landscape-found-by-ai.jpg";
+import type { ArticleArt } from "../../data/blog";
+import blue from "../../assets/blog/landscape-blue.jpg";
+import green from "../../assets/blog/landscape-green.jpg";
+import mist from "../../assets/blog/landscape-mist.jpg";
 
 interface Props {
-  cover: ArticleCover;
-  lead?: boolean;
+  art: ArticleArt;
+  size: "lead" | "card" | "article";
   eager?: boolean;
 }
 
-const { cover, lead = false, eager = false } = Astro.props;
+const { art, size, eager = false } = Astro.props;
 
-const photos = {
-  "team-edit": teamEdit,
-  "fix-move-or-rebuild": fixMoveOrRebuild,
-  "found-by-ai": foundByAi,
-} satisfies Record<ArticleCover, unknown>;
+/** `zoom`: a closer crop of the landscape, for an article's second picture. */
+const scenes = {
+  "search-and-ask": { photo: blue, zoom: false },
+  "worth-quoting": { photo: blue, zoom: true },
+  "site-catching-up": { photo: green, zoom: false },
+  "monthly-check": { photo: green, zoom: true },
+  "prompt-box": { photo: mist, zoom: false },
+  "same-tool": { photo: mist, zoom: true },
+} satisfies Record<ArticleArt, unknown>;
+const { photo, zoom } = scenes[art];
 
-const sizes = lead ? "(min-width: 1328px) 1344px, 110vw" : "(min-width: 1328px) 708px, (min-width: 768px) 56vw, 120vw";
+const sizes = {
+  lead: "(min-width: 1328px) 1344px, 110vw",
+  card: "(min-width: 1328px) 708px, (min-width: 768px) 56vw, 120vw",
+  article: zoom ? "(min-width: 1064px) 1742px, 175vw" : "(min-width: 1064px) 1080px, 120vw",
+}[size];
+
+/** The rows of the two "list in a window" drawings: label, state, and whether the state is lit. */
+const updated = ["Services", "Prices", "Recent work"];
+const checks = [
+  ["Prices are right", "Done"],
+  ["Contact form works", "Done"],
+  ["Photos are recent", "Done"],
+  ["Old services removed", "Next"],
+] as const;
 ---
 
-<div class:list={["cover rounded-sm", lead ? "cover--lead" : "cover--card"]} aria-hidden="true">
+<div class:list={["cover rounded-sm", `cover--${size}`, zoom && "cover--zoom"]} aria-hidden="true">
   <Image
     class="photo"
-    src={photos[cover]}
+    src={photo}
     alt=""
     widths={[480, 720, 1080, 1600]}
     sizes={sizes}
@@ -52,45 +73,83 @@ const sizes = lead ? "(min-width: 1328px) 1344px, 110vw" : "(min-width: 1328px) 
   <span class="grid-lines"></span>
 
   {
-    cover === "team-edit" && (
-      <div class="art edit">
+    art === "search-and-ask" && (
+      <div class="art search">
+        <div class="row row--lit"><span>solar installers near me</span><span class="answer">Search</span></div>
+        <span class="question">Who would you use for solar?</span>
+        <div class="reply">
+          <span>Your Business. They list prices and areas.</span>
+          <span class="source"><span class="mono">Source</span><span class="citation">yoursite.com</span></span>
+        </div>
+      </div>
+    )
+  }
+  {
+    art === "worth-quoting" && (
+      <div class="art quote">
+        <div class="row"><span>“We offer quality solutions”</span><span class="answer">Skipped</span></div>
+        <div class="row row--lit"><span>“Two days for a three-bed house”</span><span class="answer">Quoted</span></div>
+      </div>
+    )
+  }
+  {
+    art === "site-catching-up" && (
+      <div class="art catch-up">
+        <div class="window window--old">
+          <div class="bar"><span class="dots"><i /><i /><i /></span><span class="mono">yoursite.com, 2021</span></div>
+          <div class="list">{updated.map((label) => <span class="item">{label}<span class="answer">2021</span></span>)}</div>
+        </div>
+        <div class="window window--new">
+          <div class="bar"><span class="dots"><i /><i /><i /></span><span class="mono">yoursite.com</span></div>
+          <div class="list">{updated.map((label) => <span class="item">{label}<span class="answer answer--lit">Updated</span></span>)}</div>
+        </div>
+      </div>
+    )
+  }
+  {
+    art === "monthly-check" && (
+      <div class="art monthly">
         <div class="window">
-          <div class="bar">
-            <span class="dots"><i /><i /><i /></span>
-            <span class="mono">contact page</span>
+          <div class="bar"><span class="dots"><i /><i /><i /></span><span class="mono">monthly check</span></div>
+          <div class="list">
+            {checks.map(([label, state]) => (
+              <span class="item">{label}<span class:list={["answer", state === "Done" && "answer--lit"]}>{state}</span></span>
+            ))}
           </div>
+        </div>
+      </div>
+    )
+  }
+  {
+    art === "prompt-box" && (
+      <div class="art prompt">
+        <div class="window">
+          <div class="bar"><span class="dots"><i /><i /><i /></span><span class="mono">new website</span></div>
           <div class="form">
-            <span class="label">Opening hours</span>
-            <span class="input">Mon to Sat, 08:00 to 17:00<i /></span>
-            <span class="foot">
-              <span class="mono status">Draft saved</span>
-              <span class="publish">Publish</span>
-            </span>
+            <span class="label">What do you want to build?</span>
+            <span class="input">Make me a website<i /></span>
+            <span class="foot"><span class="mono status">Ready</span><span class="publish">Build</span></span>
           </div>
         </div>
         <svg class="cursor" viewBox="0 0 22 22" fill="none">
           <path d="M3 2l16 7-6.6 2.4L9.6 18.6 3 2Z" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" />
         </svg>
-        <span class="tag">Your colleague</span>
+        <span class="tag">But what should it do?</span>
       </div>
     )
   }
   {
-    cover === "fix-move-or-rebuild" && (
-      <div class="art choose">
-        <div class="row row--fix"><span>People get stuck at the form</span><span class="answer">Fix</span></div>
-        <div class="row row--move"><span>The platform can’t do the job</span><span class="answer">Move</span></div>
-        <div class="row row--rebuild"><span>The business has changed</span><span class="answer">Rebuild</span></div>
-      </div>
-    )
-  }
-  {
-    cover === "found-by-ai" && (
-      <div class="art ask">
-        <span class="question">Which filter fits a Model 300?</span>
-        <div class="reply">
-          <span>Model 300 takes the same filter as the 200 series.</span>
-          <span class="source"><span class="mono">Source</span><span class="citation">yoursite.com</span></span>
+    art === "same-tool" && (
+      <div class="art same">
+        <div class="window">
+          <div class="bar"><span class="dots"><i /><i /><i /></span><span class="mono">same tool, different hands</span></div>
+          <div class="chart">
+            <span class="label">Beginner with AI</span>
+            <span class="bars" style="--know: 70; --adds: 60"><i /><i /></span>
+            <span class="label">Professional with AI</span>
+            <span class="bars" style="--know: 170; --adds: 230"><i /><i /></span>
+            <span class="mono key"><span>What you know</span><span>What AI adds</span></span>
+          </div>
         </div>
       </div>
     )
@@ -109,6 +168,16 @@ const sizes = lead ? "(min-width: 1328px) 1344px, 110vw" : "(min-width: 1328px) 
     overflow: clip;
     user-select: none;
   }
+  .cover--article {
+    --scale: calc(0.56 / 358);
+    aspect-ratio: 2 / 1;
+  }
+  .cover--article:has(.quote) {
+    --scale: calc(0.68 / 358);
+  }
+  .cover--article:has(.same) {
+    --scale: calc(0.62 / 358);
+  }
   @media (min-width: 768px) {
     .cover {
       --step: 48px;
@@ -120,6 +189,9 @@ const sizes = lead ? "(min-width: 1328px) 1344px, 110vw" : "(min-width: 1328px) 
     .cover--card {
       --scale: calc(1 / 628);
       aspect-ratio: 3 / 2;
+    }
+    .cover--article:nth-child(n) {
+      --scale: calc(1.3 / 1000);
     }
   }
 
@@ -133,7 +205,15 @@ const sizes = lead ? "(min-width: 1328px) 1344px, 110vw" : "(min-width: 1328px) 
     object-fit: cover;
     filter: blur(4px); /* Figma layer blur 8 is twice the CSS radius */
   }
-  /* The same grain as the showreel panel on Home (black, 8 %, density 0.5). */
+  /* Figma image crop: 62 % of the photo's width, from 36 % across, 8 % up from its foot. */
+  .cover--zoom .photo {
+    --photo: calc((100cqw + 80px) / 0.62);
+    top: auto;
+    bottom: calc(-40px - 0.08 * var(--photo) * 1066 / 1600);
+    left: calc(-40px - 0.36 * var(--photo));
+    width: var(--photo);
+    height: auto;
+  }
   .grain {
     position: absolute;
     inset: 0;
@@ -162,13 +242,8 @@ const sizes = lead ? "(min-width: 1328px) 1344px, 110vw" : "(min-width: 1328px) 
     color: #676767;
   }
 
-  /* Blog art/Team edit, 420 × 242 */
-  .edit {
-    width: calc(420 * var(--u));
-    height: calc(242 * var(--u));
-  }
+  /* Shared parts: a small window, its form fields, a row with a state tag */
   .window {
-    height: calc(212 * var(--u));
     border: 1px solid #e3e3df;
     border-radius: calc(8 * var(--u));
     background: #fff;
@@ -250,37 +325,10 @@ const sizes = lead ? "(min-width: 1328px) 1344px, 110vw" : "(min-width: 1328px) 
     line-height: calc(32 * var(--u));
     font-weight: 500;
   }
-  .cursor {
-    position: absolute;
-    top: calc(188 * var(--u));
-    left: calc(352 * var(--u));
-    width: calc(22 * var(--u));
-    height: calc(22 * var(--u));
-  }
-  .tag {
-    position: absolute;
-    top: calc(208 * var(--u));
-    left: calc(338 * var(--u));
-    padding: calc(6 * var(--u)) calc(10 * var(--u));
-    border-radius: calc(4 * var(--u));
-    background: #1a1a1a;
-    color: #fff;
-    font-size: calc(13 * var(--u));
-    line-height: calc(19 * var(--u));
-    font-weight: 500;
-  }
-
-  /* Blog art/Fix, move or rebuild, 464 × 256 */
-  .choose {
-    width: calc(464 * var(--u));
-    height: calc(256 * var(--u));
-  }
   .row {
-    position: absolute;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: calc(420 * var(--u));
     height: calc(67 * var(--u));
     padding-inline: calc(20 * var(--u));
     border: 1px solid #e3e3df;
@@ -289,25 +337,11 @@ const sizes = lead ? "(min-width: 1328px) 1344px, 110vw" : "(min-width: 1328px) 
     box-shadow: var(--card-shadow);
     font-size: calc(17 * var(--u));
     line-height: calc(25 * var(--u));
-    /* Figma's x and y are the rotated top left corner. */
-    transform-origin: 0 0;
   }
-  .row--fix {
-    top: calc(6 * var(--u));
-    left: 0;
+  .row--lit {
+    height: calc(68 * var(--u));
     border: max(1px, calc(1.5 * var(--u))) solid #3275ff;
     font-weight: 500;
-    rotate: 1.2deg;
-  }
-  .row--move {
-    top: calc(92 * var(--u));
-    left: calc(44 * var(--u));
-    rotate: -0.8deg;
-  }
-  .row--rebuild {
-    top: calc(178 * var(--u));
-    left: calc(14 * var(--u));
-    rotate: 0.6deg;
   }
   .answer,
   .citation {
@@ -318,21 +352,165 @@ const sizes = lead ? "(min-width: 1328px) 1344px, 110vw" : "(min-width: 1328px) 
     color: #676767;
     font: 400 calc(13 * var(--u)) / calc(19 * var(--u)) var(--font-mono);
   }
-  .row--fix .answer,
+  .row--lit .answer,
+  .answer--lit,
   .citation {
     border-color: #3275ff;
     background: #dce7ff;
     color: #3275ff;
   }
 
-  /* Blog art/Found by AI, 460 × 174 */
-  .ask {
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: calc(12 * var(--u));
+    padding: calc(20 * var(--u));
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: calc(16 * var(--u));
+    line-height: calc(20 * var(--u));
+    font-weight: 500;
+  }
+
+  /* Blog art/Search and ask, 460 × 256 */
+  .search {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: calc(12 * var(--u));
     width: calc(460 * var(--u));
   }
+  .search .row {
+    align-self: flex-start;
+    width: calc(400 * var(--u));
+    margin-bottom: calc(2 * var(--u));
+  }
+
+  /* Blog art/Worth quoting, 480 × 160 */
+  .quote {
+    width: calc(480 * var(--u));
+    height: calc(160 * var(--u));
+  }
+  .quote .row {
+    position: absolute;
+    top: calc(6 * var(--u));
+    left: 0;
+    width: calc(440 * var(--u));
+    /* Figma's x and y are the rotated top left corner. */
+    transform-origin: 0 0;
+    rotate: -0.8deg;
+  }
+  .quote .row--lit {
+    top: calc(88 * var(--u));
+    left: calc(30 * var(--u));
+    width: calc(450 * var(--u));
+    rotate: 1.2deg;
+  }
+
+  /* Blog art/Site catching up, 460 × 290 */
+  .catch-up {
+    width: calc(460 * var(--u));
+    height: calc(290 * var(--u));
+  }
+  .catch-up .window {
+    position: absolute;
+    top: calc(64 * var(--u));
+    left: calc(84 * var(--u));
+    width: calc(376 * var(--u));
+  }
+  .catch-up .window--old {
+    top: calc(14 * var(--u));
+    left: 0;
+    width: calc(360 * var(--u));
+    transform-origin: 0 0;
+    rotate: -2.5deg;
+    opacity: 0.9;
+  }
+  .window--old .item {
+    opacity: 0.55;
+  }
+
+  /* Blog art/Monthly check, 440 × 236 */
+  .monthly {
+    width: calc(440 * var(--u));
+  }
+
+  /* Blog art/Prompt box, 460 × 236 */
+  .prompt {
+    width: calc(460 * var(--u));
+    height: calc(236 * var(--u));
+  }
+  .prompt .window {
+    width: calc(420 * var(--u));
+  }
+  .cursor {
+    position: absolute;
+    top: calc(185 * var(--u));
+    left: calc(304 * var(--u));
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+  }
+  .tag {
+    position: absolute;
+    top: calc(205 * var(--u));
+    left: calc(290 * var(--u));
+    padding: calc(6 * var(--u)) calc(10 * var(--u));
+    border-radius: calc(4 * var(--u));
+    background: #1a1a1a;
+    color: #fff;
+    font-size: calc(13 * var(--u));
+    line-height: calc(19 * var(--u));
+    font-weight: 500;
+  }
+
+  /* Blog art/Same tool, 460 × 237 */
+  .same {
+    width: calc(460 * var(--u));
+  }
+  .chart {
+    display: flex;
+    flex-direction: column;
+    padding: calc(20 * var(--u));
+  }
+  .bars {
+    display: flex;
+    gap: calc(3 * var(--u));
+    margin-block: calc(10 * var(--u)) calc(20 * var(--u));
+  }
+  .bars i {
+    width: calc(var(--know) * var(--u));
+    height: calc(18 * var(--u));
+    border-radius: calc(2 * var(--u));
+    background: #1a1a1a;
+  }
+  .bars i + i {
+    width: calc(var(--adds) * var(--u));
+    background: #3275ff;
+  }
+  .key {
+    display: flex;
+    gap: calc(20 * var(--u));
+  }
+  .key span {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+  }
+  .key span::before {
+    width: calc(8 * var(--u));
+    height: calc(8 * var(--u));
+    border-radius: calc(2 * var(--u));
+    background: #1a1a1a;
+    content: "";
+  }
+  .key span + span::before {
+    background: #3275ff;
+  }
+
+  /* Question and answer bubbles */
   .question {
     padding: calc(13 * var(--u)) calc(18 * var(--u));
     border-radius: calc(8 * var(--u));

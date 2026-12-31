@@ -31,7 +31,13 @@ export default defineConfig({
   // Production origin — used for canonical URLs, OG images and the sitemap.
   site: "https://www.threeacts.dev",
   // Brand House is "Coming soon": its placeholder page is gone until the case study is ready.
-  redirects: { "/work/brand-house": "/work" },
+  // The first three blog articles were replaced; each goes to the closest new one.
+  redirects: {
+    "/work/brand-house": "/work",
+    "/blog/test-if-your-team-can-edit-your-website": "/blog/is-your-website-keeping-up-with-your-business",
+    "/blog/when-to-fix-move-or-rebuild-your-website": "/blog/is-your-website-keeping-up-with-your-business",
+    "/blog/can-buyers-find-you-when-they-ask-ai": "/blog/people-dont-only-google-you-anymore",
+  },
   integrations: [
     react(),
     sitemap(),

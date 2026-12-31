@@ -3,22 +3,21 @@
  * Figma "Article" (433:1824), the template for every article:
  * Header (590:4242): 96 top, no bottom padding; a 640 column centred in a 1000
  * prose column holds the title (H2 style, the page h1), the summary (Body-lg)
- * and the byline (Body-sm, 16 below), then 48 to a 2/1 Media/Artwork 1000 wide.
+ * and the byline (date and read time, Body-sm, 16 below), then 48 to the
+ * article's cover drawing, 2/1 and 1000 wide.
  * Body (453:4648): 64 top, 96 bottom; one 1000 prose column, blocks 48 apart:
- * lead paragraph and first section, a second 2/1 artwork, the remaining
- * sections, then the in-article CTA (704 wide, so its text lines up with the column; surface/subtle, 32 padding,
+ * lead paragraph and first sections, the second picture where the article sets
+ * it, the remaining sections, then the in-article CTA (704 wide, so its text lines up with the column; surface/subtle, 32 padding,
  * radius/md: H4 title, Body intro, primary button). The footer CTA band follows.
- * Both artworks are the Figma placeholder image, as drawn.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/site/Header.astro";
 import Footer from "../../components/site/Footer.astro";
 import SectionHeading from "../../components/ui/SectionHeading.astro";
-import Artwork from "../../components/ui/Artwork.astro";
 import Button from "../../components/ui/Button.astro";
 import LongForm from "../../components/ui/LongForm.astro";
+import BlogCover from "../../components/blog/BlogCover.astro";
 import { articles } from "../../data/blog";
-import placeholder from "../../assets/blog/placeholder.png";
 
 export function getStaticPaths() {
   return articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
@@ -26,7 +25,8 @@ export function getStaticPaths() {
 
 type Props = { article: (typeof articles)[number] };
 const { article } = Astro.props;
-const { cta } = article;
+const { cta, picture } = article;
+const published = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(article.published));
 const sections = article.sections.map(({ title, paragraphs, checklist }) => ({
   heading: title,
   blocks: [
@@ -35,7 +35,6 @@ const sections = article.sections.map(({ title, paragraphs, checklist }) => ({
   ],
 }));
 const ctaHref = `/contact?from=blog${cta.service ? `&service=${cta.service}` : ""}#enquiry`;
-const artworkSizes = "(min-width: 1064px) 1000px, 100vw";
 // Figma's checklist bullet cell is 8 × 30 with the 6px dot at y 12, so a
 // one-line item is 30 tall; LongForm's cell is one line (26) tall.
 const longFormClass = "w-full [&_li>span:first-child]:h-[30px] [&_ul]:gap-3";
@@ -50,9 +49,9 @@ const longFormClass = "w-full [&_li>span:first-child]:h-[30px] [&_ul]:gap-3";
           <div class="mx-auto flex max-w-[1000px] flex-col items-center gap-12">
             <div class="flex w-full max-w-(--container-text) flex-col gap-4">
               <SectionHeading id="article-title" level={1} size="h2" introSize="body-lg" title={article.title} intro={article.summary} />
-              <p class="text-body-sm text-fg-muted">By {article.author} · {article.published} · {article.readTime}</p>
+              <p class="text-body-sm text-fg-muted"><time datetime={article.published}>{published}</time> · {article.readTime}</p>
             </div>
-            <Artwork ratio="2/1" image={placeholder} alt="" sizes={artworkSizes} eager class="w-full" />
+            <div class="w-full"><BlogCover art={article.cover} size="article" eager /></div>
           </div>
         </div>
       </header>
@@ -60,9 +59,9 @@ const longFormClass = "w-full [&_li>span:first-child]:h-[30px] [&_ul]:gap-3";
       <div class="bg-canvas pt-(--section-normal) pb-(--section-relaxed)">
         <div class="container-page">
           <div class="mx-auto flex max-w-[1000px] flex-col items-center gap-12">
-            <LongForm intro={article.intro} sections={sections.slice(0, 1)} class={longFormClass} />
-            <Artwork ratio="2/1" image={placeholder} alt="" sizes={artworkSizes} class="w-full" />
-            <LongForm sections={sections.slice(1)} class={longFormClass} />
+            <LongForm intro={article.intro} sections={sections.slice(0, picture.after)} class={longFormClass} />
+            <div class="w-full"><BlogCover art={picture.art} size="article" /></div>
+            <LongForm sections={sections.slice(picture.after)} class={longFormClass} />
             <aside class="w-full max-w-[704px] rounded-md bg-surface-subtle p-8 max-sm:p-6" aria-labelledby="article-cta-title">
               <SectionHeading id="article-cta-title" level={2} size="h4" introSize="body" title={cta.title} intro={cta.lead}>
                 <Fragment slot="actions">
