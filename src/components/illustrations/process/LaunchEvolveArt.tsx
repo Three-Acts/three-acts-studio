@@ -5,11 +5,12 @@ import { EASE_OUT, ProcessFrame, useArtState } from "./ProcessFrame";
 /**
  * Act III · Launch & Evolve (Figma 121:2, animated 121:74).
  *
- * Rest: a dot laps the ring once every 9s (linear) with a 46px trail. As it passes a stage,
+ * Rest: a dot laps the ring once every 9s (linear) with a 46px tail. As it passes a stage,
  * the pill outline turns blue with a glow (0.15s) and fades back over 1.2s. Each completed
  * lap (passing Launch) ticks the release: v1.0, v1.1, v1.2…
- * Hover: the cycle runs 3× faster (a lap in 3s) and the trail grows to 150px; both ease
- * back on hover-off.
+ * Hover: the cycle runs 3× faster (a lap in 3s) and eases back on hover-off. The tail's
+ * end chases the dot and never stops moving: it falls behind as the dot speeds up and
+ * closes in again as both slow down.
  *
  * The lap runs on requestAnimationFrame and writes transforms directly (no re-render per
  * frame); React only re-renders when the release number ticks.
@@ -23,15 +24,16 @@ const BLUE = "#4C7DFF";
 
 const REST_SPEED = 360 / 9; // deg/s — one lap per 9s
 const HOVER_SPEED = 360 / 3; // one lap per 3s
-const REST_TRAIL = 46;
-const HOVER_TRAIL = 150;
-const SPEED_TAU = 0.35; // s — smoothing for the speed change (eases both ways)
-const TRAIL_TAU = 0.3;
-// Rest tile shows the runner just past Launch with its 46px trail.
+const SPEED_TAU = 0.35; // s, applied twice so the speed builds up gently (eases both ways)
+const TAIL_LAG = 0.716; // s the tail's end is behind the dot at a steady speed
+const lengthOf = (degrees: number) => (degrees * Math.PI * R) / 180;
+/** Tail length in px at a steady speed: 46 at rest, 138 on hover. */
+const tailAt = (speed: number) => lengthOf(speed * TAIL_LAG);
+// Rest tile shows the runner just past Launch with its 46px tail.
 const REST_ANGLE = 32;
 
 // Static frame (reduced motion) = Figma hover tile: runner by Improve, v1.2, Improve lit.
-const STILL = { angle: 255, trail: HOVER_TRAIL, ticks: 2, lit: 2 };
+const STILL = { angle: 255, trail: tailAt(HOVER_SPEED), ticks: 2, lit: 2 };
 
 const STAGES = [
   { name: "Launch", angle: 0, left: 66.2, top: -10, width: 51.6 },
@@ -61,7 +63,7 @@ export default function LaunchEvolveArt({ className }: { className?: string }) {
     activeRef.current = active;
   }, [active]);
 
-  const sim = useRef({ angle: REST_ANGLE, speed: REST_SPEED, trail: REST_TRAIL });
+  const sim = useRef({ angle: REST_ANGLE, speed: REST_SPEED, target: REST_SPEED, gap: REST_SPEED * TAIL_LAG });
 
   useEffect(() => {
     if (still || !inView) return;
@@ -99,9 +101,9 @@ export default function LaunchEvolveArt({ className }: { className?: string }) {
       const s = sim.current;
       const on = activeRef.current;
 
-      s.speed += ((on ? HOVER_SPEED : REST_SPEED) - s.speed) * (1 - Math.exp(-dt / SPEED_TAU));
-      const prevTrail = s.trail;
-      s.trail += ((on ? HOVER_TRAIL : REST_TRAIL) - s.trail) * (1 - Math.exp(-dt / TRAIL_TAU));
+      const ease = 1 - Math.exp(-dt / SPEED_TAU);
+      s.target += ((on ? HOVER_SPEED : REST_SPEED) - s.target) * ease;
+      s.speed += (s.target - s.speed) * ease;
 
       const prev = s.angle;
       const next = prev + s.speed * dt;
@@ -114,10 +116,13 @@ export default function LaunchEvolveArt({ className }: { className?: string }) {
       s.angle = next >= 360 ? next - 360 : next;
 
       spinner.style.transform = `rotate(${s.angle}deg)`;
-      if (Math.abs(s.trail - prevTrail) > 0.01) {
-        trail.setAttribute("stroke-dasharray", `${s.trail} ${C - s.trail}`);
-        trail.setAttribute("stroke-dashoffset", `${s.trail}`);
-      }
+
+      // The further behind it is, the faster the tail's end runs.
+      const steady = s.speed * TAIL_LAG;
+      s.gap = steady + (s.gap - steady) * Math.exp(-dt / TAIL_LAG);
+      const length = lengthOf(s.gap);
+      trail.setAttribute("stroke-dasharray", `${length} ${C - length}`);
+      trail.setAttribute("stroke-dashoffset", `${length}`);
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -125,7 +130,7 @@ export default function LaunchEvolveArt({ className }: { className?: string }) {
   }, [still, inView]);
 
   const angle = still ? STILL.angle : REST_ANGLE;
-  const trailLen = still ? STILL.trail : REST_TRAIL;
+  const trailLen = still ? STILL.trail : tailAt(REST_SPEED);
   const shown = still ? STILL.ticks : ticks;
 
   return (

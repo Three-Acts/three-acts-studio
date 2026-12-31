@@ -21,7 +21,7 @@
  *                           "bento" is the 5-column grid with 8px gaps, cards 2 ("narrow")
  *                           or 3 ("wide") columns wide; a "tall" card spans two rows at the
  *                           right. `cover` is the picture height in Figma pixels at 1440:
- *                           320, or 400 on Site Care; the tall Search Visibility card is 744.
+ *                           320; the tall Search Visibility card is 744.
  * band                      The dark "How it runs" band: copy, three steps, picture
  * iconCards                 Centred heading and three icon cards
  * faqs                      "Common questions", first item open
@@ -355,14 +355,14 @@ export const services: readonly Service[] = [
           body: "Jobs wait for weeks or months, because none seems worth a project.",
           art: "backlog",
           span: "narrow",
-          cover: 400,
+          cover: 320,
         },
         {
           title: "Your care log",
           body: "Every fix is tested and logged with the date and what we checked.",
           art: "care-log",
           span: "wide",
-          cover: 400,
+          cover: 320,
         },
       ],
     },

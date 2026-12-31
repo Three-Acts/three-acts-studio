@@ -8,10 +8,10 @@
  *   2. Things arrive fast and settle slowly (`out`), leave by speeding up (`in`),
  *      and travel with a hard ramp: slow, a quick jump in the middle, slow (`inOut`).
  *   3. Neighbours overlap, a few hundredths to a few tenths of a second apart.
- *   4. Lines and text are uncovered or drawn, never squashed.
+ *   4. Lines and text are uncovered, never squashed.
  *   5. The finished picture holds at least as long as a glance needs, then clears quickly.
  *
- * Layers are named after their Figma layers. Each has up to eight tracks, lists
+ * Layers are named after their Figma layers. Each has up to seven tracks, lists
  * of keyframes `[seconds, value, easing]`; the easing is how the value arrives:
  *
  *   o  opacity, a factor on top of the layer's own opacity (1 = as drawn)
@@ -21,7 +21,6 @@
  *   c  uncover from the left edge (0 = hidden, 1 = all of it)
  *   g  stretch in width from the left edge
  *   h  stretch in height from the top edge
- *   d  draw a stroke from its start (0 = nothing, 1 = all of it)
  *
  * A layer with `rest` is drawn at that opacity, and its `o` values are plain opacities.
  *
@@ -43,11 +42,14 @@ const EASE = {
 /** Leaves at `out` (towards `to`), then comes back at `at` from `from`: x, y, s (scale), r (turn). */
 const swap = (out, at, from = {}, { d = 0.7, ease = "out", fade = 0.22, leave = 0.24, to = {}, pivot } = {}) => {
   const gone = out + leave;
+  // Into place a moment before it shows, so no frame catches it on the way.
+  const set = Math.max(gone + 0.01, at - 0.05);
   const track = (key, rest) =>
     (key in from || key in to) && [
       [out, rest],
       [gone, to[key] ?? rest, "in"],
-      [at, from[key] ?? rest, "hold"],
+      [set, from[key] ?? rest, "hold"],
+      [at, from[key] ?? rest],
       [at + d, rest, ease],
     ];
   const s = track("s", 1);
@@ -56,7 +58,7 @@ const swap = (out, at, from = {}, { d = 0.7, ease = "out", fade = 0.22, leave = 
   return {
     o: [[out, 1], [gone, 0, "in"], [at, 0, "hold"], [at + fade, 1, "out"]],
     ...(moves && {
-      m: [[out, 0, 0], [gone, to.x ?? 0, to.y ?? 0, "in"], [at, from.x ?? 0, from.y ?? 0, "hold"], [at + d, 0, 0, ease]],
+      m: [[out, 0, 0], [gone, to.x ?? 0, to.y ?? 0, "in"], [set, from.x ?? 0, from.y ?? 0, "hold"], [at, from.x ?? 0, from.y ?? 0], [at + d, 0, 0, ease]],
     }),
     ...(s && { s }),
     ...(r && { r }),
@@ -73,19 +75,13 @@ const wipe = (out, at, d = 0.7, ease = "out", leave = 0.24) => ({
   c: [[out, 1], [out + leave, 0, "in"], [at, 0], [at + d, 1, ease]],
 });
 
-/** Fades a line out at `out`, then draws it at `at`. */
-const draw = (out, at, d = 0.8) => ({
-  o: [[out, 1], [out + 0.2, 0, "in"], [at, 0], [at + 0.01, 1, "hold"]],
-  d: [[at - 0.01, 1], [at, 0, "hold"], [at + d, 1, "inOut"]],
-});
-
 /** A button press at `at`: down fast, back with a little spring. */
 const press = (at, depth = 0.92) => ({ s: [[at, 1], [at + 0.1, depth, "out"], [at + 0.5, 1, "back"]] });
 
 /** Pops up well past its size and settles: a job ticked off. */
 const tick = (out, at) => ({
   ...pop(out, at),
-  s: [[out, 1], [out + 0.24, 0.8, "in"], [at, 0.2, "hold"], [at + 0.18, 1.35, "out"], [at + 0.55, 1, "inOut"]],
+  s: [[out, 1], [out + 0.24, 0.8, "in"], [at - 0.05, 0.2, "hold"], [at, 0.2], [at + 0.18, 1.35, "out"], [at + 0.55, 1, "inOut"]],
 });
 
 /** A short swell at `at`. */
@@ -178,20 +174,14 @@ const health = ["Forms", "Links", "Checkout", "Updates", "Hosting"];
 const scanAt = (i) => [1.1, 1.7, 2.4, 2.75, 3.4][i];
 const isOk = (name) => name === "Checkout" || name === "Hosting";
 
-/* What piles up: a card that lands pushes the ones under it down a little. */
-const dropAt = (i) => 0.45 + i * 0.3;
-const dropTurn = [-7, 6, -5, 8, -6];
-const drop = (i) => {
-  const card = swap(0.05 + (4 - i) * 0.03, dropAt(i), { y: -110, r: dropTurn[i] }, { d: 0.62, ease: "back", to: { y: 24 } });
-  for (let next = i + 1; next < 5; next++) {
-    const hit = dropAt(next) + 0.3;
-    const last = card.m.at(-1)[0];
-    if (hit < last) continue;
-    const depth = 5 / (next - i);
-    card.m.push([hit, 0, 0], [hit + 0.08, 0, depth, "out"], [hit + 0.29, 0, 0, "out"]);
-  }
-  return card;
-};
+/** The frame every service page card is drawn in: 360 × 270, in the middle of the Figma component. */
+const CARD = [28, 25, 360, 270];
+
+/* What piles up: one job at first, then the rest land on it, each once and for good. */
+const dropAt = (i) => 0.45 + (i && 0.25) + i * 0.3;
+const dropTurn = [-3, 3, -3, 3, -2];
+const drop = (i) =>
+  swap(0.05 + (4 - i) * 0.03, dropAt(i), { y: i === 4 ? -36 : -60, r: dropTurn[i] }, { d: 0.75, to: { y: 24 } });
 
 /**
  * root   the Figma group that holds the drawing, without its grid and fades (or how its name starts)
@@ -281,10 +271,10 @@ export const illustrations = {
     time: 7,
     from: 0.8,
     layers: {
-      "Message 1": pop(0.42, 0.95, { s: 0.6, y: 10 }, { pivot: [0, 1], to: { y: -12 } }),
+      "Message 1": pop(0.42, 0.95, { s: 0.6, y: 24 }, { pivot: [0, 1], to: { y: -12 } }),
       "Task 1 done": tick(0.3, 1.75),
-      Reply: pop(0.38, 2.15, { s: 0.6, y: 10 }, { pivot: [1, 1], to: { y: -12 } }),
-      "Message 2": pop(0.34, 3.05, { s: 0.6, y: 10 }, { pivot: [0, 1], to: { y: -12 } }),
+      Reply: pop(0.38, 2.15, { s: 0.6, y: 24 }, { pivot: [1, 1], to: { y: -12 } }),
+      "Message 2": pop(0.34, 3.05, { s: 0.6, y: 24 }, { pivot: [0, 1], to: { y: -12 } }),
       "Task 2 done": tick(0.34, 3.85),
       "Message draft": wipe(0.3, 4.4, 0.75, "type"),
     },
@@ -413,154 +403,196 @@ export const illustrations = {
     },
   },
 
-  /* The service page cards. Covers of other heights than 320 are cut to the cover. */
+  /* The service page cards. Every drawing is one 360 × 270 frame, so they can be
+     swapped and a new one starts from the same shape. */
   "marketing-sites": {
-    root: "Best work first",
-    view: [88, 0, 240, 320],
-    time: 4,
+    root: "Drawing",
+    view: CARD,
+    time: 4.6,
     from: 0.4,
     once: true,
     layers: {
       "Featured work": {
         o: [[0.05, 1], [0.3, 0, "in"], [0.45, 0], [0.65, 1, "out"]],
-        m: [[0.05, 0, 0], [0.3, -8, 20, "in"], [0.45, -8, 44, "hold"], [1.05, -8, 8, "out"], [1.45, -8, 8], [1.9, 0, 0, "inOut"]],
-        s: [[0.44, 1], [0.45, 0.94, "hold"], [1.45, 0.94], [1.9, 1.04, "inOut"], [2.3, 1, "out"]],
+        m: [[0.05, 0, 0], [0.3, -8, 20, "in"], [0.4, -8, 44, "hold"], [0.45, -8, 44], [1.05, -8, 8, "out"], [1.45, -8, 8], [1.9, 0, 0, "inOut"]],
+        s: [[0.05, 1], [0.4, 0.94, "hold"], [1.45, 0.94], [1.9, 1, "inOut"]],
       },
       ...numbered("Work", 3, (i) => swap(0.05 + i * 0.03, 0.85 + i * 0.09, { y: 30 }, { to: { y: 10 } })),
-      ...numbered("Work name", 3, (i) => wipe(0.05, 1.15 + i * 0.09, 0.5)),
-      "Next step": pop(0, 1.95, { s: 0.4 }),
+      // Getting in touch is what the page is for, so that is where the visitor ends up.
+      "Next step": join(pop(0, 2, { s: 0.4 }), press(3.2)),
+      Click: click(3.2),
+      Cursor: pointer(3.05, 3.8, 70, 92),
     },
   },
   stores: {
-    root: "Browse by grade",
-    view: [72, 0, 272, 320],
-    time: 3.8,
+    root: "Drawing",
+    view: CARD,
+    time: 5.6,
     from: 0.4,
     once: true,
     layers: {
-      "Filter selected": {
-        o: [[0.05, 1], [0.3, 0.35, "in"], [1.2, 0.35], [1.3, 1, "out"]],
-        s: [[1.15, 1], [1.25, 0.86, "out"], [1.65, 1, "back"]],
-      },
+      // One filter picks out its products, then the other picks out different ones.
+      "Filter 4 on": { rest: 0, o: [[1.4, 0], [1.5, 1, "out"], [3.4, 1], [3.55, 0, "out"]] },
+      "Filter 2 on": { o: [[0.05, 1], [0.3, 0, "out"], [3.4, 0], [3.5, 1, "out"]] },
       ...Object.assign(
         {},
-        ...["Product 1", "New product 1", "Product 2", "Product 3", "New product 2", "Product 4", "New product 3", "Product 5"].map((name, i) => {
-          const at = 0.42 + i * 0.05;
-          const enter = swap(0.05 + i * 0.015, at, { y: i < 4 ? 24 : 8 }, { d: 0.6, to: { y: 8 } });
-          if (!name.startsWith("New")) return { [name]: enter };
-          const chosen = 1.5 + ["New product 1", "New product 2", "New product 3"].indexOf(name) * 0.14;
-          enter.o[3] = [at + 0.22, 0.3, "out"];
-          enter.o.push([chosen, 0.3], [chosen + 0.25, 1, "out"]);
-          return { [name]: join(enter, { s: [[chosen, 1], [chosen + 0.18, 1.09, "out"], [chosen + 0.7, 1, "inOut"]] }) };
+        ...[2, 5, 7].map((n, i) => ({
+          [`Product ${n}`]: {
+            o: [[1.4, 1], [1.7, 0.5, "out"], [3.4, 0.5], [3.6, 1, "out"]],
+          },
+          [`Match ${n}`]: {
+            o: [[0.05, 1], [0.3, 0, "out"], [3.42 + i * 0.1, 0], [3.54 + i * 0.1, 1, "out"]],
+            s: [[0.35, 1], [0.4, 0.6, "hold"], [3.42 + i * 0.1, 0.6], [3.92 + i * 0.1, 1, "out"]],
+          },
+        })),
+        ...[3, 4, 6].map((n, i) => ({
+          [`Product ${n}`]: {
+            rest: 0.5,
+            o: [[0.05, 0.5], [0.3, 1, "out"], [3.4, 1], [3.7, 0.5, "out"]],
+          },
+          [`Match ${n}`]: {
+            rest: 0,
+            o: [[1.42 + i * 0.1, 0], [1.54 + i * 0.1, 1, "out"], [3.4, 1], [3.6, 0, "out"]],
+            s: [[0.35, 1], [0.4, 0.6, "hold"], [1.42 + i * 0.1, 0.6], [1.92 + i * 0.1, 1, "out"]],
+          },
+        })),
+        ...[1, 8].map((n) => ({
+          [`Product ${n}`]: { rest: 0.5, o: [[0.05, 0.5], [0.3, 1, "out"], [1.4, 1], [1.7, 0.5, "out"]] },
+        })),
+      ),
+      "Click 4": click(1.4),
+      Click: click(3.4),
+      Cursor: {
+        rest: 0,
+        o: [[0.45, 0], [0.65, 1, "out"], [4, 1], [4.45, 0, "in"]],
+        m: [
+          [0.4, 0, 0], [0.45, 170, 96, "hold"], [1.3, 111, 0, "inOut"], [2.5, 111, 0], [3.3, 0, 0, "inOut"],
+          [4, 0, 0], [4.45, 22, 34, "in"], [4.5, 0, 0, "hold"],
+        ],
+      },
+    },
+  },
+  tools: {
+    root: "Drawing",
+    view: CARD,
+    time: 4.8,
+    from: 0.4,
+    once: true,
+    layers: {
+      "Price value": wipe(0.05, 0.6, 0.65, "type"),
+      Caret: { m: [[0.05, 0, 0], [0.29, -45, 0, "in"], [0.6, -45, 0], [1.25, 0, 0, "type"]] },
+      Publish: press(2, 0.9),
+      Click: click(2),
+      Cursor: pointer(1.85, 2.45, 84, 60),
+      "Live product": swap(0.05, 2.15, { x: -96, y: 50, s: 0.72 }, { d: 0.9, fade: 0.1, to: { x: 14, y: 8 } }),
+      "Live price": wipe(0.05, 2.65, 0.5),
+    },
+  },
+  "old-links": {
+    root: "Drawing",
+    view: CARD,
+    time: 4.8,
+    from: 0.4,
+    once: true,
+    layers: {
+      // Someone clicks a link they saved long ago, and it opens the right page of the new site.
+      Cursor: pointer(1.35, 2, 96, 104),
+      "Old link": press(1.45, 0.94),
+      Click: click(1.45),
+      "New page": swap(0.05, 1.6, { x: -169, y: -89, s: 0.2 }, { d: 0.95, fade: 0.14, to: { x: 10, y: 10 } }),
+      "Page image": wipe(0.02, 2.05, 0.7, "out", 0.2),
+      "Page button": pop(0.02, 2.3, { s: 0.6 }, { leave: 0.2 }),
+      Arrived: pop(0.02, 2.75, { s: 0.2 }, { leave: 0.2 }),
+    },
+  },
+  "products-intact": {
+    root: "Drawing",
+    view: CARD,
+    time: 5,
+    from: 0.45,
+    once: true,
+    layers: {
+      // Picked up on the old site, carried over and put down on the new one.
+      "Moving product": {
+        o: [[0.05, 1], [0.2, 0, "in"], [0.26, 0], [0.42, 1, "out"]],
+        m: [[0.2, 0, 0], [0.23, -82, -98, "hold"], [1.75, -82, -98], [2.85, 0, 0, "inOut"]],
+        s: [[1.4, 1], [1.65, 1.07, "out"], [2.8, 1.07], [3.1, 1, "out"]],
+      },
+      Cursor: {
+        rest: 0,
+        o: [[0.6, 0], [0.8, 1, "out"], [3.35, 1], [3.8, 0, "in"]],
+        m: [
+          [0.5, 0, 0], [0.55, -130, 40, "hold"], [1.35, -82, -98, "inOut"], [1.75, -82, -98], [2.85, 0, 0, "inOut"],
+          [3.35, 0, 0], [3.8, 26, 30, "in"], [3.85, 0, 0, "hold"],
+        ],
+      },
+      Checked: pop(0, 3.2, { s: 0.2 }),
+    },
+  },
+  "checkout-tested": {
+    root: "Drawing",
+    view: CARD,
+    time: 4.2,
+    from: 0.45,
+    once: true,
+    layers: {
+      "Rebuilt form": swap(0.1, 0.5, { x: -46, y: -40, s: 0.96 }, { d: 0.85, ease: "inOut", leave: 0.16, to: { y: 14 } }),
+      ...numbered("Value", 4, (i) => wipe(0.26, 1.2 + i * 0.22, 0.45, "type", 0.05)),
+      "Tested button": pop(0.26, 2.25, { s: 0.7 }, { leave: 0.05, ease: "out" }),
+      "Tested tick": pop(0.26, 2.6, { s: 0.1 }, { leave: 0.05 }),
+    },
+  },
+  "pages-retired": {
+    root: "Drawing",
+    view: CARD,
+    time: 5,
+    from: 0.45,
+    once: true,
+    layers: {
+      // Visits are counted on every page. Two get none, are signed off and make way.
+      ...Object.assign(
+        {},
+        ...[1, 2, 4, 6].map((n, i) => ({
+          [`Visits ${n}`]: { h: [[0.05, 1], [0.35, 0.001, "in"], [0.6 + i * 0.12, 0.001], [1.5 + i * 0.12, 1, "out"]], pivot: [0.5, 1] },
+        })),
+        ...[3, 5].map((n, i) => {
+          const signed = 2.5 + i * 0.6;
+          return {
+            [`No visits ${n}`]: wipe(0.05, 1.5 + i * 0.15, 0.5, "type"),
+            [`Signed off ${n}`]: pop(0.05, signed, { s: 0.2 }),
+            [`Unused page ${n}`]: {
+              rest: 0.35,
+              o: [[0.05, 0.35], [0.4, 1, "out"], [signed + 0.2, 1], [signed + 0.8, 0.35, "inOut"]],
+            },
+          };
         }),
       ),
     },
   },
-  tools: {
-    root: "Edit and publish",
-    view: [36, 0, 344, 320],
-    time: 3.9,
-    from: 0.4,
-    once: true,
-    extra: [[null, ring(88, 198, 11)]],
-    layers: {
-      "Price value": wipe(0.05, 0.6, 0.5, "type"),
-      Caret: { m: [[0.05, 0, 0], [0.29, -37, 0, "in"], [0.6, -37, 0], [1.1, 0, 0, "type"]] },
-      Publish: press(1.45, 0.88),
-      Click: click(1.47),
-      "Live product": swap(0.05, 1.6, { x: -70, y: 46, s: 0.72 }, { d: 0.9, fade: 0.1, to: { x: 14, y: 8 } }),
-      "Live price": wipe(0.05, 2.05, 0.5),
-    },
-  },
-  "old-links": {
-    root: "Redirect map",
-    view: [77.6, 0, 600, 320],
-    time: 4.4,
-    from: 0.4,
-    once: true,
-    layers: Object.assign(
-      {},
-      ...[1, 2, 3, 4].map((n, i) => ({
-        [`Line ${n}`]: draw(0.08 + i * 0.03, 0.45 + i * 0.32, 0.75),
-        [`Label ${n}`]: join(pop(0.05 + i * 0.03, 0.72 + i * 0.32, { s: 0.6 }), n === 3 ? pulse(2.7, 1.08) : {}),
-        [`New path ${n}`]: wipe(0.05 + i * 0.03, 1.02 + i * 0.32, 0.6),
-      })),
-    ),
-  },
-  "products-intact": {
-    root: "Product move",
-    view: [24.4, 0, 452, 320],
-    time: 4,
-    from: 0.4,
-    once: true,
-    layers: {
-      "Moving product": {
-        o: [[0.12, 1], [0.35, 0, "in"], [0.45, 0], [0.65, 1, "out"]],
-        m: [[0.35, 0, 0], [0.36, -96, -31, "hold"], [1.05, -96, -31], [2, 0, 0, "inOut"]],
-        s: [[0.35, 1], [0.36, 0.55, "hold"], [0.45, 0.55], [0.9, 0.66, "back"], [1.05, 0.66], [2, 1, "inOut"]],
-        r: [[1.05, 0], [1.5, 5, "inOut"], [2.15, 0, "back"]],
-      },
-      "Move line": draw(0, 1.15, 1.1),
-      Destination: pulse(2.15, 1.07),
-      // They travel with the product: it keeps them.
-      Variants: pulse(2.2, 1.08),
-    },
-  },
-  "checkout-tested": {
-    root: "Checkout form",
-    view: [115.4, 0, 270, 320],
-    time: 4,
-    from: 0.45,
-    once: true,
-    layers: {
-      "Rebuilt form": swap(0.1, 0.5, { x: -40, y: -28, s: 0.96 }, { d: 0.85, ease: "inOut", leave: 0.16, to: { y: 14 } }),
-      ...numbered("Value", 4, (i) => wipe(0.26, 1.15 + i * 0.2, 0.45, "type", 0.05)),
-      "Tested button": join(pop(0.26, 2.1, { s: 0.7 }, { leave: 0.05 }), pulse(2.72, 1.04)),
-      "Tested tick": pop(0.26, 2.45, { s: 0.1 }, { leave: 0.05 }),
-    },
-  },
-  "pages-retired": {
-    root: "Retired posts",
-    view: [106.1, 0, 543, 320],
-    time: 3.8,
-    from: 0.6,
-    once: true,
-    layers: {
-      "Post set aside": {
-        rest: 0.4,
-        o: [[0.1, 0.4], [0.6, 1, "inOut"], [1.3, 1], [1.9, 0.4, "inOut"]],
-        m: [[0.1, 0, 0], [0.6, 0, -52, "inOut"], [1.3, 0, -52], [2, 0, 0, "inOut"]],
-        r: [[1.3, 0], [1.6, -5, "inOut"], [2.2, 0, "back"]],
-      },
-      // Signed off first; the page landing gives it a nudge.
-      "Sign-off": join(pop(0.05, 0.7, { s: 0.6, y: -16 }), { m: [[1.72, 0, 0], [1.82, 0, 5, "out"], [2.2, 0, 0, "back"]] }),
-      "Sign-off tick": pop(0.05, 0.95, { s: 0.1 }),
-    },
-  },
   backlog: {
-    root: "Request pile",
-    view: [40.4, -40, 420, 400],
-    time: 4,
-    from: 0.42,
+    root: "Drawing",
+    view: CARD,
+    time: 4.4,
+    // The first job is already there.
+    from: 0.98,
     once: true,
     layers: each([5, 4, 3, 2, 1].map((n) => `Request ${n}`), drop),
   },
   "care-log": {
-    root: "Care log",
-    view: [113.6, -40, 528, 400],
-    time: 4,
-    from: 0.4,
+    root: "Drawing",
+    view: CARD,
+    time: 4.6,
+    from: 0.95,
     once: true,
     layers: {
-      Rail: { o: [[0.05, 1], [0.3, 0, "in"], [0.55, 0], [0.56, 1, "hold"]], h: [[0.5, 1], [0.55, 0.001, "hold"], [1.85, 1, "inOut"]] },
-      ...numbered("Entry", 4, (i) => swap(0.05 + (3 - i) * 0.03, 0.45 + i * 0.3, { y: i < 3 ? 26 : 12 }, { to: { y: 8 } })),
-      ...numbered("Entry tick", 4, (i) => pop(0.05, 0.65 + i * 0.3, { s: 0.1 })),
+      ...numbered("Entry", 4, (i) => swap(0.05 + (3 - i) * 0.03, 0.45 + i * 0.1, { y: 18 }, { to: { y: 8 } })),
+      ...numbered("Entry tick", 4, (i) => pop(0.02, 1.3 + i * 0.45, { s: 0.2 }, { leave: 0.2 })),
     },
   },
   "search-results": {
-    root: "Search results",
+    root: "Drawing",
     front: ["Your page"],
-    view: [76.4, 0, 348, 320],
+    view: CARD,
     time: 3.8,
     from: 0.4,
     once: true,
@@ -574,39 +606,42 @@ export const illustrations = {
       "Your page": {
         o: [[0.05, 1], [0.3, 0, "in"], [1.16, 0], [1.38, 1, "out"]],
         m: [[0.3, 0, 0], [0.31, 0, 40, "hold"], [1.16, 0, 40], [1.7, 0, 30, "out"], [1.8, 0, 30], [2.45, 0, 0, "inOut"]],
-        s: [[1.8, 1], [2.12, 1.04, "inOut"], [2.55, 1, "out"]],
       },
     },
   },
   "buyer-answers": {
-    root: "Product page",
-    view: [76.4, 0, 348, 320],
-    time: 3.2,
-    from: 0.5,
+    root: "Drawing",
+    view: CARD,
+    time: 6,
+    from: 0.6,
     once: true,
     layers: {
-      Description: { m: [[0.05, 0, 0], [0.5, 0, -41, "inOut"], [0.62, 0, -41], [1.22, 0, 0, "inOut"]] },
-      Answer: swap(0, 0.87, { y: -14, s: 0.9 }, { d: 0.65, ease: "back", leave: 0.2 }),
-      "Answer marker": pop(0, 1.04, { s: 0.1 }, { leave: 0.2 }),
-      Label: wipe(0, 1.14, 0.8, "type", 0.2),
+      // The page as it was, then room is made, then the answer is written into it.
+      Answer: swap(0, 2.3, { y: -6, s: 0.97 }, { d: 0.8, fade: 0.4, leave: 0.25 }),
+      Description: {
+        o: [[0, 1], [0.25, 0, "in"], [0.35, 0], [0.58, 1, "out"]],
+        m: [[0.25, 0, 0], [0.3, 0, -41, "hold"], [1.4, 0, -41], [2.4, 0, 0, "inOut"]],
+      },
+      "Answer marker": pop(0, 2.8, { s: 0.2 }, { leave: 0.2 }),
+      Label: wipe(0, 3.05, 1.35, "type", 0.2),
     },
   },
   "ai-answer": {
-    root: "AI answer",
-    view: [208.1, -57.9, 442, 435.8],
-    scale: 560 / 418,
-    time: 4.7,
-    from: 0.4,
+    root: "Drawing",
+    view: CARD,
+    scale: 1.5,
+    time: 5.8,
+    from: 0.95,
     once: true,
     layers: {
       Prompt: pop(0.05, 0.45, { s: 0.6, y: 14 }, { pivot: [1, 1], to: { y: -8 } }),
-      "Assistant mark": pop(0.05, 0.95, { s: 0.3 }),
-      Glyph: { r: [[1.05, 0], [1.5, 180, "inOut"], [1.9, 360, "inOut"]] },
-      "Answer line 1": wipe(0.08, 1.55, 0.8, "type"),
-      "Answer text": wipe(0.08, 2.3, 0.35, "type"),
-      Citation: join(pop(0.05, 2.6, { s: 0.6 }, { pivot: [0, 0.5] }), pulse(3.2, 1.1)),
-      Heading: swap(0.05, 2.7, { y: -6 }, { to: { y: -6 } }),
-      ...numbered("Source", 3, (i) => join(swap(0.05 + (2 - i) * 0.03, 2.8 + i * 0.1, { y: -8 }, { to: { y: -6 } }), i === 0 ? pulse(3.55, 1.03) : {})),
+      "Assistant mark": pop(0.05, 1.05, { s: 0.3 }),
+      Glyph: { r: [[1.2, 0], [2, 360, "inOut"]] },
+      "Answer line 1": wipe(0.08, 1.9, 0.7, "type"),
+      "Answer line 2": wipe(0.08, 2.45, 0.7, "type"),
+      "Your answer": swap(0.05, 3.1, { y: 10, s: 0.94 }, { d: 0.75, to: { y: -6 } }),
+      "Your site": wipe(0.05, 3.3, 0.6, "type"),
+      ...numbered("Source", 3, (i) => swap(0.05 + (2 - i) * 0.03, 3.8 + i * 0.12, { y: -8 }, { to: { y: -6 } })),
     },
   },
 };
@@ -623,8 +658,6 @@ const PROPERTIES = {
   c: ["clip-path", (k) => `inset(-4px ${num(102 - k[1] * 106)}% -4px -4px)`],
   g: ["scale", (k) => `${num(k[1])} 1`],
   h: ["scale", (k) => `1 ${num(k[1])}`],
-  // Every drawn stroke has pathLength 1.
-  d: ["stroke-dasharray", (k) => `${num(k[1])} ${num(1.01 - k[1])}`],
 };
 const PIVOT = { g: [0, 0.5], h: [0.5, 0] };
 
@@ -663,7 +696,7 @@ export function motionCss(art) {
     if (pivot) still += `${scope} ${selector}{transform-origin:${pivot.map((n) => `${n * 100}%`).join(" ")}}`;
     if (layer.rest !== undefined) still += `${scope} ${selector}{opacity:${layer.rest}}`;
     play += `${scope}[data-play] ${selector}{animation:${names
-      .map((id) => `${id} ${time}s linear ${once ? "1" : "infinite"}`)
+      .map((id) => `${id} ${time}s linear ${once ? "1" : "infinite"} backwards`)
       .join(",")}}`;
   }
   play += `${scope}[data-play="first"] [data-l]{animation-delay:-${from}s}`;

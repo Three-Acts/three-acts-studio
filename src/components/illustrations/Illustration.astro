@@ -38,6 +38,10 @@ const width = art.view[2] * (scale ?? art.scale ?? 1);
   aria-hidden="true"
 >
   <style is:inline set:html={motionCss(name)}></style>
+  <script is:inline>
+    // Cleared before the first paint, so the finished picture never flashes.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.currentScript.parentElement.dataset.play = "first";
+  </script>
   <Fragment set:html={files[`../../assets/illustrations/${name}.svg`]} />
 </div>
 
@@ -51,6 +55,8 @@ const width = art.view[2] * (scale ?? art.scale ?? 1);
     display: block;
     width: 100%;
     height: auto;
+    /* Parts may start outside the frame; the surface cuts them off. */
+    overflow: visible;
   }
   :global(:where(.illustration [data-l])) {
     transform-box: fill-box;

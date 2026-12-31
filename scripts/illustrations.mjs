@@ -43,7 +43,7 @@ const extract = (art, { root, view, layers, extra, front }) => ({
         const drawing = find(svg, (node) => node.attributes?.id?.startsWith(root))?.node;
         if (!drawing) throw new Error(`${art}: no layer named “${root}”`);
         for (const [after] of extra ?? []) if (!after) drawing.children.push(drawing.children.shift());
-        for (const [name, { d, rest }] of Object.entries(layers)) {
+        for (const [name, { rest }] of Object.entries(layers)) {
           const layer = find(drawing, (node) => (node.attributes?.["data-extra"] ?? node.attributes?.id) === name);
           if (!layer) throw new Error(`${art}: no layer named “${name}”`);
           const { node, parent } = layer;
@@ -51,7 +51,6 @@ const extract = (art, { root, view, layers, extra, front }) => ({
             delete node.attributes["data-extra"];
           }
           if (rest !== undefined) delete node.attributes.opacity;
-          if (d) node.attributes.pathLength = "1";
           parent.children.splice(parent.children.indexOf(node), 1, group({ "data-l": layerId(name) }, [node]));
         }
         for (const name of front ?? []) {

@@ -10,38 +10,24 @@ interface Props {
 }
 
 const { art, h } = Astro.props;
-
-/** Fade lengths of the grid where they differ from the usual 140, 64 and 80: sides, top, bottom. */
-const fades: Partial<Record<FeatureArt, readonly [number, number, number]>> = {
-  "marketing-sites": [72, 40, 48],
-  stores: [72, 40, 48],
-  tools: [72, 40, 48],
-  "products-intact": [100, 64, 80],
-  "checkout-tested": [100, 64, 80],
-  "search-results": [80, 56, 70],
-  "buyer-answers": [80, 56, 70],
-  "ai-answer": [120, 96, 96],
-};
 ---
 
-<ArtSurface fade={fades[art]} class:list={["feature-art", `feature-art--${art}`]} style={`--cover: ${h}px`}>
+<ArtSurface step={h > 320 ? 48 : 32} class="feature-art" style={`--cover: ${h}px`}>
   <Illustration name={art} />
 </ArtSurface>
 
 <style>
-  /* Stacked cards are as tall as their picture; from 1024 up they keep Figma's cover. */
+  /* Every drawing has the same shape. Stacked cards leave a little room above and
+     below it; from 1024 up they keep Figma's cover. */
+  :global(.feature-art) {
+    min-height: 300px;
+  }
+  :global(.art-surface.feature-art > .illustration) {
+    width: min(100% - 16px, var(--illustration-w));
+  }
   @media (width >= 64rem) {
     :global(.feature-art) {
       height: var(--cover);
-    }
-  }
-  /* Figma mobile crops the space around the answer and draws the backlog smaller. */
-  @media (width < 48rem) {
-    :global(.feature-art--ai-answer > .illustration) {
-      margin-block: -6.85%;
-    }
-    :global(.feature-art--backlog > .illustration) {
-      width: min(90%, var(--illustration-w));
     }
   }
 </style>
