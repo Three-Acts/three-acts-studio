@@ -177,11 +177,10 @@ const isOk = (name) => name === "Checkout" || name === "Hosting";
 /** The feature cards are drawn at component size: 360 × 270, in the middle of 416 × 320. */
 const CARD = [28, 25, 360, 270];
 
-/* What piles up: one job at first, then the rest land on it, each once and for good. */
-const dropAt = (i) => 0.45 + (i && 0.25) + i * 0.3;
-const dropTurn = [-3, 3, -3, 3, -2];
-const drop = (i) =>
-  swap(0.05 + (4 - i) * 0.03, dropAt(i), { y: i === 4 ? -36 : -60, r: dropTurn[i] }, { d: 0.75, to: { y: 24 } });
+/* What piles up: the first jobs land one at a time, each sooner after the last,
+   until they pour in. They line up in order, the oldest at the bottom. */
+const landAt = [0.5, 1.4, 2.1, 2.6, 2.92, 3.12, 3.25, 3.35];
+const land = (i) => swap(0.05 + (7 - i) * 0.02, landAt[i], { y: -44 }, { d: 0.6, fade: 0.14, to: { y: 14 } });
 
 /**
  * root   the Figma group that holds the drawing, without its grid and fades (or how its name starts)
@@ -550,20 +549,22 @@ export const illustrations = {
     from: 0.45,
     once: true,
     layers: {
-      // Visits are counted on every page. Two get none, are signed off and make way.
+      // Visits are counted on every page. Two get none, are crossed off and make way.
       ...Object.assign(
         {},
         ...[1, 2, 4, 6].map((n, i) => ({
           [`Visits ${n}`]: { h: [[0.05, 1], [0.35, 0.001, "in"], [0.6 + i * 0.12, 0.001], [1.5 + i * 0.12, 1, "out"]], pivot: [0.5, 1] },
         })),
         ...[3, 5].map((n, i) => {
-          const signed = 2.5 + i * 0.6;
+          const retired = 2.5 + i * 0.6;
           return {
             [`No visits ${n}`]: wipe(0.05, 1.5 + i * 0.15, 0.5, "type"),
-            [`Signed off ${n}`]: pop(0.05, signed, { s: 0.2 }),
+            [`Retired ${n}`]: pop(0.05, retired, { s: 0.2 }),
+            // The dashed outline is what stays behind, so it waits for the cross.
+            [`Empty place ${n}`]: { o: [[0.05, 1], [0.3, 0, "in"], [retired + 0.2, 0], [retired + 0.8, 1, "inOut"]] },
             [`Unused page ${n}`]: {
               rest: 0.35,
-              o: [[0.05, 0.35], [0.4, 1, "out"], [signed + 0.2, 1], [signed + 0.8, 0.35, "inOut"]],
+              o: [[0.05, 0.35], [0.4, 1, "out"], [retired + 0.2, 1], [retired + 0.8, 0.35, "inOut"]],
             },
           };
         }),
@@ -573,11 +574,10 @@ export const illustrations = {
   backlog: {
     root: "Drawing",
     view: CARD,
-    time: 4.4,
-    // The first job is already there.
-    from: 0.98,
+    time: 5.2,
+    from: 0.45,
     once: true,
-    layers: each([5, 4, 3, 2, 1].map((n) => `Request ${n}`), drop),
+    layers: each([8, 7, 6, 5, 4, 3, 2, 1].map((n) => `Request ${n}`), land),
   },
   "care-log": {
     root: "Drawing",
@@ -631,7 +631,7 @@ export const illustrations = {
     root: "Drawing",
     view: CARD,
     scale: 1.5,
-    time: 5.8,
+    time: 6.6,
     from: 0.95,
     once: true,
     layers: {
@@ -639,10 +639,13 @@ export const illustrations = {
       "Assistant mark": pop(0.05, 1.05, { s: 0.3 }),
       Glyph: { r: [[1.2, 0], [2, 360, "inOut"]] },
       "Answer line 1": wipe(0.08, 1.9, 0.7, "type"),
-      "Answer line 2": wipe(0.08, 2.45, 0.7, "type"),
-      "Your answer": swap(0.05, 3.1, { y: 10, s: 0.94 }, { d: 0.75, to: { y: -6 } }),
-      "Your site": wipe(0.05, 3.3, 0.6, "type"),
-      ...numbered("Source", 3, (i) => swap(0.05 + (2 - i) * 0.03, 3.8 + i * 0.12, { y: -8 }, { to: { y: -6 } })),
+      // The mention is written as part of the sentence, then listed as a source.
+      "Answer line 2": wipe(0.08, 2.52, 0.34, "type"),
+      "Your mention": wipe(0.08, 2.86, 0.42, "type"),
+      "Answer line 2 end": wipe(0.08, 3.28, 0.2, "type"),
+      "Answer line 3": wipe(0.08, 3.52, 0.5, "type"),
+      "Sources label": wipe(0.08, 4.1, 0.25, "type"),
+      ...numbered("Source", 3, (i) => swap(0.05 + (2 - i) * 0.03, 4.4 + i * 0.12, { y: -8 }, { to: { y: -6 } })),
     },
   },
 };
