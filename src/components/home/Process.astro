@@ -6,14 +6,12 @@
  * top and bottom padding and 24 between the art and the copy; the copy (title
  * H6, h3; body Body-sm, text/secondary, 4 apart) is inset 24.
  *
- * The art is the animated Process illustration for each act, centred in a
- * 420 × 282 frame (Figma "Process art") and scaled to the column width; each
- * stage is its hover group (data-hover-group). The frame is a flex column, not
- * a centring grid: a grid item shrinks to its content, which collapsed the
- * width-driven Stage to its minimum scale.
+ * The art is the animated Process illustration for each act, on the dark art
+ * grid in a 324 tall cell; each stage is its hover group (data-hover-group).
  */
 import Section from "../ui/Section.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
+import ArtSurface from "../illustrations/ArtSurface.astro";
 
 import StrategyArt from "../illustrations/process/StrategyArt";
 import DesignBuildArt from "../illustrations/process/DesignBuildArt";
@@ -60,11 +58,13 @@ const titleId = `${id}-title`;
           data-hover-group
           class:list={["flex min-w-0 flex-col gap-6 border-l border-line py-6"]}
         >
-          <div class="flex w-full flex-col justify-center overflow-clip max-md:h-[282px] md:aspect-[420/282]">
-            {step.art === "strategy" && <StrategyArt client:visible />}
-            {step.art === "design-build" && <DesignBuildArt client:visible />}
-            {step.art === "launch-evolve" && <LaunchEvolveArt client:visible />}
-          </div>
+          <ArtSurface tone="dark" height={324} class="process-art">
+            <div class="relative w-full max-w-104">
+              {step.art === "strategy" && <StrategyArt client:visible />}
+              {step.art === "design-build" && <DesignBuildArt client:visible />}
+              {step.art === "launch-evolve" && <LaunchEvolveArt client:visible />}
+            </div>
+          </ArtSurface>
           <div class="flex flex-col gap-1 px-6">
             <h3 class="text-h6 text-pretty text-fg">{step.title}</h3>
             <p class="text-body-sm text-pretty text-fg-muted">{step.body}</p>
@@ -74,3 +74,12 @@ const titleId = `${id}-title`;
     }
   </ol>
 </Section>
+
+<style>
+  /* The stages sit straight on the section, and the art has its own gap. */
+  :global(div.art-surface.process-art) {
+    min-height: 0;
+    border-radius: 0;
+    background: none;
+  }
+</style>

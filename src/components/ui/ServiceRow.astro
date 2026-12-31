@@ -1,8 +1,8 @@
 ---
 /**
  * Figma "Section/Service Row" (577:3790). surface/subtle, radius 4, 352 tall at
- * desktop, on the 5-column grid: art cell in columns 1–3 (bottom-aligned,
- * centred, clipped), content in columns 4–5 (32px top/right/bottom padding):
+ * desktop, on the 5-column grid: art cell in columns 1–3 (centred,
+ * clipped), content in columns 4–5 (32px top/right/bottom padding):
  * title (H3) and summary (Body, text/secondary, ≤ 480) 10px apart; with
  * `items` (Figma "Show list"), 24px to three Body-sm text/secondary items 8
  * apart, each after a 6px accent dot (a 6 × 14 bullet cell, 12 before the
@@ -33,7 +33,7 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
   ]}
 >
   <div
-    class="service-row__art flex min-w-0 items-end justify-center overflow-clip md:pt-4 lg:col-span-3 max-xl:[&>img]:h-auto max-xl:[&>img]:w-full max-xl:[&>img]:max-w-(--art-w)"
+    class="service-row__art flex min-w-0 items-center justify-center overflow-clip lg:col-span-3 max-xl:[&>img]:h-auto max-xl:[&>img]:w-full max-xl:[&>img]:max-w-(--art-w)"
   >
     <slot />
   </div>
