@@ -4,7 +4,18 @@ export function getEnquirySource(value: string | null, fallback = "unknown") {
   return (sources as readonly string[]).includes(value ?? "") ? value! : fallback;
 }
 
-type EnquiryEvent = "enquiry_open" | "enquiry_form_start" | "enquiry_email_click" | "generate_lead";
+type EnquiryEvent = "enquiry_open" | "enquiry_form_start" | "enquiry_email_click" | "call_time_select" | "enquiry_error" | "generate_lead";
+export type EnquiryType = "project" | "call" | "email";
+type SiteEvent = "select_content" | "faq_open" | "section_view" | "media_start" | "media_progress" | "media_complete";
+type Details = {
+  enquiry_source?: string;
+  enquiry_method?: string;
+  enquiry_type?: EnquiryType;
+  item_type?: string;
+  item_name?: string;
+  placement?: string;
+  percent?: number;
+};
 
 declare global {
   interface Window {
@@ -12,11 +23,27 @@ declare global {
   }
 }
 
-export function trackEnquiry(event: EnquiryEvent, source: string, method?: "direct" | "draft" | "form") {
-  const details = { enquiry_source: getEnquirySource(source), enquiry_method: method ?? "none" };
-  // Only send to Tag Manager when the visitor has opted in. The local custom event is PII-free.
-  if (document.documentElement.dataset.analyticsConsent === "granted") {
-    (window.dataLayer ??= []).push({ event, ...details });
-  }
+// Tag Manager remembers every value it is given until the page changes. Sending each
+// key every time stops one event's details from leaking into the next.
+const blank: Record<keyof Details, undefined> = {
+  enquiry_source: undefined,
+  enquiry_method: undefined,
+  enquiry_type: undefined,
+  item_type: undefined,
+  item_name: undefined,
+  placement: undefined,
+  percent: undefined,
+};
+
+/** Sends to Tag Manager only when the visitor has opted in. Returns whether it was sent. Never pass personal details. */
+export function track(event: EnquiryEvent | SiteEvent, details: Details) {
+  if (document.documentElement.dataset.analyticsConsent !== "granted") return false;
+  (window.dataLayer ??= []).push({ event, ...blank, ...details });
+  return true;
+}
+
+export function trackEnquiry(event: EnquiryEvent, source: string, type: EnquiryType, method?: "direct" | "draft" | "form") {
+  const details = { enquiry_source: getEnquirySource(source), enquiry_method: method ?? "none", enquiry_type: type };
+  track(event, details);
   window.dispatchEvent(new CustomEvent(`threeacts:${event}`, { detail: details }));
 }

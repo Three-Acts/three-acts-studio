@@ -25,6 +25,7 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
 
 <script>
   import { trackEnquiry } from "../../lib/enquiry-tracking";
+  import "../../lib/site-tracking";
 
   const settings = document.querySelector<HTMLElement>("[data-analytics-settings]");
   if (settings) {
@@ -128,7 +129,10 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
       "[data-enquiry-link], [data-enquiry-email]",
     );
     if (!link || event.defaultPrevented) return;
-    if (link.dataset.enquiryLink) trackEnquiry("enquiry_open", link.dataset.enquiryLink);
-    if (link.dataset.enquiryEmail) trackEnquiry("enquiry_email_click", link.dataset.enquiryEmail, "direct");
+    if (link.dataset.enquiryLink) {
+      const call = link instanceof HTMLAnchorElement && link.hash === "#book-a-call";
+      trackEnquiry("enquiry_open", link.dataset.enquiryLink, call ? "call" : "project");
+    }
+    if (link.dataset.enquiryEmail) trackEnquiry("enquiry_email_click", link.dataset.enquiryEmail, "email", "direct");
   });
 </script>

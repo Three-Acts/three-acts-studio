@@ -79,8 +79,9 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
       const linked = trigger.dataset.enquiryLink ?? trigger.dataset.enquirySource ?? null;
       // Contact's own cards keep the source the visitor arrived with (?from=header, menu…).
       const from = linked === "contact" ? getEnquirySource(query.get("from"), "contact") : getEnquirySource(linked);
-      show(trigger.hash === "#book-a-call" ? "call" : "project", trigger, from);
-      trackEnquiry("enquiry_open", from);
+      const next = trigger.hash === "#book-a-call" ? "call" : "project";
+      show(next, trigger, from);
+      trackEnquiry("enquiry_open", from, next);
     }
 
     function onHashChange() {
@@ -88,7 +89,7 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
         show(location.hash === "#book-a-call" ? "call" : "project", null, getEnquirySource(query.get("from"), "contact"));
       } else if (location.hash === "#start-project") {
         show("project", null, "deep-link");
-        trackEnquiry("enquiry_open", "deep-link");
+        trackEnquiry("enquiry_open", "deep-link", "project");
       }
     }
 
@@ -195,7 +196,12 @@ export default function EnquiryDialog({ email, endpoint, topics, serviceTopics }
               {isCall && (
                 <>
                   <div hidden={!!slot}>
-                    <CallPicker onSelect={setSlot} />
+                    <CallPicker
+                      onSelect={(start) => {
+                        setSlot(start);
+                        trackEnquiry("call_time_select", source, "call");
+                      }}
+                    />
                   </div>
                   {slot && (
                     <EnquiryForm

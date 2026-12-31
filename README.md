@@ -24,15 +24,23 @@ The dedicated contact page is `/contact`; the homepage enquiry dialog and `/#sta
 ## Google Tag Manager and enquiry measurement
 
 - Add the studio web container's public `GTM-…` ID as `PUBLIC_GTM_ID` in the desired Vercel environment, then rebuild. Leave it unset until the container and privacy copy have been reviewed. This ID is public; never put an API secret into a `PUBLIC_` variable. The site loads Tag Manager only after the visitor allows analytics. Advertising consent stays denied; don't enable ad tags without a separate approved consent setup.
-- Add the studio's GA4 Google tag to that container. Set GA4 event triggers on the exact custom events below and send `enquiry_source` and `enquiry_method` through Data Layer Variables if useful. Review GA4 enhanced-measurement form interactions and remove duplicate key events. Do not collect field values, mailto URLs, or contact-query strings as tracking data. Use a privacy-reviewed page URL/referrer configuration and disable user-provided data collection unless specifically approved.
-- GA4 key event: `generate_lead` only. The other events are diagnostics, not leads. Verify in Tag Assistant and GA4 DebugView before publishing the workspace or using it in ad optimisation.
+- Add the studio's GA4 Google tag to that container, plus one GA4 event tag that forwards every event below: event name `{{Event}}`, a custom-event trigger matching their names, and one Data Layer Variable per parameter. Don't also keep a separate `generate_lead` tag, or each lead counts twice. Turn off GA4 enhanced-measurement form interactions and user-provided data collection (the Cookies and Privacy pages promise that form details are not sent). Never send field values, mailto URLs or contact query strings.
+- GA4 key event: `generate_lead` only. The other events are diagnostics, not leads. Register `enquiry_source`, `enquiry_type`, `enquiry_method`, `item_type`, `item_name`, `placement` and `percent` as event-scoped custom dimensions, or reports can't show them. Verify in Tag Assistant and GA4 DebugView before publishing the workspace or using it in ad optimisation.
 
-| Data-layer event | When |
-| --- | --- |
-| `enquiry_open` | Enquiry dialog opens or a tagged link opens the contact section |
-| `enquiry_form_start` | First form focus per visit/open |
-| `enquiry_email_click` | Email link clicked or a draft opens, never a lead |
-| `generate_lead` | Configured form endpoint accepts a valid submission, once per submission |
+| Data-layer event | When | Parameters |
+| --- | --- | --- |
+| `enquiry_open` | Enquiry overlay opens, or a link that opens it is clicked | `enquiry_source`, `enquiry_type` (`project`, `call`) |
+| `enquiry_form_start` | First form focus per open | same |
+| `call_time_select` | A call time is picked | same |
+| `enquiry_error` | The endpoint refused or timed out | same |
+| `enquiry_email_click` | Email link clicked or a draft opens, never a lead | same (`enquiry_type` is `email` for a plain link), `enquiry_method` |
+| `generate_lead` | Configured form endpoint accepts a valid submission, once per submission | same, `enquiry_method` |
+| `select_content` | Link to a service, case study or article clicked | `item_type`, `item_name` (slug), `placement` (section id, `header`, `menu`, `footer`) |
+| `faq_open` | A question is opened | `item_name` (question), `placement` |
+| `section_view` | A section with an id reaches the middle of the screen, once per page view | `item_name` (section id) |
+| `media_start`, `media_progress`, `media_complete` | Showreel or voice message played; progress at 25, 50 and 75 | `item_type` (`video`, `audio`), `item_name`, `percent` |
+
+Page and media events live in `src/lib/site-tracking.ts` and need no markup. Nothing is sent before the visitor accepts analytics. GA4 itself adds page views, scrolls, outbound clicks and campaign tags (UTM).
 
 The public endpoint must accept the documented JSON, validate input server-side, rate-limit or otherwise defend against spam, and return 2xx **only after** delivery or durable recording is accepted. Configure HTTPS and CORS for the studio origin if it is external. Smoke-test actual inbox receipt independently, endpoint failures, duplicate submits, and the no-endpoint draft path. Cloudflare Email Routing forwards inbound mail only; it does not provide the site's form endpoint.
 
