@@ -1,21 +1,17 @@
 import { useEffect, useState, type ReactNode, type RefObject } from "react";
-import { Stage } from "../../motion/Stage";
 import { useCardActive } from "../../motion/useCardActive";
 import "./process.css";
 
 /**
  * Shared frame for the three Process illustrations (Figma Illustration/Process).
  *
- * The art is drawn in a 376 × 236 frame, centred on a 13:10 stage like every other
- * illustration: 338 × 260 around the art, scaled up to the 416 × 320 component.
- * It shrinks with its column. The grid behind it belongs to the page
- * (ArtSurface.astro).
+ * One inline SVG, 13:10 like every other illustration. The art is drawn in a
+ * 376 × 236 frame, centred on a 338 × 260 view that shows at 416 × 320 (the
+ * Figma component) and shrinks with its column. The grid behind it belongs to
+ * the page (ArtSurface.astro).
  */
-const STAGE_W = 416;
-const STAGE_H = 320;
-const SCALE = STAGE_W / 338;
-const ART_W = 376;
-const ART_H = 236;
+const VIEW = { w: 338, h: 260 };
+const ART = { w: 376, h: 236 };
 
 /** Figma easing names, as cubic-bezier tuples (motion's "easeOut"/"easeInOut"). */
 export const EASE_OUT = [0, 0, 0.58, 1] as const;
@@ -50,20 +46,9 @@ export function ProcessFrame({ rootRef, className, children, data }: ProcessFram
       className={className ? `select-none ${className}` : "select-none"}
       {...data}
     >
-      <Stage width={STAGE_W} height={STAGE_H} anchor="center">
-        <div
-          className="absolute"
-          style={{
-            left: (STAGE_W - ART_W) / 2,
-            top: (STAGE_H - ART_H) / 2,
-            width: ART_W,
-            height: ART_H,
-            transform: `scale(${SCALE})`,
-          }}
-        >
-          {children}
-        </div>
-      </Stage>
+      <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} fill="none" className="mx-auto block h-auto w-full max-w-104">
+        <g transform={`translate(${(VIEW.w - ART.w) / 2} ${(VIEW.h - ART.h) / 2})`}>{children}</g>
+      </svg>
     </div>
   );
 }

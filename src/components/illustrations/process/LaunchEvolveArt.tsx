@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { EASE_OUT, ProcessFrame, useArtState } from "./ProcessFrame";
+import { EASE_OUT, ProcessFrame, svgId, useArtState } from "./ProcessFrame";
 
 /**
  * Act III · Launch & Evolve (Figma 121:2, animated 121:74).
@@ -51,11 +51,14 @@ const version = (n: number) => `v${1 + Math.floor(n / 10)}.${n % 10}`;
 
 export default function LaunchEvolveArt({ className }: { className?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const spinnerRef = useRef<HTMLDivElement>(null);
+  const spinnerRef = useRef<SVGGElement>(null);
   const trailRef = useRef<SVGCircleElement>(null);
-  const litRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const litRefs = useRef<(SVGGElement | null)[]>([]);
+  const labelRefs = useRef<(SVGTextElement | null)[]>([]);
   const { active, inView, still } = useArtState(rootRef);
+  const uid = useId();
+  const glow = svgId(uid, "glow");
+  const pillGlow = svgId(uid, "pill-glow");
   const [ticks, setTicks] = useState(0);
 
   const activeRef = useRef(active);
@@ -84,9 +87,9 @@ export default function LaunchEvolveArt({ className }: { className?: string }) {
       );
       labelRefs.current[i]?.animate(
         [
-          { color: MUTED, easing: easeOut },
-          { color: BRIGHT, offset: at, easing: easeOut },
-          { color: MUTED },
+          { fill: MUTED, easing: easeOut },
+          { fill: BRIGHT, offset: at, easing: easeOut },
+          { fill: MUTED },
         ],
         t,
       );
@@ -135,114 +138,105 @@ export default function LaunchEvolveArt({ className }: { className?: string }) {
 
   return (
     <ProcessFrame rootRef={rootRef} className={className}>
-      <div
-        className="absolute"
-        style={{ left: LOOP.x, top: LOOP.y, width: LOOP.size, height: LOOP.size }}
-      >
+      <defs>
+        {/* Figma glows: the runner 0 0 16 @90%, a lit stage 0 0 18 @40% */}
+        <filter id={glow} x="-800%" y="-800%" width="1700%" height="1700%">
+          <feGaussianBlur stdDeviation="8" />
+        </filter>
+        <filter id={pillGlow} x="-60%" y="-160%" width="220%" height="420%">
+          <feGaussianBlur stdDeviation="9" />
+        </filter>
+      </defs>
+      <g transform={`translate(${LOOP.x} ${LOOP.y})`}>
         {/* Track: 72 dashes, white @13% */}
-        <svg width={LOOP.size} height={LOOP.size} overflow="visible" className="absolute inset-0">
+        <circle
+          cx={R}
+          cy={R}
+          r={R}
+          stroke="#fff"
+          strokeOpacity={0.13}
+          strokeDasharray={`3 ${C / 72 - 3}`}
+          strokeDashoffset={1.5}
+        />
+
+        {/* Runner + trail rotate together around the ring centre. */}
+        <g
+          ref={spinnerRef}
+          className="will-change-transform"
+          style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${R}px ${R}px` }}
+        >
           <circle
+            ref={trailRef}
             cx={R}
             cy={R}
             r={R}
-            fill="none"
-            stroke="#fff"
-            strokeOpacity={0.13}
-            strokeDasharray={`3 ${C / 72 - 3}`}
-            strokeDashoffset={1.5}
+            stroke={BLUE}
+            strokeOpacity={0.9}
+            strokeWidth={2}
+            strokeLinecap="round"
+            transform={`rotate(-90 ${R} ${R})`}
+            strokeDasharray={`${trailLen} ${C - trailLen}`}
+            strokeDashoffset={trailLen}
           />
-        </svg>
-
-        {/* Runner + trail rotate together around the ring centre. */}
-        <div
-          ref={spinnerRef}
-          className="absolute inset-0 will-change-transform"
-          style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${R}px ${R}px` }}
-        >
-          <svg width={LOOP.size} height={LOOP.size} overflow="visible" className="absolute inset-0">
-            <circle
-              ref={trailRef}
-              cx={R}
-              cy={R}
-              r={R}
-              fill="none"
-              stroke={BLUE}
-              strokeOpacity={0.9}
-              strokeWidth={2}
-              strokeLinecap="round"
-              transform={`rotate(-90 ${R} ${R})`}
-              strokeDasharray={`${trailLen} ${C - trailLen}`}
-              strokeDashoffset={trailLen}
-            />
-          </svg>
           {/* Figma Runner: 9px white dot, 4px spread @25% + 16px blur @90% blue glow */}
-          <div
-            className="absolute size-[9px] rounded-full bg-white"
-            style={{
-              left: R - 4.5,
-              top: -4.5,
-              boxShadow: "0 0 0 4px rgba(76, 125, 255, 0.25), 0 0 16px rgba(76, 125, 255, 0.9)",
-            }}
-          />
-        </div>
+          <circle cx={R} cy={0} r={4.5} fill={BLUE} fillOpacity={0.9} filter={`url(#${glow})`} />
+          <circle cx={R} cy={0} r={8.5} fill={BLUE} fillOpacity={0.25} />
+          <circle cx={R} cy={0} r={4.5} fill="#fff" />
+        </g>
 
         {STAGES.map((st, i) => {
           const lit = still && i === STILL.lit;
+          const line = { x: 0.5, y: 0.5, width: st.width - 1, height: 19, rx: 9.5 };
           return (
-            <div
-              key={st.name}
-              className="absolute h-5 rounded-full border border-white/8 bg-[#1A1A1A]"
-              style={{ left: st.left, top: st.top, width: st.width }}
-            >
-              <span
+            <g key={st.name} transform={`translate(${st.left} ${st.top})`}>
+              <rect width={st.width} height={20} rx={10} fill="#1A1A1A" />
+              <rect {...line} stroke="#fff" strokeOpacity={0.08} />
+              <g
                 ref={(el) => {
                   litRefs.current[i] = el;
                 }}
-                className="absolute -inset-px rounded-full border"
-                style={{
-                  borderColor: "rgba(76, 125, 255, 0.75)",
-                  boxShadow: "0 0 18px rgba(77, 125, 255, 0.4)",
-                  opacity: lit ? 1 : 0,
-                }}
-              />
-              <span
+                opacity={lit ? 1 : 0}
+              >
+                {/* The glow shows around the pill, not through it. */}
+                <rect width={st.width} height={20} rx={10} fill="#4D7DFF" fillOpacity={0.4} filter={`url(#${pillGlow})`} />
+                <rect width={st.width} height={20} rx={10} fill="#1A1A1A" />
+                <rect {...line} stroke={BLUE} strokeOpacity={0.75} />
+              </g>
+              <text
                 ref={(el) => {
                   labelRefs.current[i] = el;
                 }}
-                className="absolute top-[3px] left-2 font-sans text-[9.5px] leading-[11.5px] font-medium whitespace-nowrap"
-                style={{ color: lit ? BRIGHT : MUTED }}
+                x={9}
+                y={13.2}
+                className="font-sans"
+                fontSize={9.5}
+                fontWeight={500}
+                fill={lit ? BRIGHT : MUTED}
               >
                 {st.name}
-              </span>
-            </div>
+              </text>
+            </g>
           );
         })}
 
         {/* Figma Release: "RELEASE" eyebrow + version, centred in the ring */}
-        <div className="absolute text-center" style={{ left: 42, top: 62, width: 100 }}>
-          <span
-            className="block font-mono text-[9.5px] leading-[13px] font-medium"
-            style={{ color: MUTED, letterSpacing: 0.76 }}
-          >
-            RELEASE
-          </span>
-          <span className="relative mt-[5px] block h-9">
-            <motion.span
-              key={shown}
-              className="absolute inset-x-0 top-0 font-sans text-[30px] leading-9 font-semibold"
-              style={{ color: BRIGHT, letterSpacing: -0.9 }}
-              initial={shown === 0 || still ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                opacity: { duration: 0.4, ease: EASE_OUT },
-                y: { duration: 0.5, ease: EASE_OUT },
-              }}
-            >
-              {version(shown)}
-            </motion.span>
-          </span>
-        </div>
-      </div>
+        <text x={R} y={71.9} textAnchor="middle" className="font-mono" fontSize={9.5} fontWeight={500} letterSpacing={0.76} fill={MUTED}>
+          RELEASE
+        </text>
+        <motion.g
+          key={shown}
+          initial={shown === 0 || still ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            opacity: { duration: 0.4, ease: EASE_OUT },
+            y: { duration: 0.5, ease: EASE_OUT },
+          }}
+        >
+          <text x={R} y={108.9} textAnchor="middle" className="font-sans" fontSize={30} fontWeight={600} letterSpacing={-0.9} fill={BRIGHT}>
+            {version(shown)}
+          </text>
+        </motion.g>
+      </g>
     </ProcessFrame>
   );
 }

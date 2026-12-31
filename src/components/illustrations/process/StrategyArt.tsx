@@ -152,8 +152,8 @@ export default function StrategyArt({ className }: { className?: string }) {
         height={FIELD.h}
         viewBox={`0 0 ${FIELD.w} ${FIELD.h}`}
         overflow="visible"
-        className="absolute"
-        style={{ left: FIELD.x, top: FIELD.y }}
+        x={FIELD.x}
+        y={FIELD.y}
         initial={false}
         animate={state}
       >
