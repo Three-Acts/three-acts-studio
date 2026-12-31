@@ -11,7 +11,6 @@
 import Section from "../ui/Section.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
 import ProofTile from "../ui/ProofTile.astro";
-import VoiceTestimonial from "./VoiceTestimonial.astro";
 import { quote, results, voice } from "../../data/proof";
 
 ---
@@ -24,6 +23,6 @@ import { quote, results, voice } from "../../data/proof";
 
     {results.map((result) => <ProofTile type="result" {...result} />)}
 
-    <VoiceTestimonial {...voice} class="min-h-[520px] md:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1" />
+    <ProofTile type="audio" {...voice} class="min-h-[520px] md:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1" />
   </div>
 </Section>

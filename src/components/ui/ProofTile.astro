@@ -1,10 +1,13 @@
 ---
 /**
- * Figma "Card/Proof tile" (56:64), Type = Quote / Result.
- * surface/subtle, a border/subtle hairline (drawn inside, as Figma's stroke,
- * so it doesn't move the content), radius 8, 24 padding; content spread top
- * to bottom.
+ * Figma "Card/Proof tile" (56:64), the one card for client proof.
+ * Type = Quote / Result / Audio (Video is designed but not used on the site).
+ * Quote and Result: surface/subtle, a border/subtle hairline (drawn inside, as
+ * Figma's stroke, so it doesn't move the content), radius 8, 24 padding;
+ * content spread top to bottom.
  *
+ * audio   a voice message to play, in ProofTileAudio.astro (min 520, or as tall
+ *         as its row).
  * quote   the quote in H3 with its opening mark hung 14 to the left, then the
  *         attribution: a 46 avatar (radius 2), a 1 × 40 border/default rule
  *         and the name (Label) over the role (Body-sm, text/secondary), 12
@@ -15,18 +18,21 @@
  */
 import ArrowOut from "./ArrowOut.astro";
 import { Image } from "astro:assets";
-import type { ProofQuote, ProofResult } from "../../data/proof";
+import type { ProofQuote, ProofResult, ProofVoice } from "../../data/proof";
+import ProofTileAudio from "./ProofTileAudio.astro";
 
 type Props =
   | ({ type: "quote"; class?: string } & ProofQuote)
-  | ({ type: "result"; size?: "default" | "compact"; class?: string } & ProofResult);
+  | ({ type: "result"; size?: "default" | "compact"; class?: string } & ProofResult)
+  | ({ type: "audio"; class?: string } & ProofVoice);
 
 const props = Astro.props;
 const tile = "flex min-w-0 flex-col justify-between gap-6 rounded-md bg-surface-subtle p-6 inset-ring inset-ring-line";
 ---
 
+{props.type === "audio" && <ProofTileAudio {...props} />}
 {
-  props.type === "quote" ? (
+  props.type === "quote" && (
     <figure class:list={[tile, props.class]}>
       <blockquote class="relative text-h3 text-pretty text-fg">
         <span aria-hidden="true" class="absolute top-0 -left-3.5">
@@ -51,7 +57,10 @@ const tile = "flex min-w-0 flex-col justify-between gap-6 rounded-md bg-surface-
         </span>
       </figcaption>
     </figure>
-  ) : (
+  )
+}
+{
+  props.type === "result" && (
     <div class:list={[tile, props.size === "compact" ? "md:min-h-40" : "min-h-[260px]", props.class]}>
       <div class="flex flex-col gap-3">
         <p class="text-h1 text-pretty text-fg">{props.figure}</p>

@@ -5,7 +5,7 @@
  * quote    Card/Proof tile, Type = Quote: a real, approved quote (Amy van
  *          Niekerk, Designing Minds) with the client's logo as the avatar.
  * results  Card/Proof tile, Type = Result.
- * voice    Card/Testimonial, Type = Audio: a voice message from the same client.
+ * voice    Card/Proof tile, Type = Audio: a voice message from the same client.
  *
  * LAUNCH BLOCKERS: the results are Figma placeholders, built as drawn on
  * instruction ("[Result]", the bracketed details, and the "7,400+" figure,
