@@ -59,7 +59,7 @@ export const results: readonly ProofResult[] = [
 export const voice: ProofVoice = {
   name: "Amy van Niekerk",
   role: "Designing Minds",
-  src: "https://media.threeacts.dev/audio/testimonial-voice.mp3",
+  src: "https://studio-assets.threeacts.dev/audio/audio-testimonial-voice_0f5f92fd-c443-4faf-9fbf-31e49db443c8.mp3",
   duration: 50.6,
   captions: [],
   bars: [13, 15, 14, 14, 14, 21, 14, 16, 17, 20, 21, 14, 17, 12, 15, 23, 24, 12, 20, 14, 25, 14, 3, 19, 22, 15, 17, 14, 14, 17, 20, 14, 25, 18, 16, 16, 20, 20, 19, 13, 24, 11, 15, 7],

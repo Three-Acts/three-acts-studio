@@ -28,8 +28,8 @@ import iconMagnifyingGlass from "../../assets/home/showreel-icon-magnifying-glas
 // no-inline: a file under 4 KB would otherwise become a data: URL.
 import captions from "../../assets/home/showreel.en.vtt?url&no-inline";
 
-/** Hosted on Cloudflare R2. Replacing the file at this address updates the site. */
-const video = "https://media.threeacts.dev/motion/three-acts-on-monday.mp4";
+/** Source resolves approved replacements for this file at build time. */
+const video = "https://studio-assets.threeacts.dev/videos/video-three-acts-on-monday_f833084d-9d44-4902-97ca-60694d88e440.mp4";
 
 const cover = await getImage({ src: poster, width: 1280, format: "webp", quality: 80 });
 

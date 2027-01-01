@@ -1,3 +1,4 @@
+import { applyStudioMedia, approvedMedia, studio } from "./media.ts";
 import { writeFile } from "node:fs/promises";
 import { ApiRequestError, createApiClient } from "@three-acts/sdk";
 import { createPublishedContent, type RedirectRule } from "@three-acts/sdk/content";
@@ -5,13 +6,14 @@ import type { CmsRecord } from "@three-acts/sdk/cms";
 import type { AstroIntegration } from "astro";
 
 type Marker = { site: string; revision: string; featureDigest: string; canonicalOrigin?: string };
-type Snapshot = { site: string; revision: string; collections: Record<string, CmsRecord[]>; redirects: RedirectRule[] };
+type Snapshot = { media?: Record<string, string>; site: string; revision: string; collections: Record<string, CmsRecord[]>; redirects: RedirectRule[] };
 type Env = Record<string, string | undefined>;
 
 export type SourceContent = {
   articles: CmsRecord[];
   redirects: RedirectRule[];
   staging: boolean;
+  media?: Parameters<typeof applyStudioMedia>[1];
   /** Writes the file that tells Source which version this build shows. */
   finish(output: URL): Promise<void>;
 };
@@ -53,6 +55,7 @@ export async function loadSource(env: Env, siteUrl: string, request: typeof fetc
       articles: snapshot.collections[articles] ?? [],
       redirects: snapshot.redirects ?? [],
       staging: true,
+      media: snapshot.media ?? {},
       finish: (output) => write(output, "three-acts-staging.json", { site: identity, revision: snapshot.revision }),
     };
   }
@@ -79,6 +82,7 @@ export async function loadSource(env: Env, siteUrl: string, request: typeof fetc
     articles: records,
     redirects,
     staging: false,
+    media: identity === studio ? (paths) => approvedMedia(apiFetch, marker.revision, paths) : {},
     async finish(output) {
       if (JSON.stringify(await readMarker()) !== JSON.stringify(marker)) throw new Error("Source published something new during this build. Build again.");
       await write(output, "three-acts-publication.json", marker);
@@ -120,7 +124,10 @@ export function sourceContent(source: SourceContent | undefined): AstroIntegrati
           },
         });
       },
-      "astro:build:done": ({ dir }) => source?.finish(dir),
+      "astro:build:done": async ({ dir }) => {
+        await applyStudioMedia(dir, source?.media ?? {});
+        await source?.finish(dir);
+      },
     },
   };
 }

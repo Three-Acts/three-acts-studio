@@ -1,3 +1,4 @@
+import { parseImageValue } from "@three-acts/sdk/cms";
 import { parseArticleBody } from "@three-acts/sdk/content";
 import type { CmsRecord } from "@three-acts/sdk/cms";
 import { articles as written } from "../data/blog.ts";
@@ -53,7 +54,7 @@ function toArticle(values: Record<string, unknown>): Article {
     title: text("title"),
     summary: text("summary"),
     cover: (covers.includes(cover) ? cover : "steps") as ArticleCover,
-    picture: text("picture") || undefined,
+    picture: parseImageValue(values.picture)?.src || undefined,
     published: text("published"),
     readTime: readTime(`${intro} ${body}`),
     intro,

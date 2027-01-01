@@ -7,11 +7,11 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/media-cdn.mjs",
+    "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "test:media": "node --test scripts/media-cdn.test.mjs",
+    "test:media": "node --test scripts/media-cdn.test.mjs scripts/studio-media.test.ts",
     "test:source": "node --test scripts/source.test.ts"
   },
   "dependencies": {
@@ -29,6 +29,7 @@
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sharp": "0.35.6",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {

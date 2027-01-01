@@ -54,11 +54,13 @@ Page and media events live in `src/lib/site-tracking.ts` and need no markup. Not
 
 The public endpoint must accept the documented JSON, validate input server-side, rate-limit or otherwise defend against spam, and return 2xx **only after** delivery or durable recording is accepted. Configure HTTPS and CORS for the studio origin if it is external. Smoke-test actual inbox receipt independently, endpoint failures, duplicate submits, and the no-endpoint draft path. Cloudflare Email Routing forwards inbound mail only; it does not provide the site's form endpoint.
 
-## Production media CDN
+## Studio Assets
 
-Set `PUBLIC_MEDIA_CDN=1` in production to serve the public, verified images from Cloudflare R2 at `media.threeacts.dev`. Fonts and application bundles remain first-party. Development and preview use local media; production falls back to the site origin for unlisted or changed assets.
+The public film and audio URLs live in Showreel.astro and proof.ts. The build matches the other published graphics and clips by their exact paths in src/source/media.json. The originals stay in the repository for local rendering and as the source for smaller responsive sizes.
 
-When updating media, build without the flag, upload the new outputs to `three-acts-studio` under versioned keys, verify them over HTTPS, and update `scripts/media-cdn.manifest.json` with the built path, R2 key and SHA-256. Leave the files in the repository and build output for future edits and local fallback. Do not add unpublished originals or client media outside the public site.
+To change a file, open the Studio workspace in Source, select the existing file in Assets and choose Replace. Check the staging build, then publish. The website asks the SDK for approved replacements from the same publication as the articles. Staging reads only its reviewed snapshot. Replacing a picture regenerates its smaller sizes from the new file. Keep the same crop and use WebP, JPEG, PNG or AVIF for responsive pictures. Update the captions or audio timing in the repository when the recording changes.
+
+When adding or rebuilding a graphic, add its new Astro output path and corresponding Studio asset path to the manifest. Only the largest size of each picture needs an entry. Verify desktop, mobile, social links and playback before release. Keep any file referenced by the website even when the Assets screen shows no CMS record using it.
 
 ## Design tokens
 
