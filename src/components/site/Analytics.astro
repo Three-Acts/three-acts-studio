@@ -54,6 +54,8 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
       const script = document.createElement("script");
       script.dataset.threeactsGtm = "";
       script.async = true;
+      script.onload = () => { document.documentElement.dataset.analyticsScript = "ready"; };
+      script.onerror = () => { document.documentElement.dataset.analyticsScript = "failed"; };
       script.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(id);
       document.head.append(script);
     }

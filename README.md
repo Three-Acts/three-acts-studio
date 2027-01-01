@@ -15,7 +15,7 @@ pnpm check      # type-check .astro + .ts/.tsx
 | What | Where |
 | --- | --- |
 | Site name, email, URL | `src/data/site.ts` |
-| Where "Start a project" submissions go | `PUBLIC_ENQUIRY_ENDPOINT` in `.env` (see `.env.example`). The form POSTs JSON `{ name, email, company, topics[], message, source, page }`. Without it, the form opens the visitor's email app with the message pre-filled. |
+| Where "Start a project" submissions go | `PUBLIC_ENQUIRY_ENDPOINT` in `.env` (see `.env.example`). With no endpoint the visitor gets a prefilled email draft. |
 | When a 20-minute call can be requested | `src/data/booking.ts`: the call times and closed days. Replace `openSlots` to read a calendar API. The chosen time goes to the same endpoint, in `message`, with the topic `20-minute call`. |
 | Production domain (canonical, sitemap, OG) | `site` in `astro.config.mjs` |
 
@@ -52,7 +52,13 @@ Blog articles are edited in [Three Acts Source](https://source.threeacts.dev) on
 
 Page and media events live in `src/lib/site-tracking.ts` and need no markup. Nothing is sent before the visitor accepts analytics. GA4 itself adds page views, scrolls, outbound clicks and campaign tags (UTM).
 
-The public endpoint must accept the documented JSON, validate input server-side, rate-limit or otherwise defend against spam, and return 2xx **only after** delivery or durable recording is accepted. Configure HTTPS and CORS for the studio origin if it is external. Smoke-test actual inbox receipt independently, endpoint failures, duplicate submits, and the no-endpoint draft path. Cloudflare Email Routing forwards inbound mail only; it does not provide the site's form endpoint.
+### Studio forms
+
+The Source endpoint is https://api.threeacts.dev/api/forms/submit. Use it only with PUBLIC_WORKSPACE=three-acts-studio and PUBLIC_SITE=studio. Confirm the Inquiry inbox and its notification recipients in Source before changing PUBLIC_ENQUIRY_ENDPOINT. Existing deployments using /api/enquiries keep the email delivery flow. Each build renders the privacy notice for its selected endpoint.
+
+Project enquiries and requested calls use the SDK inquiry schema. Services, call time, current site, page path and opener stay with the message. The same answers reuse the same idempotency key on retry. Only a confirmed receipt fires generate_lead. The SDK form events use the constant content ID inquiry. A call remains a request for a time. No slot is reserved.
+
+The SDK reads published analytics settings. An empty first configuration falls back to the verified PUBLIC_GTM_ID. Only GTM-MG25X7R8 can load, only with consent, and never from a staging snapshot. In Source select Google Tag Manager and Ask visitors first. The reports property and the tracking container are separate settings.
 
 ## Studio Assets
 

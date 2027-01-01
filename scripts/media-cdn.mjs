@@ -1,9 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
-import { extname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { extname, join } from 'node:path';
 
-const productionOrigin = 'https://media.threeacts.dev';
 const siteOrigins = ['https://www.threeacts.dev', 'https://threeacts.dev'];
 const mediaExtension = /\.(?:avif|gif|ico|jpe?g|png|svg|webp|mp4|webm|ogg|ogv|mp3|m4a|wav|aac|vtt|woff2?)$/i;
 // Deliberately exclude dot segments, URL punctuation and escapes. The current
@@ -85,7 +83,7 @@ async function* walk(root) {
   }
 }
 
-export async function applyMediaCdn({ dist = 'dist', manifest, origin = productionOrigin }) {
+export async function applyMediaCdn({ dist = 'dist', manifest, origin }) {
   const parsedOrigin = new URL(origin);
   if (parsedOrigin.protocol !== 'https:' || (origin !== parsedOrigin.origin && origin !== parsedOrigin.origin + '/')) {
     throw new Error('Media CDN must be a bare HTTPS origin');
@@ -132,16 +130,3 @@ export async function applyMediaCdn({ dist = 'dist', manifest, origin = producti
   }
   return { eligible: urls.size, skipped, files, bundledFallbacks };
 }
-
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  // Never send local development/preview assets to production’s public bucket.
-  if (process.env.MEDIA_CDN_ENABLE === '1' || (process.env.VERCEL_ENV === 'production' && process.env.PUBLIC_MEDIA_CDN === '1')) {
-    const manifest = JSON.parse(await readFile(process.argv[2] ?? 'scripts/media-cdn.manifest.json', 'utf8'));
-    const result = await applyMediaCdn({ manifest, origin: process.env.MEDIA_CDN_ORIGIN ?? productionOrigin });
-    console.log('Media CDN: %d eligible assets, %d local fallbacks, %d updated files',
-      result.eligible, result.skipped.length, result.files.length);
-    if (result.bundledFallbacks.length) console.log('Kept immutable bundles:', result.bundledFallbacks.join(', '));
-    if (result.skipped.length) console.log('Kept local:', result.skipped.join(', '));
-  }
-}
-

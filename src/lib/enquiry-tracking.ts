@@ -1,3 +1,5 @@
+import type { ANALYTICS_EVENTS } from "@three-acts/sdk/analytics";
+
 const sources = ["header", "menu", "menu-call", "hero", "pricing", "final-cta", "footer", "footer-call", "deep-link", "contact", "service", "work", "faq", "about", "blog", "unknown"] as const;
 
 export function getEnquirySource(value: string | null, fallback = "unknown") {
@@ -7,7 +9,10 @@ export function getEnquirySource(value: string | null, fallback = "unknown") {
 type EnquiryEvent = "enquiry_open" | "enquiry_form_start" | "enquiry_email_click" | "call_time_select" | "enquiry_error" | "generate_lead";
 export type EnquiryType = "project" | "call" | "email";
 type SiteEvent = "select_content" | "faq_open" | "section_view" | "media_start" | "media_progress" | "media_complete";
+type FormEvent = Extract<typeof ANALYTICS_EVENTS[number]["name"], "form_start" | "form_submit" | "enquiry_submitted">;
 type Details = {
+  content_type?: "form";
+  content_id?: "inquiry";
   enquiry_source?: string;
   enquiry_method?: string;
   enquiry_type?: EnquiryType;
@@ -26,6 +31,8 @@ declare global {
 // Tag Manager remembers every value it is given until the page changes. Sending each
 // key every time stops one event's details from leaking into the next.
 const blank: Record<keyof Details, undefined> = {
+  content_type: undefined,
+  content_id: undefined,
   enquiry_source: undefined,
   enquiry_method: undefined,
   enquiry_type: undefined,
@@ -36,7 +43,7 @@ const blank: Record<keyof Details, undefined> = {
 };
 
 /** Sends to Tag Manager only when the visitor has opted in. Returns whether it was sent. Never pass personal details. */
-export function track(event: EnquiryEvent | SiteEvent, details: Details) {
+export function track(event: EnquiryEvent | SiteEvent | FormEvent, details: Details) {
   if (document.documentElement.dataset.analyticsConsent !== "granted") return false;
   (window.dataLayer ??= []).push({ event, ...blank, ...details });
   return true;
@@ -46,4 +53,12 @@ export function trackEnquiry(event: EnquiryEvent, source: string, type: EnquiryT
   const details = { enquiry_source: getEnquirySource(source), enquiry_method: method ?? "none", enquiry_type: type };
   track(event, details);
   window.dispatchEvent(new CustomEvent(`threeacts:${event}`, { detail: details }));
+}
+
+
+/** Source's form reports use a fixed ID, never a field value or the submission receipt. */
+export function trackInquiryForm(event: "form_start" | "form_submit") {
+  const recorded = track(event, { content_type: "form", content_id: "inquiry" });
+  if (recorded && event === "form_submit") track("enquiry_submitted", {});
+  return recorded;
 }

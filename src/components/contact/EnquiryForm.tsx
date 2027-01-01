@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import { trackEnquiry } from "../../lib/enquiry-tracking";
+import { recording, sendInquiry, sourceEndpoint } from "../../lib/studio-inquiry";
+import { trackEnquiry, trackInquiryForm } from "../../lib/enquiry-tracking";
 
 type Props = {
   email: string;
@@ -28,6 +29,7 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
   const receipt = useRef<HTMLParagraphElement>(null);
   const started = useRef(false);
   const pending = useRef(false);
+  const typed = useRef(false);
   const previous = useRef<{ body: string; key: string } | null>(null);
   const type = slot ? "call" : "project";
   const requestedTime = slot ? `${callDate.format(slot)} SAST (UTC+2)` : "";
@@ -87,21 +89,29 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
     try {
       const body = JSON.stringify(payload);
       if (previous.current?.body !== body) previous.current = { body, key: crypto.randomUUID() };
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "Idempotency-Key": previous.current.key,
-        },
-        body,
-        signal: AbortSignal.timeout(15000),
-      });
-      if (response.status !== 201) throw new Error("Enquiry failed");
-      const result = await response.json();
-      if (result.ok !== true || typeof result.id !== "string" || !result.id.trim()) {
-        throw new Error("Enquiry acceptance not confirmed");
+      if (endpoint === sourceEndpoint) {
+        await sendInquiry(payload, previous.current.key, recording(), {
+          workspace: import.meta.env.PUBLIC_WORKSPACE,
+          site: import.meta.env.PUBLIC_SITE,
+        });
+      } else {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "Idempotency-Key": previous.current.key,
+          },
+          body,
+          signal: AbortSignal.timeout(15000),
+        });
+        if (response.status !== 201) throw new Error("Enquiry failed");
+        const result = await response.json();
+        if (result.ok !== true || typeof result.id !== "string" || !result.id.trim()) {
+          throw new Error("Enquiry acceptance not confirmed");
+        }
       }
+      if (endpoint === sourceEndpoint) trackInquiryForm("form_submit");
       trackEnquiry("generate_lead", source, type, "form");
       setStatus("sent");
     } catch {
@@ -134,6 +144,9 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
       <fieldset
         disabled={status === "submitting"}
         className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 md:gap-x-3"
+        onInput={() => {
+          if (endpoint === sourceEndpoint && !typed.current) typed.current = trackInquiryForm("form_start");
+        }}
         onFocusCapture={() => {
           if (started.current) return;
           started.current = true;
@@ -192,7 +205,7 @@ export default function EnquiryForm({ email, endpoint, source, topics, topic, sl
             name="message"
             required={!slot}
             rows={4}
-            maxLength={4000}
+            maxLength={endpoint === sourceEndpoint ? 3700 : 4000}
             placeholder={slot ? "What would you like to discuss?" : "What would you like to build or change?"}
             onChange={({ currentTarget }) => currentTarget.setCustomValidity(
               !slot && !currentTarget.value.trim() ? "A sentence or two is enough." : ""

@@ -10,7 +10,7 @@ export const site = {
   /** Promise used in CTAs and the enquiry form. Keep in sync with what the team can actually deliver. */
   /**
    * Where the "Start a project" form posts. Set PUBLIC_ENQUIRY_ENDPOINT in .env
-   * (Formspree, Basin, a serverless function…). Without it, the form falls back to email.
+   * to the Source forms endpoint or the existing email service. Omit for email drafts.
    */
   enquiryEndpoint: import.meta.env.PUBLIC_ENQUIRY_ENDPOINT as string | undefined,
 } as const;
