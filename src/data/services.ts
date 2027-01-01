@@ -24,7 +24,7 @@
  *                           320; the tall Search Visibility card is 744.
  * band                      The dark "How it runs" band: copy, three steps, picture
  * iconCards                 Centred heading and three icon cards
- * faqs                      "Common questions", first item open
+ * faqs                      "Common questions", all closed at first
  * cta                       The footer CTA band's primary button label
  */
 export type ServiceSlug = "design-development" | "platform-migrations" | "site-care" | "search-visibility";

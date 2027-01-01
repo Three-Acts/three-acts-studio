@@ -5,7 +5,9 @@
  * bottom (spacing/md), radius/md. The section itself has no block padding.
  *
  * hug   96 top (spacing/4xl; 80 / 64 on tablet / mobile), 48 bottom
- *       (container/padding-block/tight). Title at y 144 under the 48 px header.
+ *       (container/padding-block/tight). At least hero/height/min tall, 504
+ *       (360 on phones), with short content at the bottom of the panel, but
+ *       never taller than the screen just to reach that height.
  * full  fills the screen from 768 up: the viewport less the nav bar and the
  *       inset under the panel (hero/height/full is that height drawn on one
  *       frame), content bottom-aligned 48 above the panel edge. Grows when the
@@ -39,8 +41,11 @@ const { height = "hug", id, labelledby, class: className, containerClass } = Ast
     padding: 0 var(--panel-inset) var(--panel-inset);
   }
   .hero-surface__panel {
+    --screen-h: calc(100svh - var(--header-h) - var(--panel-inset)); /* hero/height/full */
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
+    padding-top: var(--section-relaxed);
     padding-bottom: var(--section-tight);
     position: relative;
     overflow: clip;
@@ -55,15 +60,14 @@ const { height = "hug", id, labelledby, class: className, containerClass } = Ast
     z-index: 1;
   }
   .is-hug {
-    padding-top: var(--section-relaxed);
-  }
-  .is-full {
-    justify-content: flex-end;
-    padding-top: var(--section-relaxed);
+    min-height: min(360px, var(--screen-h)); /* hero/height/min */
   }
   @media (width >= 48rem) {
+    .is-hug {
+      min-height: min(504px, var(--screen-h));
+    }
     .is-full {
-      min-height: calc(100svh - var(--header-h) - var(--panel-inset)); /* hero/height/full */
+      min-height: var(--screen-h);
     }
   }
 </style>

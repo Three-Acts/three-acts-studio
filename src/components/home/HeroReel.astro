@@ -7,8 +7,9 @@
  * 1920 × 1280 frames on that page, except creative-seat-calculator, which is a
  * recording of the real calculator (a GIF in Figma).
  *
- * The list is drawn twice so the loop has no seam; the copy is hidden from
- * assistive tech. A video plays only while it is on screen. With reduced
+ * The list is drawn twice so the loop has no seam, and its last tiles once more
+ * before the first one, so the strip already runs off both panel edges when the
+ * page opens. The copies are hidden from assistive tech. A video plays only while it is on screen. With reduced
  * motion, or without JavaScript for the videos, the strip shows the posters,
  * and with reduced motion it stands still and can be scrolled by hand.
  */
@@ -41,14 +42,21 @@ const reel = await Promise.all(
     return { alt, poster: poster.src, video: videos[`../../assets/work/reel/${name}.mp4`] };
   }),
 );
+
+// Six tiles reach the panel's left edge on screens up to 5120 wide.
+const lists = [
+  { items: reel.slice(-6), copy: true, lead: true },
+  { items: reel, copy: false, lead: false },
+  { items: reel, copy: true, lead: false },
+];
 ---
 
 <div class="hero-reel">
   <div class="hero-reel__track">
     {
-      [false, true].map((copy) => (
-        <ul class="hero-reel__list" aria-label={copy ? undefined : "Recent work"} aria-hidden={copy ? "true" : undefined}>
-          {reel.map(({ alt, poster, video }) => (
+      lists.map(({ items, copy, lead }) => (
+        <ul class:list={["hero-reel__list", lead && "hero-reel__list--lead"]} aria-label={copy ? undefined : "Recent work"} aria-hidden={copy ? "true" : undefined}>
+          {items.map(({ alt, poster, video }) => (
             <li class="hero-reel__tile rounded-sm">
               {video ? (
                 <video
@@ -87,6 +95,7 @@ const reel = await Promise.all(
     }
   }
   .hero-reel__track {
+    position: relative;
     display: flex;
     width: max-content;
     animation: hero-reel 120s linear infinite;
@@ -95,6 +104,11 @@ const reel = await Promise.all(
     display: flex;
     gap: var(--gap);
     padding-right: var(--gap);
+  }
+  .hero-reel__list--lead {
+    position: absolute;
+    top: 0;
+    right: 100%;
   }
   .hero-reel__tile {
     height: var(--tile-h);
@@ -125,6 +139,13 @@ const reel = await Promise.all(
     }
     .hero-reel__list[aria-hidden] {
       display: none;
+    }
+  }
+  /* Standing still on a wide screen, the strip starts at the panel's edge. */
+  @media (prefers-reduced-motion: reduce) and (width > 90rem) {
+    .hero-reel {
+      margin-left: calc(50% - 50vw);
+      padding-left: 16px;
     }
   }
 </style>

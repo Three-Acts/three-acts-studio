@@ -2,8 +2,7 @@
 /**
  * A list of Figma "Section/FAQ item" (28:175) disclosures. Items open
  * independently (no shared `name`), so several can be open at once.
- * `open` lists the indexes that start open — none by default. Pages open only
- * the first item ([0]) per the brief.
+ * All of them start closed.
  */
 import FaqItem from "./FaqItem.astro";
 
@@ -14,13 +13,12 @@ export interface Faq {
 
 interface Props {
   items: readonly Faq[];
-  open?: number[];
   class?: string;
 }
 
-const { items, open = [], class: className } = Astro.props;
+const { items, class: className } = Astro.props;
 ---
 
 <div class:list={["flex flex-col", className]}>
-  {items.map((item, i) => <FaqItem question={item.q} answer={item.a} open={open.includes(i)} />)}
+  {items.map((item) => <FaqItem question={item.q} answer={item.a} />)}
 </div>

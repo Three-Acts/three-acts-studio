@@ -4,7 +4,7 @@
  * hero surface (96 top, no bottom padding), then four FAQ groups (785:46630,
  * 918:5101, 588:4600, 588:4638), each a Section/Layout with 96 below it, so
  * the groups sit 96 apart. In each group the H5 title sits 24 down, level with
- * the first question. The first answer starts open. The footer CTA band closes
+ * the first question. Every answer starts closed. The footer CTA band closes
  * the page.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -60,14 +60,13 @@ const faqSchema = {
 
     <Section containerClass="flex flex-col gap-(--section-relaxed)">
       {
-        faqGroups.map((group, i) => (
+        faqGroups.map((group) => (
           <FaqGroup
             as="section"
             size="h5"
             id={slug(group.title)}
             title={group.title}
             items={group.items}
-            open={i === 0 ? [0] : []}
             class="[&>*:first-child]:pt-6"
           />
         ))
