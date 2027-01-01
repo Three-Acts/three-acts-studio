@@ -12,7 +12,7 @@
     "astro": "astro",
     "check": "astro check",
     "test:media": "node --test scripts/media-cdn.test.mjs scripts/studio-media.test.ts",
-    "test:source": "node --test scripts/source.test.ts"
+    "test:source": "node --test scripts/source.test.ts scripts/studio-analytics.test.ts"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

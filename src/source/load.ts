@@ -1,3 +1,4 @@
+import { studioContainer } from "./analytics.ts";
 import { applyStudioMedia, approvedMedia, studio } from "./media.ts";
 import { writeFile } from "node:fs/promises";
 import { ApiRequestError, createApiClient } from "@three-acts/sdk";
@@ -13,6 +14,7 @@ export type SourceContent = {
   articles: CmsRecord[];
   redirects: RedirectRule[];
   staging: boolean;
+  container: string;
   media?: Parameters<typeof applyStudioMedia>[1];
   /** Writes the file that tells Source which version this build shows. */
   finish(output: URL): Promise<void>;
@@ -55,6 +57,7 @@ export async function loadSource(env: Env, siteUrl: string, request: typeof fetc
       articles: snapshot.collections[articles] ?? [],
       redirects: snapshot.redirects ?? [],
       staging: true,
+      container: "",
       media: snapshot.media ?? {},
       finish: (output) => write(output, "three-acts-staging.json", { site: identity, revision: snapshot.revision }),
     };
@@ -70,18 +73,20 @@ export async function loadSource(env: Env, siteUrl: string, request: typeof fetc
   };
   const marker = await readMarker();
   const client = createPublishedContent({ origin, workspace, site, fetch: request });
-  const [records, redirects] = await Promise.all([
+  const [records, redirects, settings] = await Promise.all([
     client.listRecords(articles).catch((error: unknown) => {
       // The collection isn't set up in Source yet. Any other failure stops the build.
       if (error instanceof ApiRequestError && error.status === 404 && error.code === "not_found") return [];
       throw error;
     }),
     client.listRedirects(),
+    identity === studio ? client.listRecords("site-settings") : [],
   ]);
   return {
     articles: records,
     redirects,
     staging: false,
+    container: identity === studio ? studioContainer(settings[0], env.PUBLIC_GTM_ID) : "",
     media: identity === studio ? (paths) => approvedMedia(apiFetch, marker.revision, paths) : {},
     async finish(output) {
       if (JSON.stringify(await readMarker()) !== JSON.stringify(marker)) throw new Error("Source published something new during this build. Build again.");
@@ -105,7 +110,7 @@ export function sourceRedirects(rules: readonly RedirectRule[]) {
 /** Gives pages the loaded content, and marks the finished build with its version. */
 export function sourceContent(source: SourceContent | undefined): AstroIntegration {
   const name = "virtual:source-content";
-  const data = JSON.stringify({ articles: source?.articles ?? [], staging: source?.staging ?? false });
+  const data = JSON.stringify({ articles: source?.articles ?? [], staging: source?.staging ?? false, container: source?.container });
   return {
     name: "three-acts:source-content",
     hooks: {

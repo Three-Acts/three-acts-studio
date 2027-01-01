@@ -1,7 +1,8 @@
 ---
+import content from "virtual:source-content";
 import cookieMark from "../../assets/brand/cookie-mark.svg";
 
-const id = import.meta.env.PUBLIC_GTM_ID?.trim() ?? "";
+const id = content.container ?? import.meta.env.PUBLIC_GTM_ID?.trim() ?? "";
 const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
 ---
 
@@ -97,7 +98,10 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
     });
     expand(saved !== "granted" && saved !== "denied");
     if (saved === "granted") activate();
-    if (saved === "denied") clearAnalyticsCookies();
+    if (saved === "denied") {
+      document.documentElement.dataset.analyticsConsent = "denied";
+      clearAnalyticsCookies();
+    }
 
     settings.querySelectorAll<HTMLButtonElement>("[data-analytics-choice]").forEach((button) => {
       button.addEventListener("click", (event) => {
@@ -110,6 +114,7 @@ const enabled = !Astro.props.noindex && /^GTM-[A-Z0-9]+$/.test(id);
           clearAnalyticsCookies();
           try { if (localStorage.getItem(key) === "denied") location.reload(); } catch { /* consent remains denied */ }
         }
+        if (choice === "denied") document.documentElement.dataset.analyticsConsent = "denied";
         expand(false);
         if (opener) opener.focus({ preventScroll: true });
         else if (event.detail === 0) {
