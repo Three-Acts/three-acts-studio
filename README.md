@@ -28,6 +28,7 @@ Blog articles are edited in [Three Acts Source](https://source.threeacts.dev) on
 - A build reads what Source has published. Until Source has an article, the website shows the ones in `src/data/blog.ts`. When Source can't be reached, the build fails and the website stays as it was.
 - `src/source/setup.json` is the collection to create in Source, and `node scripts/source-articles.ts` prints the articles in the code as rows for its `import_items` tool.
 - Each build writes `/three-acts-publication.json`, or `/three-acts-staging.json` on staging, so that Source can tell which version is live.
+- [Connect this website to Source](docs/connect-to-source.md) has the steps for setting this up.
 - Redirects that Source makes when an article moves or goes offline are included.
 
 ## Google Tag Manager and enquiry measurement
