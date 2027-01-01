@@ -17,6 +17,7 @@
  * summary / items           Services index row (Section/Service Row, list shown)
  * pricing                   Services index price table: starting price, what it buys, what changes it
  * hero                      Page hero beside the service art: intro, primary and secondary button
+ * lead                      Short centred text section between the hero and the main points
  * features                  Illustrated main points. `layout` "thirds" is three equal cards;
  *                           "bento" is the 5-column grid with 8px gaps, cards 2 ("narrow")
  *                           or 3 ("wide") columns wide; a "tall" card spans two rows at the
@@ -84,6 +85,7 @@ export type Service = {
     primary: string;
     secondary: { label: string; to: "work" | "call" };
   };
+  lead: { title: string; intro: string };
   features: {
     title: string;
     intro: string;
@@ -125,6 +127,11 @@ export const services: readonly Service[] = [
         "We design and build websites people can enquire, buy, join or donate through, and that your team can update.",
       primary: "Discuss your build",
       secondary: { label: "See the work", to: "work" },
+    },
+    lead: {
+      title: "When your website gets in the way",
+      intro:
+        "Customers can’t find the right product, enquiries arrive without the details you need, or small changes wait on a developer. We plan every build around what people come to your site to do.",
     },
     features: {
       title: "From a simple site to the tools that run it",
@@ -230,6 +237,11 @@ export const services: readonly Service[] = [
         "We move your website, store or membership site to a platform that fits, with every important link, product and form still working.",
       primary: "Plan a migration",
       secondary: { label: "Book a 20-minute call", to: "call" },
+    },
+    lead: {
+      title: "When your platform holds you back",
+      intro:
+        "Publishing is harder than it should be, or a tool you rely on doesn’t connect. We move your site to a platform that fits the way your team works, and tell you first if you don’t need to move.",
     },
     features: {
       title: "Where everything ends up",
@@ -345,6 +357,11 @@ export const services: readonly Service[] = [
       primary: "Discuss site care",
       secondary: { label: "Book a 20-minute call", to: "call" },
     },
+    lead: {
+      title: "When your site mostly works",
+      intro:
+        "There’s a price to change, a product to add or a form that stopped reaching the right person. None of those should need a new project. Site Care gives you one place to send them.",
+    },
     features: {
       title: "Small jobs that pile up",
       intro: "A live site needs small changes every month. Care gives them somewhere to go.",
@@ -445,6 +462,11 @@ export const services: readonly Service[] = [
         "SEO and answer engine optimisation (AEO) that help buyers find the right page in Google, ChatGPT and other AI tools.",
       primary: "Discuss search visibility",
       secondary: { label: "Book a 20-minute call", to: "call" },
+    },
+    lead: {
+      title: "When buyers can’t find you",
+      intro:
+        "You have what they need, but the pages that answer their questions don’t show up. We start with the pages that matter to your business, fix what hides them and add the answers buyers look for.",
     },
     features: {
       title: "Buyers don’t search in your words",
