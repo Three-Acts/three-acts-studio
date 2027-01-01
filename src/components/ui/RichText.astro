@@ -1,0 +1,21 @@
+---
+/** Text within one line: links, bold, italic, code and line breaks. */
+import type { ArticleInline } from "@three-acts/sdk/content";
+
+interface Props {
+  nodes: readonly ArticleInline[];
+}
+
+const { nodes } = Astro.props;
+---
+
+{nodes.map((node) => {
+  switch (node.type) {
+    case "text": return node.text;
+    case "br": return <br />;
+    case "code": return <code class="font-mono">{node.text}</code>;
+    case "strong": return <strong class="font-semibold"><Astro.self nodes={node.children} /></strong>;
+    case "em": return <em><Astro.self nodes={node.children} /></em>;
+    case "link": return <a href={node.href} class="link-inline"><Astro.self nodes={node.children} /></a>;
+  }
+})}

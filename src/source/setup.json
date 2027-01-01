@@ -1,0 +1,37 @@
+[
+  {
+    "id": "custom-articles",
+    "label": "Articles",
+    "fields": [
+      { "key": "summary", "label": "Summary", "type": "textarea", "required": true },
+      { "key": "published", "label": "Published", "type": "datetime", "required": true },
+      { "key": "intro", "label": "Opening paragraph", "type": "textarea", "required": true },
+      { "key": "body", "label": "Article", "type": "textarea", "format": "rich-text", "required": true },
+      {
+        "key": "cover",
+        "label": "Drawn cover",
+        "type": "select",
+        "options": [
+          { "value": "pointers-and-shop", "label": "Pointers and shop" },
+          { "value": "steps", "label": "Steps" },
+          { "value": "door", "label": "Door" }
+        ]
+      },
+      { "key": "picture", "label": "Own cover picture", "type": "image", "helpText": "Used instead of the drawn cover. At least 2528 pixels wide." },
+      { "key": "ctaTitle", "label": "Closing title", "type": "text", "required": true },
+      { "key": "ctaText", "label": "Closing text", "type": "textarea", "required": true },
+      { "key": "ctaButton", "label": "Closing button", "type": "text", "required": true },
+      {
+        "key": "service",
+        "label": "Service chosen on the enquiry form",
+        "type": "select",
+        "options": [
+          { "value": "design-development", "label": "Design & Development" },
+          { "value": "platform-migrations", "label": "Platform Migrations" },
+          { "value": "site-care", "label": "Site Care" },
+          { "value": "search-visibility", "label": "Search Visibility" }
+        ]
+      }
+    ]
+  }
+]
