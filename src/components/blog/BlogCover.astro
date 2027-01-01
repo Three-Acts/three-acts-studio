@@ -13,11 +13,13 @@ import type { ArticleCover } from "../../data/blog";
 
 interface Props {
   cover: ArticleCover;
+  /** The article's own picture, uploaded in Source. It fills the same frame. */
+  picture?: string;
   size: "lead" | "card" | "article";
   eager?: boolean;
 }
 
-const { cover, size, eager = false } = Astro.props;
+const { cover, picture, size, eager = false } = Astro.props;
 const files = import.meta.glob<{ default: ImageMetadata }>("../../assets/blog/*.png", { eager: true });
 const file = (version: "wide" | "3x2") => files[`../../assets/blog/${cover}-${version}.png`].default;
 
@@ -27,6 +29,16 @@ const smallSizes = "(min-width: 1360px) 628px, (min-width: 768px) 50vw, calc(100
 const wideSizes = size === "lead" ? "(min-width: 1360px) 1264px, calc(100vw - 48px)" : "(min-width: 1080px) 1000px, calc(100vw - 48px)";
 ---
 
+{picture ? (
+  <img
+    src={picture}
+    alt=""
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : undefined}
+    decoding="async"
+    class:list={["block aspect-[628/419] w-full rounded-sm object-cover", size !== "card" && "md:aspect-[1264/560]"]}
+  />
+) : (
 <picture>
   {wide && <source media="(min-width: 48rem)" srcset={wide.srcSet.attribute} sizes={wideSizes} width="1264" height="560" />}
   <img
@@ -42,3 +54,4 @@ const wideSizes = size === "lead" ? "(min-width: 1360px) 1264px, calc(100vw - 48
     class="block h-auto w-full rounded-sm"
   />
 </picture>
+)}

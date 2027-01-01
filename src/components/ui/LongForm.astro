@@ -10,26 +10,21 @@
  * an 8-wide bullet cell, one line tall, holding a 6px accent dot, then 16 to
  * the text.
  *
- * `[words](https://…)` in a paragraph becomes an inline link.
+ * Articles from Source can also have a smaller heading, a numbered list or a
+ * quote inside a section.
  *
  * The caller owns the surrounding section and its block padding.
  */
-type Block = { type: "paragraph"; text: string } | { type: "list"; items: readonly string[] };
+import { articleSections } from "../../source/articles";
+import RichText from "./RichText.astro";
 
 interface Props {
   intro?: string;
-  sections: readonly { heading: string; blocks: readonly Block[] }[];
+  sections: ReturnType<typeof articleSections>;
   class?: string;
 }
 
 const { intro, sections, class: className } = Astro.props;
-
-/** Splits a paragraph into plain text and links. */
-const inline = (text: string) =>
-  text.split(/(\[[^\]]+\]\(https:[^)]+\))/).map((part) => {
-    const link = part.match(/^\[([^\]]+)\]\((https:[^)]+)\)$/);
-    return link ? { text: link[1], href: link[2] } : { text: part };
-  });
 ---
 
 <div class:list={["mx-auto flex max-w-(--container-text) flex-col gap-12 text-body text-fg", className]}>
@@ -37,24 +32,41 @@ const inline = (text: string) =>
   {
     sections.map(({ heading, blocks }) => (
       <section class="flex flex-col gap-1">
-        <h2 class="text-h4">{heading}</h2>
+        {heading && <h2 class="text-h4"><RichText nodes={heading} /></h2>}
         <div class="flex flex-col gap-6">
-          {blocks.map((block) =>
-            block.type === "paragraph" ? (
-              <p class="text-pretty">{inline(block.text).map(({ text, href }) => (href ? <a href={href} class="link-inline">{text}</a> : text))}</p>
-            ) : (
-              <ul role="list" class="flex flex-col gap-4">
-                {block.items.map((item) => (
-                  <li class="flex gap-4">
-                    <span aria-hidden="true" class="flex h-lh w-2 shrink-0 items-center justify-center">
-                      <span class="size-1.5 rounded-full bg-accent" />
-                    </span>
-                    <span class="min-w-0 flex-1 text-pretty">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            ),
-          )}
+          {blocks.map((block) => {
+            switch (block.type) {
+              case "h3": return <h3 class="text-h6"><RichText nodes={block.children} /></h3>;
+              case "p": return <p class="text-pretty"><RichText nodes={block.children} /></p>;
+              case "quote": return (
+                <blockquote class="flex flex-col gap-4 border-l border-line-strong pl-6">
+                  {block.paragraphs.map((nodes) => <p class="text-pretty"><RichText nodes={nodes} /></p>)}
+                </blockquote>
+              );
+              case "ol": return (
+                <ol role="list" class="flex flex-col gap-4">
+                  {block.items.map((nodes, index) => (
+                    <li class="flex gap-4">
+                      <span class="shrink-0 text-fg-muted">{index + 1}.</span>
+                      <span class="min-w-0 flex-1 text-pretty"><RichText nodes={nodes} /></span>
+                    </li>
+                  ))}
+                </ol>
+              );
+              case "ul": return (
+                <ul role="list" class="flex flex-col gap-4">
+                  {block.items.map((nodes) => (
+                    <li class="flex gap-4">
+                      <span aria-hidden="true" class="flex h-lh w-2 shrink-0 items-center justify-center">
+                        <span class="size-1.5 rounded-full bg-accent" />
+                      </span>
+                      <span class="min-w-0 flex-1 text-pretty"><RichText nodes={nodes} /></span>
+                    </li>
+                  ))}
+                </ul>
+              );
+            }
+          })}
         </div>
       </section>
     ))

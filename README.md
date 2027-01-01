@@ -21,6 +21,15 @@ pnpm check      # type-check .astro + .ts/.tsx
 
 The dedicated contact page is `/contact`; the homepage enquiry dialog and `/#start-project` remain supported. With no form endpoint, the site clearly switches to a prefilled email draft. This is not a submitted lead.
 
+## Articles from Source
+
+Blog articles are edited in [Three Acts Source](https://source.threeacts.dev) once `CONTENT_SOURCE` is set (see `.env.example`). Everything else on the website is in this repository.
+
+- A build reads what Source has published. Until Source has an article, the website shows the ones in `src/data/blog.ts`. When Source can't be reached, the build fails and the website stays as it was.
+- `src/source/setup.json` is the collection to create in Source, and `node scripts/source-articles.ts` prints the articles in the code as rows for its `import_items` tool.
+- Each build writes `/three-acts-publication.json`, or `/three-acts-staging.json` on staging, so that Source can tell which version is live.
+- Redirects that Source makes when an article moves or goes offline are included.
+
 ## Google Tag Manager and enquiry measurement
 
 - Add the studio web container's public `GTM-…` ID as `PUBLIC_GTM_ID` in the desired Vercel environment, then rebuild. Leave it unset until the container and privacy copy have been reviewed. This ID is public; never put an API secret into a `PUBLIC_` variable. The site loads Tag Manager only after the visitor allows analytics. Advertising consent stays denied; don't enable ad tags without a separate approved consent setup.

@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import source from "virtual:source-content";
 import Analytics from "../components/site/Analytics.astro";
 import { site } from "../data/site";
 import { services } from "../data/services";
@@ -19,7 +20,8 @@ const {
   title,
   description = site.description,
   ogImage = "/og.jpg",
-  noindex = false,
+  // Staging shows unpublished text, so search engines must leave it out.
+  noindex = source.staging,
   schema = [],
 } = Astro.props;
 

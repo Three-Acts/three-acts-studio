@@ -1,0 +1,84 @@
+import { parseArticleBody } from "@three-acts/sdk/content";
+import type { CmsRecord } from "@three-acts/sdk/cms";
+import { articles as written } from "../data/blog.ts";
+import type { ArticleCover } from "../data/blog.ts";
+
+export type Article = {
+  slug: string;
+  title: string;
+  /** Card line on /blog, intro under the article title and the page description. */
+  summary: string;
+  /** A drawn cover from src/assets/blog, unless the article has its own picture. */
+  cover: ArticleCover;
+  picture?: string;
+  published: string;
+  readTime: string;
+  intro: string;
+  body: string;
+  cta: { title: string; lead: string; label: string; service?: string };
+};
+
+const covers: readonly string[] = ["pointers-and-shop", "steps", "door"] satisfies ArticleCover[];
+
+/** The articles in the code, as the field values that Source stores. Also what is imported there first. */
+export function articleRows() {
+  return written.map(({ slug, title, summary, cover, published, intro, sections, cta }, index) => ({
+    slug,
+    title,
+    summary,
+    // The newest comes first, and these share a day.
+    published: `${published}T${String(12 - index).padStart(2, "0")}:00:00Z`,
+    intro,
+    body: sections.map(({ title, paragraphs, checklist }) => [
+      `## ${title}`, ...paragraphs, ...(checklist ? [checklist.map((item) => `- ${item}`).join("\n")] : []),
+    ].join("\n\n")).join("\n\n"),
+    cover,
+    ctaTitle: cta.title,
+    ctaText: cta.lead,
+    ctaButton: cta.label,
+    ...(cta.service && { service: cta.service }),
+  }));
+}
+
+/** At 200 words a minute. */
+function readTime(text: string) {
+  return `${Math.max(1, Math.round(text.replace(/\]\([^)]*\)/g, "").split(/\s+/).length / 200))} min read`;
+}
+
+function toArticle(values: Record<string, unknown>): Article {
+  const text = (key: string) => (typeof values[key] === "string" ? values[key].trim() : "");
+  const [cover, intro, body] = [text("cover"), text("intro"), text("body")];
+  return {
+    slug: text("slug"),
+    title: text("title"),
+    summary: text("summary"),
+    cover: (covers.includes(cover) ? cover : "steps") as ArticleCover,
+    picture: text("picture") || undefined,
+    published: text("published"),
+    readTime: readTime(`${intro} ${body}`),
+    intro,
+    body,
+    cta: { title: text("ctaTitle"), lead: text("ctaText"), label: text("ctaButton"), service: text("service") || undefined },
+  };
+}
+
+/** Source's published articles, newest first. Until it has any, the ones in the code. */
+export function readArticles(records: readonly Pick<CmsRecord, "values">[]): Article[] {
+  const rows = records.length ? records.map(({ values }) => values) : articleRows();
+  return rows.map(toArticle).sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+}
+
+type Block = ReturnType<typeof parseArticleBody>[number];
+
+/** The body in sections, one for each `##` heading. */
+export function articleSections(body: string) {
+  const sections: { heading?: Extract<Block, { type: "h2" }>["children"]; blocks: Exclude<Block, { type: "h2" }>[] }[] = [];
+  for (const block of parseArticleBody(body)) {
+    if (block.type === "h2") sections.push({ heading: block.children, blocks: [] });
+    else {
+      if (!sections.length) sections.push({ blocks: [] });
+      sections.at(-1)!.blocks.push(block);
+    }
+  }
+  return sections;
+}

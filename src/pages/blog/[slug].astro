@@ -16,23 +16,18 @@ import SectionHeading from "../../components/ui/SectionHeading.astro";
 import Button from "../../components/ui/Button.astro";
 import LongForm from "../../components/ui/LongForm.astro";
 import BlogCover from "../../components/blog/BlogCover.astro";
-import { articles } from "../../data/blog";
+import source from "virtual:source-content";
+import { articleSections, readArticles, type Article } from "../../source/articles";
 
 export function getStaticPaths() {
-  return articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
+  return readArticles(source.articles).map((article) => ({ params: { slug: article.slug }, props: { article } }));
 }
 
-type Props = { article: (typeof articles)[number] };
+type Props = { article: Article };
 const { article } = Astro.props;
 const { cta } = article;
-const published = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(article.published));
-const sections = article.sections.map(({ title, paragraphs, checklist }) => ({
-  heading: title,
-  blocks: [
-    ...paragraphs.map((text) => ({ type: "paragraph" as const, text })),
-    ...(checklist ? [{ type: "list" as const, items: checklist }] : []),
-  ],
-}));
+const published = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Africa/Johannesburg" }).format(new Date(article.published));
+const sections = articleSections(article.body);
 const ctaHref = `/contact?from=blog${cta.service ? `&service=${cta.service}` : ""}#enquiry`;
 // Figma's checklist bullet cell is 8 × 30 with the 6px dot at y 12, so a
 // one-line item is 30 tall; LongForm's cell is one line (26) tall.
@@ -50,7 +45,7 @@ const longFormClass = "w-full [&_li>span:first-child]:h-[30px] [&_ul]:gap-3";
               <SectionHeading id="article-title" level={1} size="h2" introSize="body-lg" title={article.title} intro={article.summary} />
               <p class="text-body-sm text-fg-muted"><time datetime={article.published}>{published}</time> · {article.readTime}</p>
             </div>
-            <div class="w-full"><BlogCover cover={article.cover} size="article" eager /></div>
+            <div class="w-full"><BlogCover cover={article.cover} picture={article.picture} size="article" eager /></div>
           </div>
         </div>
       </header>
