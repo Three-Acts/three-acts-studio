@@ -13,6 +13,9 @@
  *       frame), content bottom-aligned 48 above the panel edge. Grows when the
  *       content is taller. Hugs its content on phones.
  *
+ * A picture that needs its own room under the content (the About hero on
+ * phones) sets --hero-picture-space on the section; it replaces the bottom padding.
+ *
  * Content sits in the 1264 page container, so at 1440 it lines up with x 88
  * (16 inset + 48 panel padding + 24 content padding in Figma).
  */
@@ -46,7 +49,7 @@ const { height = "hug", id, labelledby, class: className, containerClass } = Ast
     flex-direction: column;
     justify-content: flex-end;
     padding-top: var(--section-relaxed);
-    padding-bottom: var(--section-tight);
+    padding-bottom: var(--hero-picture-space, var(--section-tight));
     position: relative;
     overflow: clip;
   }

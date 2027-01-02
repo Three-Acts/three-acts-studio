@@ -1,0 +1,121 @@
+---
+/**
+ * The About hero picture, for HeroSurface's media slot on a section with the
+ * class "about-hero". Figma: desktop 950:5821, mobile 1454:73830.
+ *
+ * Three layers: the wire towers (vectors that run far past their frame, so they
+ * fill any panel), a fade that keeps the text on calm ground, and the MacBook.
+ * --laptop is the width of the laptop itself; the image around it also holds
+ * the shadow (laptop 690 wide in a 1201 × 801 image, its foot at 696).
+ *
+ * from 1280  the laptop fills the half right of the text, 690 wide at 1440.
+ * below      text on top, laptop under it, 331 wide on a 390 phone.
+ */
+import { Image } from "astro:assets";
+import Towers from "../../assets/about/hero-towers.svg";
+import macbook from "../../assets/about/hero-macbook.png";
+---
+
+<div class="hero-art">
+  <Towers class="hero-art__towers" />
+  <svg class="hero-art__fade" viewBox="0 0 1 1" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="about-hero-fade" x1="-0.3165" y1="0.218" x2="0.437" y2="-0.3011">
+        <stop offset="0.3" stop-color="#fff"></stop>
+        <stop offset="0.5" stop-color="#f2f2f2" stop-opacity="0.97"></stop>
+        <stop offset="0.645" stop-color="#f7f7f7" stop-opacity="0"></stop>
+      </linearGradient>
+    </defs>
+    <rect width="1" height="1" fill="url(#about-hero-fade)"></rect>
+  </svg>
+  <Image
+    src={macbook}
+    alt=""
+    widths={[640, 1200, 1800, 2402]}
+    sizes="(min-width: 80rem) 87vw, min(161vw, 975px)"
+    format="webp"
+    quality={85}
+    loading="eager"
+    fetchpriority="high"
+    class="hero-art__laptop"
+  />
+</div>
+
+<style is:global>
+  .about-hero {
+    --laptop: min(92.5vw - 30px, 560px);
+    --hero-picture-space: calc(var(--laptop) * 0.802 + 62px); /* 28 above the laptop, 34 below */
+  }
+  @media (width >= 80rem) {
+    .about-hero {
+      --hero-picture-space: initial;
+    }
+  }
+</style>
+
+<style>
+  .hero-art {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    background: #fff;
+  }
+  .hero-art__towers,
+  .hero-art__fade,
+  .hero-art :global(.hero-art__laptop) {
+    position: absolute;
+    max-width: none;
+  }
+  /* Placed by the towers' vanishing point, at 930, 260 in the 1408 × 800 drawing. */
+  .hero-art__towers {
+    --w: 165cqw;
+    --x: 50cqw;
+    --y: calc(100cqh - var(--hero-picture-space) * 0.72);
+    width: var(--w);
+    height: calc(var(--w) * 800 / 1408);
+    left: calc(var(--x) - var(--w) * 0.6605);
+    top: calc(var(--y) - var(--w) * 0.1847);
+    overflow: visible;
+    stroke-width: 0.75px;
+  }
+  .hero-art__fade {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      to top,
+      rgb(255 255 255 / 0) calc(var(--hero-picture-space) - 110px),
+      #fff calc(var(--hero-picture-space) + 20px)
+    );
+  }
+  .hero-art__fade rect {
+    display: none;
+  }
+  .hero-art :global(.hero-art__laptop) {
+    --foot: 34px;
+    width: calc(var(--laptop) * 1201 / 690);
+    height: auto;
+    left: 50cqw;
+    bottom: calc(var(--foot) - var(--laptop) * 105 / 690);
+    transform: translateX(-50%);
+  }
+  @media (width >= 80rem) {
+    .hero-art__towers {
+      --w: max(100cqw, 176cqh);
+      --x: 66.05cqw;
+      --y: 32.5cqh;
+      stroke-width: 1px;
+    }
+    .hero-art__fade {
+      background: none;
+    }
+    .hero-art__fade rect {
+      display: inline;
+    }
+    .hero-art :global(.hero-art__laptop) {
+      --laptop: min(50cqw - 14px, 86.25cqh);
+      --foot: 7.25cqh;
+      left: calc(75cqw - 36px);
+    }
+  }
+</style>

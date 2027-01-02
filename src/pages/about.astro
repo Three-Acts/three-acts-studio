@@ -2,7 +2,9 @@
 /**
  * Figma "About" (950:5631):
  * Section/Hero Full (950:5821) — Stacked page heading (H2, Body-sm intro) with
- *   Start a project / Book a 20-minute call.
+ *   Start a project / Book a 20-minute call. Title to intro is 16 here, not 4.
+ *   The picture (wire towers, MacBook) is HeroArt: beside the text from 1280,
+ *   under it below that (mobile 1454:73830).
  * Your site has two jobs — centred H3 and Body-sm intro, then 48 to two 628
  *   cards (8 apart), each a 400-tall clipped Media/About art over H6 + Body copy.
  * Who you’ll work with (1064:4796) — Dark, 5-column band (2 + 3): heading and
@@ -17,6 +19,7 @@ import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
+import HeroArt from "../components/about/HeroArt.astro";
 import HeroSurface from "../components/ui/HeroSurface.astro";
 import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
@@ -84,14 +87,15 @@ const expectations = [
 >
   <Header />
   <main id="main">
-    <HeroSurface height="full" labelledby="about-title" containerClass="max-md:pt-8">
+    <HeroSurface height="full" labelledby="about-title" class="about-hero" containerClass="max-md:pt-8">
+      <HeroArt slot="media" />
       <SectionHeading
         id="about-title"
         level={1}
         size="h2"
         title="A small studio, so you work with the person building your site"
         intro="Three Acts is a web design and development studio. The person who builds your site is on every project from the first call to launch and after, and brings in more people when the work needs them."
-        introClass="text-wrap!"
+        introClass="mt-3 text-wrap!"
       >
         <Fragment slot="actions">
           <Button href="/contact?from=about#enquiry" data-enquiry-link="about">Start a project</Button>
