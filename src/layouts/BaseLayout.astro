@@ -26,7 +26,7 @@ const {
 } = Astro.props;
 
 const page = pageMetadata(Astro.url.pathname, source.pages, {
-  title: title || site.tagline, description: defaultDescription, image: ogImage,
+  title: title || site.tagline, description: defaultDescription, image: ogImage, schema,
   name: site.name, origin: Astro.site?.origin ?? site.url,
 });
 const { fullTitle, canonical, description, ogImageUrl } = page;
@@ -71,7 +71,7 @@ const organization = {
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <script type="application/ld+json" set:html={JSON.stringify([organization, ...schema, ...page.schema]).replaceAll("<", "\\u003c")} />
+    <script type="application/ld+json" set:html={JSON.stringify([organization, ...page.schema]).replaceAll("<", "\\u003c")} />
     <meta name="generator" content={Astro.generator} />
   </head>
   <body class="min-h-dvh">
