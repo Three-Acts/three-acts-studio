@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 import sitemap from "@astrojs/sitemap";
 import { existsSync } from "node:fs";
+import { pathOf } from "./src/source/pages";
 import { loadSource, sourceContent, sourceRedirects } from "./src/source/load";
 
 /**
@@ -39,7 +40,8 @@ export default defineConfig({
   // Brand House is "Coming soon": its placeholder page is gone until the case study is ready.
   // The first three blog articles were replaced; each goes to the closest new one.
   redirects: {
-    ...sourceRedirects(source?.redirects ?? []),
+    // A page in the code that is off the website gets its redirect once the build is done.
+    ...sourceRedirects((source?.redirects ?? []).filter(({ sourcePath }) => !source?.pages[pathOf(sourcePath)]?.offline)),
     "/work/brand-house": "/work",
     "/blog/test-if-your-team-can-edit-your-website": "/blog/is-your-website-keeping-up-with-your-business",
     "/blog/when-to-fix-move-or-rebuild-your-website": "/blog/is-your-website-keeping-up-with-your-business",
@@ -47,7 +49,11 @@ export default defineConfig({
   },
   integrations: [
     react(),
-    sitemap(),
+    // Leaves out the pages that editors took off the website or hid from search engines.
+    sitemap({ filter: (address) => {
+      const page = source?.pages[pathOf(new URL(address).pathname)];
+      return !page?.offline && !page?.noindex;
+    } }),
     devPreviews(),
     sourceContent(source),
   ],

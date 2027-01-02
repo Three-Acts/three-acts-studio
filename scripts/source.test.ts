@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { articles as written } from "../src/data/blog.ts";
 import { articleRows, articleSections, readArticles } from "../src/source/articles.ts";
+import { pageDefaults, removeOfflinePages } from "../src/source/pages.ts";
 import { loadSource, sourceRedirects } from "../src/source/load.ts";
 
 const url = "https://www.threeacts.dev";
@@ -49,7 +50,7 @@ test("published articles replace the ones in the code, and the build is marked",
   const source = await loadSource(env, url, api({ ...base, [records]: ok({ records: [row], total: 1 }) }));
   assert.deepEqual(readArticles(source!.articles).map(({ slug, picture }) => [slug, picture]), [["new", row.values.picture]]);
   const dir = pathToFileURL(await mkdtemp(join(tmpdir(), "source-")) + "/");
-  await source!.finish(dir);
+  await source!.finish(dir, [], "%s · Three Acts");
   assert.deepEqual(JSON.parse(await readFile(new URL("three-acts-publication.json", dir), "utf8")), marker);
 });
 
@@ -75,4 +76,57 @@ test("only redirects from plain paths are used", () => {
     { sourcePath: "/blog/*", targetUrl: "/blog", statusCode: 301, permanent: true },
     { sourcePath: "/a", targetUrl: "//evil.example", statusCode: 301, permanent: true },
   ]), { "/blog/old": "/blog/new" });
+});
+
+const pageRow = (values: Record<string, unknown>) => ({ ...row, id: String(values.pagePath), values: { pageName: "Page", ...values } });
+
+test("page settings replace the text in the code, and the title template comes along", async () => {
+  const source = await loadSource(env, url, api({
+    ...base,
+    "/api/content/collections/page-settings/records": ok({ records: [
+      pageRow({ pagePath: "/about", metaTitle: "", searchTitle: "About us", metaDescription: "New", noindex: true, canonicalUrl: "not an address" }),
+      pageRow({ pagePath: "/", offline: true }),
+      pageRow({ pagePath: "/blog/new", metaTitle: "Edited as an article instead" }),
+    ], total: 3 }),
+    "/api/content/collections/site-settings/records": ok({ records: [pageRow({ titleTemplate: "%s | Studio" })], total: 1 }),
+  }));
+  assert.deepEqual(Object.keys(source!.pages), ["/about", "/"]);
+  const { title, description, noindex, canonical } = source!.pages["/about"];
+  assert.deepEqual({ title, description, noindex, canonical }, { title: "About us", description: "New", noindex: true, canonical: undefined });
+  assert.equal(source!.pages["/"].offline, false);
+  assert.equal(source!.titleTemplate, "%s | Studio");
+});
+
+test("the build lists its pages for Source, and leaves out the ones that are off", async () => {
+  const source = await loadSource(env, url, api({
+    ...base,
+    "/api/content/collections/page-settings/records": ok({ records: [pageRow({ pagePath: "/faq", offline: true })], total: 1 }),
+  }));
+  const dir = pathToFileURL(await mkdtemp(join(tmpdir(), "source-")) + "/");
+  const page = async (path: string, title: string, body: string) => {
+    const defaults = pageDefaults({ path, title, description: "" });
+    await mkdir(new URL(`.${path}/`, dir), { recursive: true });
+    await writeFile(new URL(`.${path}/index.html`, dir), `<head><meta${defaults ? ` data-page-defaults="${defaults}"` : ""}><title>${title} · Three Acts</title></head><nav><a href="/about">About</a></nav>${body}`);
+  };
+  await page("/", "Home", '<main><a class="x" href="/about?from=home">About</a></main>');
+  await page("/about", "About", "<main></main>");
+  await page("/faq", "FAQ", '<main><a href="/about">About</a></main>');
+  await page("/blog/new", "New", "<main></main>");
+  await source!.finish(dir, ["", "about/", "faq/", "blog/new/", "404/"], "%s · Three Acts");
+  const { builtAt, ...list } = JSON.parse(await readFile(new URL("three-acts-pages.json", dir), "utf8"));
+  assert.equal(new Date(builtAt).toISOString(), builtAt);
+  assert.deepEqual(list, {
+    version: 1, site: "acme/studio", source: "api", canonicalOrigin: url, titleTemplate: "%s · Three Acts", detailRoutes: { "custom-articles": "/blog/" },
+    routes: [
+      { path: "/", title: "Home", description: "" },
+      { path: "/about", title: "About", description: "", linkCount: 1, linkedFrom: [{ path: "/", title: "Home" }], inMenu: true },
+      { path: "/faq", title: "FAQ", description: "", offline: true },
+    ],
+  });
+
+  await removeOfflinePages(dir, source!.pages, [{ sourcePath: "/faq", targetUrl: "/about", statusCode: 302, permanent: false }]);
+  assert.match(await readFile(new URL("faq/index.html", dir), "utf8"), /content="2;url=\/about"/);
+  await removeOfflinePages(dir, source!.pages, []);
+  await assert.rejects(access(new URL("faq/index.html", dir)));
+  await access(new URL("about/index.html", dir));
 });

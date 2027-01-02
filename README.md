@@ -23,11 +23,13 @@ The dedicated contact page is `/contact`; the homepage enquiry dialog and `/#sta
 
 ## Articles from Source
 
-Blog articles are edited in [Three Acts Source](https://source.threeacts.dev) once `CONTENT_SOURCE` is set (see `.env.example`). Everything else on the website is in this repository.
+Blog articles are edited in [Three Acts Source](https://source.threeacts.dev) once `CONTENT_SOURCE` is set (see `.env.example`). So are the title, description and search settings of each page, under Pages. Everything else on the website is in this repository.
 
 - A build reads what Source has published. Until Source has an article, the website shows the ones in `src/data/blog.ts`. When Source can't be reached, the build fails and the website stays as it was.
 - `src/source/setup.json` is the collection to create in Source, and `node scripts/source-articles.ts` prints the articles in the code as rows for its `import_items` tool.
 - Each build writes `/three-acts-publication.json`, or `/three-acts-staging.json` on staging, so that Source can tell which version is live.
+- Each build also writes `/three-acts-pages.json`, the list of pages that Source shows under Pages. A new page in `src/pages` is added by itself when it gives `BaseLayout` a title.
+- A page taken offline in Source is left out of the website, its menus and the sitemap.
 - [Connect this website to Source](docs/connect-to-source.md) has the steps for setting this up.
 - Redirects that Source makes when an article moves or goes offline are included.
 

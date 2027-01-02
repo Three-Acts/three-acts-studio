@@ -14,10 +14,13 @@
  * inside strokes do (56 bar, 68 rows).
  */
 import Button from "../ui/Button.astro";
-import { nav, site } from "../../data/site";
+import source from "virtual:source-content";
+import { nav as links, site } from "../../data/site";
 import menuIcon from "../../assets/icons/menu.svg";
 import closeIcon from "../../assets/icons/close.svg";
 
+// Menus leave out the pages that editors took off the website.
+const nav = links.filter(({ href }) => !source.pages[href]?.offline);
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 const onContact = current.startsWith("/contact");
 const startHref = onContact ? "#enquiry" : "/contact?from=header";

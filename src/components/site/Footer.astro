@@ -20,6 +20,7 @@
  * Content lines up with the page container (x 88 at 1440).
  */
 import Button from "../ui/Button.astro";
+import source from "virtual:source-content";
 import { site } from "../../data/site";
 import { services } from "../../data/services";
 
@@ -36,19 +37,21 @@ const enquiryHref = onContact ? "#enquiry" : "/contact?from=footer#enquiry";
 const callHref = onContact ? "#book-a-call" : "/contact?from=footer-call#book-a-call";
 const year = new Date().getFullYear();
 
-const serviceLinks = services.map(({ slug, title }) => ({ title, href: `/services/${slug}` }));
+// Menus leave out the pages that editors took off the website.
+const online = ({ href }: { href: string }) => !source.pages[href]?.offline;
+const serviceLinks = services.map(({ slug, title }) => ({ title, href: `/services/${slug}` })).filter(online);
 const studioLinks = [
   { title: "Work", href: "/work" },
   { title: "About", href: "/about" },
   { title: "Blog", href: "/blog" },
   { title: "FAQ", href: "/faq" },
-];
+].filter(online);
 const policyLinks = [
   { title: "Privacy", href: "/privacy" },
   { title: "Terms", href: "/terms" },
   { title: "Accessibility", href: "/accessibility" },
   { title: "Cookies", href: "/cookies" },
-];
+].filter(online);
 
 const link = "inline-flex min-h-11 items-center text-label text-fg";
 const heading = "pb-2 text-eyebrow uppercase text-white/75";
