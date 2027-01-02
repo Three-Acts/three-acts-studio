@@ -75,6 +75,16 @@ test("a new client's quote never shows the previous client's logo", () => {
   assert.equal(readQuote([other], logo, "amy-van-niekerk").name, "Amy van Niekerk");
 });
 
+test("a cover chosen from Assets shows the version made for each size, and any other picture shows as it is", () => {
+  const cover = (values: object) => {
+    const [article] = readArticles([{ values: { slug: "new", ...values } }]);
+    return [article.cover, article.picture];
+  };
+  for (const row of articleRows()) assert.deepEqual(cover({ ...row, slug: "new" }), [written.find(({ slug }) => slug === row.slug)!.cover, undefined]);
+  assert.equal(cover({ picture: "https://media.example.com/a.webp" })[1], "https://media.example.com/a.webp");
+  assert.deepEqual(cover({ slug: written[2].slug }), [written[2].cover, undefined]);
+});
+
 test("redirects become HTTP routes, without loops, dead ends or patterns from Source", () => {
   const rule = (sourcePath: string, targetUrl: string, statusCode: 301 | 302 = 301) => ({ sourcePath, targetUrl, statusCode });
   const redirects = siteRedirects([

@@ -115,7 +115,8 @@ src/
 
 - Case study or article: add an entry to `src/data/work.ts` or `blog.ts`; the index page, detail route and
   long-form body (`ui/LongForm`) pick it up. Home's work cards are a hand-picked list with their own one-line
-  copy in `components/home/Work.astro`, and an article's cover is a wide and a 3:2 picture in `src/assets/blog`.
+  copy in `components/home/Work.astro`, and an article's cover is a wide and a 3:2 picture in `src/assets/blog`. In Source, choosing either
+  of them from Assets as the cover picture shows both. Any other picture is cropped to fit.
 - Service: add it to `src/data/services.ts` (detail route, footer and enquiry topics follow), then place it
   in the Services page `order`, the Home bento in `components/home/Services.astro`, and give it art in
   `ui/ServiceArt.astro`.
