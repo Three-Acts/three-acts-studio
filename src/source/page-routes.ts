@@ -6,6 +6,10 @@ type StaticRoute = {
   path: string;
   title: string;
   description: string;
+  /** What the page's code shares and describes it with, shown in Source until an editor changes it. */
+  ogTitle?: string;
+  image?: string;
+  schema?: Record<string, unknown>[];
   /** Staff unpublished it, so it isn't part of the website. */
   offline?: true;
   /** The pages that link to it, at most `maxLinkingPages` of all `linkCount`. */
@@ -87,7 +91,8 @@ export async function writePageRoutes(
     if (seen.has(path.toLowerCase())) throw new Error(`Duplicate page settings route: ${path}`);
     seen.add(path.toLowerCase());
     titleTemplate = defaults.titleTemplate;
-    routes.push({ path, title: defaults.title, description: defaults.description, ...(offline.has(path) && { offline: true as const }) });
+    routes.push({ path, title: defaults.title, description: defaults.description,
+      ogTitle: defaults.ogTitle, image: defaults.image, ...(defaults.schema && { schema: defaults.schema }), ...(offline.has(path) && { offline: true as const }) });
   }
   if (!seen.has("/")) throw new Error("Studio page manifest is missing the home page.");
   for (const { path, head, links } of online) {
@@ -100,15 +105,15 @@ export async function writePageRoutes(
     }
   }
   routes.sort((a, b) => a.path.localeCompare(b.path));
-  const manifest = (most: number) => JSON.stringify({
+  const manifest = ([most, withSchema]: readonly [number, boolean]) => JSON.stringify({
     version: 1, site: build.site, source: build.source, builtAt: new Date().toISOString(), canonicalOrigin, titleTemplate, detailRoutes: { "custom-articles": "/blog/" },
     routes: routes.map((route) => {
       const from = linked.get(route.path) ?? [];
-      return { ...route, ...(from.length && { linkCount: from.length, ...(most && { linkedFrom: from.slice(0, most) }) }), ...(inMenu.has(route.path) && { inMenu: true }) };
+      return { ...route, ...(!withSchema && { schema: undefined }), ...(from.length && { linkCount: from.length, ...(most && { linkedFrom: from.slice(0, most) }) }), ...(inMenu.has(route.path) && { inMenu: true }) };
     })
   }) + "\n";
-  // Naming the pages that link here is a help, so on a very large website it makes room for the pages themselves.
-  const fitting = [maxLinkingPages, 3, 0].map(manifest).find((text) => Buffer.byteLength(text) <= maxManifestBytes);
+  // Naming the pages that link here and showing their markup are a help, so on a very large website they make room for the pages themselves.
+  const fitting = ([[maxLinkingPages, true], [3, true], [0, true], [0, false]] as const).map(manifest).find((text) => Buffer.byteLength(text) <= maxManifestBytes);
   if (routes.length > 4096 || !fitting) throw new Error("Page settings exceed the route manifest limit.");
   await writeFile(new URL("three-acts-pages.json", dir), fitting, "utf8");
 }

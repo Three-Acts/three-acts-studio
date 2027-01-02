@@ -101,6 +101,14 @@ test("published page SEO overrides never replace the public defaults in Pages", 
   assert.equal(page.canonical, url + "/studio");
   assert.equal(page.noindex, true);
   assert.equal(page.marker, pageMetadata("/about", [], defaults).marker);
+  const faq = [{ "@type": "FAQPage" }];
+  const withSchema = pageMetadata("/about", [], { ...defaults, schema: faq });
+  assert.deepEqual(withSchema.schema, faq);
+  const shown = JSON.parse(Buffer.from(withSchema.marker!, "base64url").toString());
+  assert.deepEqual([shown.ogTitle, shown.image, shown.schema], [defaults.title + " · Three Acts", new URL(defaults.image, url).href, faq]);
+  const own = [{ "@type": "AboutPage" }];
+  const saved = source!.pages.map((entry) => ({ ...entry, schemaMarkup: own }));
+  assert.deepEqual(pageMetadata("/about", saved, { ...defaults, schema: faq }).schema, own, "markup saved in Source replaces the page's own");
   for (const path of ["/blog/post/", "/dev", "/404", "/404.html", "/../test"]) {
     assert.equal(pageMetadata(path, [], defaults).marker, undefined);
   }

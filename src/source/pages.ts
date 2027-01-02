@@ -24,17 +24,20 @@ function webUrl(value: string | undefined, base: string) {
 }
 
 export function pageMetadata(pathname: string, pages: Page[], defaults: {
-  name: string; title: string; description: string; origin: string; image: string;
+  name: string; title: string; description: string; origin: string; image: string; schema?: Record<string, unknown>[];
 }) {
   const path = routePath(pathname);
   const page = pages.find((entry) => entry.pagePath === path);
   const title = page?.metaTitle || page?.searchTitle || defaults.title;
   const description = page?.metaDescription || page?.searchDescription || defaults.description;
+  const schema = page?.schemaMarkup.filter((item) => item && typeof item === "object" && !Array.isArray(item));
   const fullTitle = title + " · " + defaults.name;
   // Carry only the website's original public defaults into the route manifest.
   // A saved override must never become the new fallback on the next publish.
   const marker = isStudioPage(path) ? Buffer.from(JSON.stringify({
     path, title: defaults.title, description: defaults.description, titleTemplate: "%s · " + defaults.name,
+    ogTitle: defaults.title + " · " + defaults.name, image: new URL(defaults.image, defaults.origin).href,
+    ...(defaults.schema?.length && { schema: defaults.schema }),
   })).toString("base64url") : undefined;
   return {
     marker, fullTitle, description,
@@ -43,6 +46,7 @@ export function pageMetadata(pathname: string, pages: Page[], defaults: {
     ogDescription: page?.ogDescription || description,
     ogImageUrl: webUrl(page?.ogImage?.src || page?.searchImage?.src, defaults.origin) ?? new URL(defaults.image, defaults.origin).href,
     noindex: page?.noindex || false,
-    schema: page?.schemaMarkup.filter((item) => item && typeof item === "object" && !Array.isArray(item)) ?? [],
+    // Source starts an editor from the page's own markup, so what they save replaces it.
+    schema: schema?.length ? schema : defaults.schema ?? [],
   };
 }
