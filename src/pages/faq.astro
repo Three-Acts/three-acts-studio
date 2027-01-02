@@ -14,13 +14,12 @@ import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
 import FaqGroup from "../components/ui/FaqGroup.astro";
 import { faqGroups } from "../data/faq";
-import { serviceFaqQuestions } from "../data/services";
+import { services } from "../data/services";
+import source from "virtual:source-content";
+import { readFaqs, slugOf } from "../source/faqs";
 
-const slug = (title: string) =>
-  title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+const groups = faqGroups.map(({ title }) => ({ title, items: readFaqs(source.faqs, `faq-${slugOf(title)}`) }));
+const serviceFaqQuestions = new Set(services.flatMap(({ slug }) => readFaqs(source.faqs, slug).map(({ q }) => q)));
 
 // FAQPage markup (notes §5.2): each question is marked up once across the site.
 // Service questions belong to their service page, so this page carries the
@@ -29,7 +28,7 @@ const slug = (title: string) =>
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: faqGroups
+  mainEntity: groups
     .flatMap((group) => group.items)
     .filter((item) => !item.a.startsWith("[") && !serviceFaqQuestions.has(item.q))
     .map((item) => ({
@@ -60,11 +59,11 @@ const faqSchema = {
 
     <Section containerClass="flex flex-col gap-(--section-relaxed)">
       {
-        faqGroups.map((group) => (
+        groups.map((group) => (
           <FaqGroup
             as="section"
             size="h5"
-            id={slug(group.title)}
+            id={slugOf(group.title)}
             title={group.title}
             items={group.items}
             class="[&>*:first-child]:pt-6"

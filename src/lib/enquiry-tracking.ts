@@ -9,7 +9,7 @@ export function getEnquirySource(value: string | null, fallback = "unknown") {
 type EnquiryEvent = "enquiry_open" | "enquiry_form_start" | "enquiry_email_click" | "call_time_select" | "enquiry_error" | "generate_lead";
 export type EnquiryType = "project" | "call" | "email";
 type SiteEvent = "select_content" | "faq_open" | "section_view" | "media_start" | "media_progress" | "media_complete";
-type FormEvent = Extract<typeof ANALYTICS_EVENTS[number]["name"], "form_start" | "form_submit" | "enquiry_submitted">;
+type FormEvent = Extract<typeof ANALYTICS_EVENTS[number]["name"], "form_start" | "form_submit" | "enquiry_submitted" | "scroll" | "click">;
 type Details = {
   content_type?: "form";
   content_id?: "inquiry";
@@ -20,6 +20,10 @@ type Details = {
   item_name?: string;
   placement?: string;
   percent?: number;
+  percent_scrolled?: number;
+  link_text?: string;
+  link_url?: string;
+  outbound?: string;
 };
 
 declare global {
@@ -40,6 +44,10 @@ const blank: Record<keyof Details, undefined> = {
   item_name: undefined,
   placement: undefined,
   percent: undefined,
+  percent_scrolled: undefined,
+  link_text: undefined,
+  link_url: undefined,
+  outbound: undefined,
 };
 
 /** Sends to Tag Manager only when the visitor has opted in. Returns whether it was sent. Never pass personal details. */

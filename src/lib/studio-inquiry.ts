@@ -16,7 +16,9 @@ export function recording(): Recording | undefined {
   if (analyticsConsent === "denied") return "refused";
   if (analyticsConsent !== "granted") return "unanswered";
   if (analyticsScript === "failed") return "blocked";
-  return analyticsScript === "ready" ? "recorded" : undefined;
+  if (analyticsScript !== "ready") return undefined;
+  // Some ad blockers swap Google's script for an empty one, which loads but never sets Google's own global.
+  return "google_tag_manager" in window ? "recorded" : "blocked";
 }
 
 /** Both project and call requests are enquiries. A requested time isn't a confirmed booking. */

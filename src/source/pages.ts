@@ -24,7 +24,7 @@ function webUrl(value: string | undefined, base: string) {
 }
 
 export function pageMetadata(pathname: string, pages: Page[], defaults: {
-  name: string; title: string; description: string; origin: string; image: string; schema?: Record<string, unknown>[];
+  name: string; title: string; description: string; origin: string; image: string; siteImage?: string; schema?: Record<string, unknown>[];
 }) {
   const path = routePath(pathname);
   const page = pages.find((entry) => entry.pagePath === path);
@@ -44,7 +44,7 @@ export function pageMetadata(pathname: string, pages: Page[], defaults: {
     canonical: webUrl(page?.canonicalUrl, defaults.origin) ?? new URL(pathname, defaults.origin).href,
     ogTitle: page?.ogTitle || fullTitle,
     ogDescription: page?.ogDescription || description,
-    ogImageUrl: webUrl(page?.ogImage?.src || page?.searchImage?.src, defaults.origin) ?? new URL(defaults.image, defaults.origin).href,
+    ogImageUrl: webUrl(page?.ogImage?.src || page?.searchImage?.src, defaults.origin) ?? webUrl(defaults.siteImage, defaults.origin) ?? new URL(defaults.image, defaults.origin).href,
     noindex: page?.noindex || false,
     // Source starts an editor from the page's own markup, so what they save replaces it.
     schema: schema?.length ? schema : defaults.schema ?? [],

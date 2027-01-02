@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # Playwright MCP logs
 .playwright-mcp/
+
+# Vercel deployment output
+.vercel/

@@ -9,6 +9,12 @@ import { articleRows, articleSections, readArticles } from "../src/source/articl
 import { pageMetadata } from "../src/source/pages.ts";
 import { writePageRoutes } from "../src/source/page-routes.ts";
 import { loadSource, sourceRedirects } from "../src/source/load.ts";
+import { faqRows, readFaqs } from "../src/source/faqs.ts";
+import { readQuote, testimonialRows } from "../src/source/testimonials.ts";
+import { redirectRoutes, siteRedirects } from "../src/source/redirects.ts";
+import { studioSettings } from "../src/source/settings.ts";
+import { listedPage, robots } from "../src/source/discovery.ts";
+import { aboutFaqs, homeFaqs } from "../src/data/faq.ts";
 
 const url = "https://www.threeacts.dev";
 const env = { CONTENT_SOURCE: "api", API_ORIGIN: "https://api.example.com", PUBLIC_WORKSPACE: "acme", PUBLIC_SITE: "studio" };
@@ -40,10 +46,57 @@ test("the articles in the code survive the trip through Source", () => {
   });
 });
 
-test("the collection has every field the import fills", async () => {
-  const [{ fields }] = JSON.parse(await readFile(new URL("../src/source/setup.json", import.meta.url), "utf8"));
-  const keys = ["slug", "title", ...fields.map(({ key }: { key: string }) => key)];
-  for (const values of articleRows()) assert.deepEqual(Object.keys(values).filter((key) => !keys.includes(key)), []);
+test("the collections have every field the imports fill, with a valid place and slug", async () => {
+  const setup: { id: string; fields: { key: string; options?: { value: string }[] }[] }[] = JSON.parse(await readFile(new URL("../src/source/setup.json", import.meta.url), "utf8"));
+  const imports: Record<string, Record<string, unknown>[]> = { "custom-articles": articleRows(), "custom-faqs": faqRows(), "custom-testimonials": testimonialRows() };
+  for (const { id, fields } of setup) {
+    const keys = ["slug", "title", ...fields.map(({ key }) => key)];
+    for (const values of imports[id]) assert.deepEqual(Object.keys(values).filter((key) => !keys.includes(key)), []);
+    assert.equal(new Set(imports[id].map(({ slug }) => slug)).size, imports[id].length);
+  }
+  const places = setup.find(({ id }) => id === "custom-faqs")!.fields.find(({ key }) => key === "place")!.options!.map(({ value }) => value);
+  assert.deepEqual([...new Set(faqRows().map(({ place }) => place))], places);
+});
+
+test("questions from Source replace the ones in the code for their own place only", () => {
+  const faq = (title: string, order?: number) => ({ values: { title, answer: "Yes", place: "home", order } });
+  assert.deepEqual(readFaqs([], "home"), homeFaqs);
+  const records = [faq("Last", 0), faq("Second", 2), faq("First", 1), { values: { title: "No answer", place: "home" } }];
+  assert.deepEqual(readFaqs(records, "home").map(({ q }) => q), ["First", "Second", "Last"]);
+  assert.deepEqual(readFaqs(records, "about"), aboutFaqs);
+  assert.deepEqual(readFaqs(faqRows().map((values) => ({ values })), "home"), homeFaqs);
+});
+
+test("a new client's quote never shows the previous client's logo", () => {
+  const logo = { src: "/logo.png", width: 1, height: 1, format: "png" as const };
+  assert.equal(readQuote([], logo).avatar?.image, logo);
+  const other = { values: { slug: "sam", title: "Sam", company: "Example", quote: "Good.", order: 1 } };
+  assert.deepEqual(readQuote([other], logo), { text: "Good.", name: "Sam", role: "Example" });
+  assert.equal(readQuote([other], logo, "amy-van-niekerk").name, "Amy van Niekerk");
+});
+
+test("redirects become HTTP routes, without loops, dead ends or patterns from Source", () => {
+  const rule = (sourcePath: string, targetUrl: string, statusCode: 301 | 302 = 301) => ({ sourcePath, targetUrl, statusCode });
+  const redirects = siteRedirects([
+    rule("/old/", "/about"), rule("/a.b (c)", "/old", 302), rule("/x", "/y"), rule("/y", "/x"), rule("/gone", "/missing"),
+    rule("/index.php?p=12", "https://example.com/"), rule("/about", "/"), rule("/evil", "//evil.example"), rule("/robots.txt", "/"),
+  ], url, new Set(["/", "/about"]));
+  assert.deepEqual([...redirects.keys()], ["/old", "/a.b (c)", "/index.php?p=12"]);
+  const routes = redirectRoutes(redirects);
+  assert.equal(routes[0].has?.[0].key, "p");
+  const symbols = new RegExp(routes.find(({ status }) => status === 302)!.src);
+  assert.ok(symbols.test("/a.b%20(c)") && symbols.test("/a.b (c)/") && !symbols.test("/aXb (c)"));
+});
+
+test("site settings control search and AI crawlers, and a missing record keeps the website open", () => {
+  const open = studioSettings(undefined);
+  assert.deepEqual([open.indexing, open.llms, robots(open, url, true)], [true, true, `User-agent: *\nAllow: /\n\nSitemap: ${url}/sitemap-index.xml\n`]);
+  const closed = studioSettings({ ...row, values: { allowIndexing: false, hideLlmsTxt: true, blockAiTraining: true, twitterHandle: "@three" } } as never);
+  assert.deepEqual([closed.indexing, closed.llms, closed.twitter], [false, false, "@three"]);
+  assert.match(robots(closed, url, false), /GPTBot[\s\S]*Disallow: \/\n$/);
+  const page = `<head><title>A &amp; B</title><link rel="canonical" href="${url}/a/"><meta name="description" content="Text"></head>`;
+  assert.deepEqual(listedPage(page, url), { url: url + "/a/", title: "A & B", description: "Text" });
+  assert.equal(listedPage(page.replace("</head>", '<meta name="robots" content="noindex"></head>'), url), undefined);
 });
 
 test("without settings nothing is read", async () => {

@@ -12,7 +12,7 @@ export const site = {
    * Where the "Start a project" form posts. Set PUBLIC_ENQUIRY_ENDPOINT in .env
    * to the Source forms endpoint or the existing email service. Omit for email drafts.
    */
-  enquiryEndpoint: import.meta.env.PUBLIC_ENQUIRY_ENDPOINT as string | undefined,
+  enquiryEndpoint: import.meta.env?.PUBLIC_ENQUIRY_ENDPOINT as string | undefined,
 } as const;
 
 /** Primary navigation (Figma Navigation/Header): Work · Services · About · Blog. */
