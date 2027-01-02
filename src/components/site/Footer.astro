@@ -20,6 +20,7 @@
  * Content lines up with the page container (x 88 at 1440).
  */
 import Button from "../ui/Button.astro";
+import source from "virtual:source-content";
 import { site } from "../../data/site";
 import { services } from "../../data/services";
 
@@ -36,6 +37,7 @@ const enquiryHref = onContact ? "#enquiry" : "/contact?from=footer#enquiry";
 const callHref = onContact ? "#book-a-call" : "/contact?from=footer-call#book-a-call";
 const year = new Date().getFullYear();
 
+const listed = ({ href }: { href: string }) => !source.pages.some((page) => page.offline && page.pagePath === href);
 const serviceLinks = services.map(({ slug, title }) => ({ title, href: `/services/${slug}` }));
 const studioLinks = [
   { title: "Work", href: "/work" },
@@ -94,13 +96,13 @@ const heading = "pb-2 text-eyebrow uppercase text-white/75";
       <nav aria-labelledby="footer-studio">
         <h2 id="footer-studio" class={heading}>Studio</h2>
         <ul>
-          {studioLinks.map(({ href, title }) => <li><a href={href} class={link}>{title}</a></li>)}
+          {studioLinks.filter(listed).map(({ href, title }) => <li><a href={href} class={link}>{title}</a></li>)}
         </ul>
       </nav>
       <nav aria-labelledby="footer-services">
         <h2 id="footer-services" class={heading}>Services</h2>
         <ul>
-          {serviceLinks.map(({ href, title }) => <li><a href={href} class={link}>{title}</a></li>)}
+          {serviceLinks.filter(listed).map(({ href, title }) => <li><a href={href} class={link}>{title}</a></li>)}
         </ul>
       </nav>
       <nav aria-labelledby="footer-contact" class="col-span-2 md:col-span-1">
@@ -118,7 +120,7 @@ const heading = "pb-2 text-eyebrow uppercase text-white/75";
       <nav aria-label="Site policies">
         <ul class="flex flex-wrap gap-x-4">
           {
-            policyLinks.map(({ href, title }) => (
+            policyLinks.filter(listed).map(({ href, title }) => (
               <li>
                 <a href={href} class="inline-flex min-h-11 items-center text-body-sm text-fg">
                   {title}

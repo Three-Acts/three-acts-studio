@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import source from "virtual:source-content";
+import { pageMetadata } from "../source/pages";
 import Analytics from "../components/site/Analytics.astro";
 import { site } from "../data/site";
 import { services } from "../data/services";
@@ -18,16 +19,19 @@ interface Props {
 
 const {
   title,
-  description = site.description,
+  description: defaultDescription = site.description,
   ogImage = "/og.jpg",
-  // Staging shows unpublished text, so search engines must leave it out.
-  noindex = source.staging,
+  noindex: exclude = false,
   schema = [],
 } = Astro.props;
 
-const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).toString();
-const ogImageUrl = new URL(ogImage, Astro.site ?? site.url).toString();
+const page = pageMetadata(Astro.url.pathname, source.pages, {
+  title: title || site.tagline, description: defaultDescription, image: ogImage,
+  name: site.name, origin: Astro.site?.origin ?? site.url,
+});
+const { fullTitle, canonical, description, ogImageUrl } = page;
+// A page can opt out of search while keeping consent-based analytics.
+const noindex = source.staging || exclude || page.noindex;
 
 const organization = {
   "@context": "https://schema.org",
@@ -47,7 +51,7 @@ const organization = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={description} data-page-defaults={page.marker} />
     <link rel="preload" href={interWoff2} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -59,15 +63,15 @@ const organization = {
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={page.ogTitle} />
+    <meta property="og:description" content={page.ogDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <script type="application/ld+json" set:html={JSON.stringify([organization, ...schema])} />
+    <script type="application/ld+json" set:html={JSON.stringify([organization, ...schema, ...page.schema]).replaceAll("<", "\\u003c")} />
     <meta name="generator" content={Astro.generator} />
   </head>
   <body class="min-h-dvh">
@@ -83,7 +87,7 @@ const organization = {
         <slot />
       </div>
     </div>
-    <Analytics noindex={noindex} />
+    <Analytics noindex={source.staging || exclude} />
     <script>
       import "../lib/smooth-scroll";
     </script>

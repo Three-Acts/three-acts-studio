@@ -120,3 +120,15 @@ src/
   `data-enquiry-link="<source>"`; a button that should open the dialog on Home carries `data-enquiry` with
   `data-enquiry-source="<source>"`; "Email us" links carry `data-enquiry-email="<source>"`. Add any new
   source to `src/lib/enquiry-tracking.ts`.
+
+## Studio pages in Source
+
+The Astro build writes `/three-acts-pages.json` from the public defaults in `BaseLayout`.
+In Source, open Pages and choose Refresh routes after deploying a route change. A page under
+**Needs settings** is live with its website defaults. Save settings and publish through Source
+to override search or sharing metadata. Page layout and body copy remain in Astro.
+Blog posts are edited under CMS → Articles and use the `/blog/` detail route.
+
+Production reads published page settings through the SDK. Staging reads the reviewed snapshot.
+Run `pnpm test:source` and build before releasing. Check that the route manifest covers all
+code-defined pages and excludes redirect stubs, the error page and individual blog posts.

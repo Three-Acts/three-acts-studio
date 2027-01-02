@@ -14,10 +14,12 @@
  * inside strokes do (56 bar, 68 rows).
  */
 import Button from "../ui/Button.astro";
+import source from "virtual:source-content";
 import { nav, site } from "../../data/site";
 import menuIcon from "../../assets/icons/menu.svg";
 import closeIcon from "../../assets/icons/close.svg";
 
+const visibleNav = nav.filter(({ href }) => !source.pages.some((page) => page.offline && page.pagePath === href));
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 const onContact = current.startsWith("/contact");
 const startHref = onContact ? "#enquiry" : "/contact?from=header";
@@ -37,7 +39,7 @@ const ariaCurrent = (href: string) =>
     <nav aria-label="Primary" class="flex items-center gap-2 md:gap-6">
       <ul class="hidden items-center gap-6 md:flex">
         {
-          nav.map((item) => (
+          visibleNav.map((item) => (
             <li>
               <a
                 href={item.href}
@@ -83,7 +85,7 @@ const ariaCurrent = (href: string) =>
       <div class="site-bar flex flex-1 flex-col justify-between pb-8">
         <ul>
           {
-            nav.map((item) => (
+            visibleNav.map((item) => (
               <li>
                 <a
                   href={item.href}

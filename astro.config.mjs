@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 import sitemap from "@astrojs/sitemap";
 import { existsSync } from "node:fs";
+import { routePath } from "./src/source/pages";
 import { loadSource, sourceContent, sourceRedirects } from "./src/source/load";
 
 /**
@@ -47,9 +48,12 @@ export default defineConfig({
   },
   integrations: [
     react(),
-    sitemap(),
+    sitemap({
+      filter: (url) => !source?.pages.some((page) =>
+        page.pagePath === routePath(new URL(url).pathname) && (page.noindex || page.offline)),
+    }),
     devPreviews(),
-    sourceContent(source),
+    sourceContent(source, url),
   ],
   vite: {
     plugins: [tailwindcss()],

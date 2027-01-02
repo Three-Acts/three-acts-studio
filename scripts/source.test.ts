@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { articles as written } from "../src/data/blog.ts";
 import { articleRows, articleSections, readArticles } from "../src/source/articles.ts";
+import { pageMetadata } from "../src/source/pages.ts";
+import { writePageRoutes } from "../src/source/page-routes.ts";
 import { loadSource, sourceRedirects } from "../src/source/load.ts";
 
 const url = "https://www.threeacts.dev";
@@ -21,7 +23,11 @@ function api(answers: Record<string, () => Response>) {
 }
 const ok = (data: unknown) => () => Response.json({ ok: true, data });
 const marker = { site: "acme/studio", revision, featureDigest: "d" };
-const base = { "/api/site/revision": ok(marker), "/api/content/redirects": ok({ redirects: [] }) };
+const base = {
+  "/api/content/collections/page-settings/records": ok({ records: [], total: 0 }),
+  "/api/site/revision": ok(marker),
+  "/api/content/redirects": ok({ redirects: [] }),
+};
 const records = "/api/content/collections/custom-articles/records";
 
 test("the articles in the code survive the trip through Source", () => {
@@ -75,4 +81,71 @@ test("only redirects from plain paths are used", () => {
     { sourcePath: "/blog/*", targetUrl: "/blog", statusCode: 301, permanent: true },
     { sourcePath: "/a", targetUrl: "//evil.example", statusCode: 301, permanent: true },
   ]), { "/blog/old": "/blog/new" });
+});
+
+const defaults = { origin: url, title: "Work & services", name: "Three Acts", description: "Studio copy", image: "/og.jpg" };
+const pageRecord = { ...row, values: {
+  pagePath: "/about", metaTitle: "About us", metaDescription: "Published intro", ogTitle: "Social title",
+  canonicalUrl: "/studio", noindex: true, ogImage: "https://studio-assets.threeacts.dev/images/share.jpg",
+} };
+
+test("published page SEO overrides never replace the public defaults in Pages", async () => {
+  const source = await loadSource(env, url, api({
+    ...base, "/api/content/collections/page-settings/records": ok({ records: [pageRecord], total: 1 }),
+  }));
+  const page = pageMetadata("/about/", source!.pages, defaults);
+  assert.equal(page.fullTitle, "About us · Three Acts");
+  assert.equal(page.ogTitle, "Social title");
+  assert.equal(page.ogDescription, "Published intro");
+  assert.equal(page.ogImageUrl, pageRecord.values.ogImage);
+  assert.equal(page.canonical, url + "/studio");
+  assert.equal(page.noindex, true);
+  assert.equal(page.marker, pageMetadata("/about", [], defaults).marker);
+  for (const path of ["/blog/post/", "/dev", "/404", "/404.html", "/../test"]) {
+    assert.equal(pageMetadata(path, [], defaults).marker, undefined);
+  }
+});
+
+test("staging uses only the snapshot, keeps the home page and rejects unsafe canonicals", async () => {
+  const staging = { ...env, CONTENT_SOURCE: "staging", STAGING_CONTENT_SECRET: "s".repeat(32) };
+  const snapshot = { site: marker.site, revision, collections: {
+    "page-settings": ["/", "/contact", "/blog/post"].map((pagePath) => ({
+      ...row, values: { pagePath, searchTitle: "Preview title", canonicalUrl: "//wrong.invalid", offline: true },
+    })),
+  } };
+  const source = await loadSource(staging, url, api({ "/api/site/staging": ok(snapshot) }));
+  assert.deepEqual(source!.pages.map(({ pagePath, offline }) => [pagePath, offline]), [["/", false], ["/contact", true]]);
+  const page = pageMetadata("/contact/", source!.pages, defaults);
+  assert.equal(page.canonical, url + "/contact/");
+  assert.equal(page.fullTitle, "Preview title · Three Acts");
+});
+
+test("discovery lists built static pages, including offline settings, without redirects or article duplicates", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "studio-routes-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const output = pathToFileURL(root + "/");
+  const paths = ["", "about/", "blog/", "blog/post/", "old/"];
+  for (const pathname of paths) {
+    await mkdir(join(root, pathname), { recursive: true });
+    const page = pageMetadata("/" + pathname, [], defaults);
+    const marker = page.marker ? `<meta data-page-defaults="${page.marker}">` : "";
+    const html = pathname === "old/" ? '<meta http-equiv="refresh">' :
+      `<head><title>Work &amp; services · Three Acts</title>${marker}</head><nav><a href="/about">About</a></nav><main><a href="/blog/">Blog</a></main>`;
+    await writeFile(join(root, pathname, "index.html"), html);
+  }
+  const build = { site: "three-acts-studio/studio", source: "api" as const };
+  const pages = paths.map((pathname) => ({ pathname }));
+  await writePageRoutes(output, pages, url, build, new Set(["/blog"]));
+  const manifest = JSON.parse(await readFile(join(root, "three-acts-pages.json"), "utf8"));
+  assert.equal(manifest.site, build.site);
+  assert.equal(manifest.source, "api");
+  assert.equal(manifest.canonicalOrigin, url);
+  assert.equal(manifest.detailRoutes["custom-articles"], "/blog/");
+  assert.deepEqual(manifest.routes.map((r: { path: string }) => r.path), ["/", "/about", "/blog"]);
+  assert.equal(manifest.routes[1].inMenu, true);
+  assert.equal(manifest.routes[2].offline, true);
+  assert.equal(manifest.routes[2].linkCount, 3);
+  await assert.rejects(readFile(join(root, "blog/index.html")), { code: "ENOENT" });
+  assert.ok(await readFile(join(root, "blog/post/index.html")));
+  await assert.rejects(writePageRoutes(output, [], url, build, new Set()), /missing the home page/);
 });

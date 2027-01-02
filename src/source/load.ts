@@ -1,3 +1,5 @@
+import { pageSettings } from "./pages.ts";
+import { writePageRoutes } from "./page-routes.ts";
 import { studioContainer } from "./analytics.ts";
 import { applyStudioMedia, approvedMedia, studio } from "./media.ts";
 import { writeFile } from "node:fs/promises";
@@ -11,6 +13,8 @@ type Snapshot = { media?: Record<string, string>; site: string; revision: string
 type Env = Record<string, string | undefined>;
 
 export type SourceContent = {
+  identity: string;
+  pages: ReturnType<typeof pageSettings>;
   articles: CmsRecord[];
   redirects: RedirectRule[];
   staging: boolean;
@@ -54,6 +58,8 @@ export async function loadSource(env: Env, siteUrl: string, request: typeof fetc
     });
     if (snapshot?.site !== identity || !snapshot.revision || !snapshot.collections) throw new Error("Source sent staging content for another website.");
     return {
+      identity,
+      pages: pageSettings(snapshot.collections["page-settings"] ?? []),
       articles: snapshot.collections[articles] ?? [],
       redirects: snapshot.redirects ?? [],
       staging: true,
@@ -73,7 +79,7 @@ export async function loadSource(env: Env, siteUrl: string, request: typeof fetc
   };
   const marker = await readMarker();
   const client = createPublishedContent({ origin, workspace, site, fetch: request });
-  const [records, redirects, settings] = await Promise.all([
+  const [records, redirects, settings, pages] = await Promise.all([
     client.listRecords(articles).catch((error: unknown) => {
       // The collection isn't set up in Source yet. Any other failure stops the build.
       if (error instanceof ApiRequestError && error.status === 404 && error.code === "not_found") return [];
@@ -81,8 +87,11 @@ export async function loadSource(env: Env, siteUrl: string, request: typeof fetc
     }),
     client.listRedirects(),
     identity === studio ? client.listRecords("site-settings") : [],
+    client.listRecords("page-settings"),
   ]);
   return {
+    identity,
+    pages: pageSettings(pages),
     articles: records,
     redirects,
     staging: false,
@@ -108,9 +117,10 @@ export function sourceRedirects(rules: readonly RedirectRule[]) {
 }
 
 /** Gives pages the loaded content, and marks the finished build with its version. */
-export function sourceContent(source: SourceContent | undefined): AstroIntegration {
+export function sourceContent(source: SourceContent | undefined, canonicalOrigin: string): AstroIntegration {
   const name = "virtual:source-content";
-  const data = JSON.stringify({ articles: source?.articles ?? [], staging: source?.staging ?? false, container: source?.container });
+  const offline = new Set(source?.pages.filter((page) => page.offline).map((page) => page.pagePath));
+  const data = JSON.stringify({ pages: source?.pages ?? [], articles: source?.articles ?? [], staging: source?.staging ?? false, container: source?.container });
   return {
     name: "three-acts:source-content",
     hooks: {
@@ -129,7 +139,10 @@ export function sourceContent(source: SourceContent | undefined): AstroIntegrati
           },
         });
       },
-      "astro:build:done": async ({ dir }) => {
+      "astro:build:done": async ({ dir, pages }) => {
+        await writePageRoutes(dir, pages, canonicalOrigin, {
+          site: source?.identity ?? studio, source: source ? (source.staging ? "staging" : "api") : "mock",
+        }, offline);
         await applyStudioMedia(dir, source?.media ?? {});
         await source?.finish(dir);
       },
