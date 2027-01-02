@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
+    "check:layout": "node scripts/check-layout.mjs",
     "test:media": "node --test scripts/media-cdn.test.mjs scripts/studio-media.test.ts",
     "test:source": "node --test scripts/source.test.ts scripts/studio-analytics.test.ts scripts/studio-inquiry.test.ts"
   },
@@ -34,6 +35,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@sparticuz/chromium": "158.0.1",
+    "playwright-core": "1.66.1",
     "svgo": "4.1.0",
     "typescript": "^6.0.3"
   }

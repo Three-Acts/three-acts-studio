@@ -25,8 +25,9 @@ import FaqGroup from "../components/ui/FaqGroup.astro";
 import ArtSurface from "../components/illustrations/ArtSurface.astro";
 import Illustration from "../components/illustrations/Illustration.astro";
 import ProofTile from "../components/ui/ProofTile.astro";
-import { aboutFaqs } from "../data/faq";
-import { quote } from "../data/proof";
+import source from "virtual:source-content";
+import { readFaqs } from "../source/faqs";
+import { readQuote } from "../source/testimonials";
 import receiptIcon from "../assets/about/receipt.svg";
 import browserIcon from "../assets/about/browser.svg";
 import chatsIcon from "../assets/about/chats.svg";
@@ -40,7 +41,7 @@ import dmHome from "../assets/about/designing-minds-home.png";
 import dmAvatar from "../assets/about/proof-avatar-designing-minds.png";
 
 // The Home quote, with the light-surface logo (dark hands) About draws as the avatar.
-const aboutQuote = { ...quote, avatar: { image: dmAvatar, alt: "" } };
+const aboutQuote = readQuote(source.testimonials, dmAvatar);
 
 const sides = [
   {
@@ -230,7 +231,7 @@ const expectations = [
       <FaqGroup
         title="Working with us"
         id="about-faq-title"
-        items={aboutFaqs}
+        items={readFaqs(source.faqs, "about")}
         class="[&>div:last-child]:border-t [&>div:last-child]:border-b-0"
       />
     </Section>

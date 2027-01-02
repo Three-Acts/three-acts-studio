@@ -22,6 +22,8 @@ import FeatureCards from "../../components/services/FeatureCards.astro";
 import RecentBuilds from "../../components/services/RecentBuilds.astro";
 import HowItRuns from "../../components/services/HowItRuns.astro";
 import IconCards from "../../components/services/IconCards.astro";
+import source from "virtual:source-content";
+import { readFaqs } from "../../source/faqs";
 import { services, isPlaceholder, type Service } from "../../data/services";
 
 export function getStaticPaths() {
@@ -30,6 +32,7 @@ export function getStaticPaths() {
 
 type Props = { service: Service };
 const { service } = Astro.props;
+const faqs = readFaqs(source.faqs, service.slug);
 const contact = `/contact?from=service&service=${service.slug}`;
 const enquiryHref = `${contact}#enquiry`;
 const callHref = `${contact}#book-a-call`;
@@ -39,7 +42,7 @@ const schema = [
   {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: service.faqs
+    mainEntity: faqs
       .filter(({ a }) => !isPlaceholder(a))
       .map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   },
@@ -58,7 +61,7 @@ const schema = [
     <HowItRuns band={service.band} />
     <IconCards iconCards={service.iconCards} />
     <Section labelledby="faq-title">
-      <FaqGroup id="faq-title" title="Common questions" items={service.faqs} />
+      <FaqGroup id="faq-title" title="Common questions" items={faqs} />
     </Section>
   </main>
   <Footer ctaLabel={service.cta} ctaHref={`/contact?from=footer&service=${service.slug}#enquiry`} />

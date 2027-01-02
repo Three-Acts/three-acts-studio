@@ -18,9 +18,11 @@ import FaqGroup from "../../components/ui/FaqGroup.astro";
 import ServiceArt from "../../components/ui/ServiceArt.astro";
 import ServiceRow from "../../components/ui/ServiceRow.astro";
 import ServicePrices from "../../components/services/ServicePrices.astro";
-import { servicesFaqs } from "../../data/faq";
+import source from "virtual:source-content";
+import { readFaqs } from "../../source/faqs";
 import { services } from "../../data/services";
 
+const servicesFaqs = readFaqs(source.faqs, "services");
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",

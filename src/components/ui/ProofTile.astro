@@ -42,16 +42,24 @@ const tile = "flex min-w-0 flex-col justify-between gap-6 rounded-md bg-surface-
         <p>{props.text}</p>
       </blockquote>
       <figcaption class="flex items-center gap-3">
-        <Image
-          src={props.avatar.image}
-          alt={props.avatar.alt}
-          width={46}
-          height={46}
-          densities={[1, 2]}
-          format="webp"
-          class="size-11.5 shrink-0 rounded-xs object-cover"
-        />
-        <span aria-hidden="true" class="h-10 w-px shrink-0 bg-line-default" />
+        {props.avatar && (
+          <>
+            {typeof props.avatar.image === "string" ? (
+              <img src={props.avatar.image} alt={props.avatar.alt} width="46" height="46" loading="lazy" class="size-11.5 shrink-0 rounded-xs object-cover" />
+            ) : (
+              <Image
+                src={props.avatar.image}
+                alt={props.avatar.alt}
+                width={46}
+                height={46}
+                densities={[1, 2]}
+                format="webp"
+                class="size-11.5 shrink-0 rounded-xs object-cover"
+              />
+            )}
+            <span aria-hidden="true" class="h-10 w-px shrink-0 bg-line-default" />
+          </>
+        )}
         <span class="flex min-w-0 flex-1 flex-col gap-1">
           <span class="text-label text-fg">{props.name}</span>
           <span class="text-body-sm text-pretty text-fg-muted">{props.role}</span>

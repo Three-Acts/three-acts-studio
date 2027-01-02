@@ -1,6 +1,10 @@
 import { pageSettings } from "./pages.ts";
 import { writePageRoutes } from "./page-routes.ts";
 import { studioContainer } from "./analytics.ts";
+import { studioSettings, type StudioSettings } from "./settings.ts";
+import { writeDiscovery } from "./discovery.ts";
+import { writeRedirectOutput } from "./redirects.ts";
+import { homepageThumbnail } from "./thumbnail.ts";
 import { applyStudioMedia, approvedMedia, studio } from "./media.ts";
 import { writeFile } from "node:fs/promises";
 import { ApiRequestError, createApiClient } from "@three-acts/sdk";
@@ -16,6 +20,9 @@ export type SourceContent = {
   identity: string;
   pages: ReturnType<typeof pageSettings>;
   articles: CmsRecord[];
+  faqs: CmsRecord[];
+  testimonials: CmsRecord[];
+  settings: StudioSettings;
   redirects: RedirectRule[];
   staging: boolean;
   container: string;
@@ -25,6 +32,8 @@ export type SourceContent = {
 };
 
 const articles = "custom-articles";
+const faqs = "custom-faqs";
+const testimonials = "custom-testimonials";
 
 /** A build asks again when the API doesn't answer, so one lost connection can't stop a release. */
 const patientFetch: typeof fetch = async (input, init) => {
@@ -61,6 +70,9 @@ export async function loadSource(env: Env, siteUrl: string, request: typeof fetc
       identity,
       pages: pageSettings(snapshot.collections["page-settings"] ?? []),
       articles: snapshot.collections[articles] ?? [],
+      faqs: snapshot.collections[faqs] ?? [],
+      testimonials: snapshot.collections[testimonials] ?? [],
+      settings: studioSettings(snapshot.collections["site-settings"]?.[0]),
       redirects: snapshot.redirects ?? [],
       staging: true,
       container: "",
@@ -79,12 +91,15 @@ export async function loadSource(env: Env, siteUrl: string, request: typeof fetc
   };
   const marker = await readMarker();
   const client = createPublishedContent({ origin, workspace, site, fetch: request });
-  const [records, redirects, settings, pages] = await Promise.all([
-    client.listRecords(articles).catch((error: unknown) => {
-      // The collection isn't set up in Source yet. Any other failure stops the build.
-      if (error instanceof ApiRequestError && error.status === 404 && error.code === "not_found") return [];
-      throw error;
-    }),
+  const optional = (collection: string) => client.listRecords(collection).catch((error: unknown) => {
+    // The collection isn't set up in Source yet. Any other failure stops the build.
+    if (error instanceof ApiRequestError && error.status === 404 && error.code === "not_found") return [];
+    throw error;
+  });
+  const [records, questions, quotes, redirects, settings, pages] = await Promise.all([
+    optional(articles),
+    optional(faqs),
+    optional(testimonials),
     client.listRedirects(),
     identity === studio ? client.listRecords("site-settings") : [],
     client.listRecords("page-settings"),
@@ -93,6 +108,9 @@ export async function loadSource(env: Env, siteUrl: string, request: typeof fetc
     identity,
     pages: pageSettings(pages),
     articles: records,
+    faqs: questions,
+    testimonials: quotes,
+    settings: studioSettings(settings[0]),
     redirects,
     staging: false,
     container: identity === studio ? studioContainer(settings[0], env.PUBLIC_GTM_ID) : "",
@@ -117,10 +135,14 @@ export function sourceRedirects(rules: readonly RedirectRule[]) {
 }
 
 /** Gives pages the loaded content, and marks the finished build with its version. */
-export function sourceContent(source: SourceContent | undefined, canonicalOrigin: string): AstroIntegration {
+export function sourceContent(
+  source: SourceContent | undefined, site: { name: string; url: string; description: string }, ownRedirects: Record<string, string>,
+): AstroIntegration {
+  const canonicalOrigin = site.url;
+  const settings = source?.settings ?? studioSettings(undefined);
   const name = "virtual:source-content";
   const offline = new Set(source?.pages.filter((page) => page.offline).map((page) => page.pagePath));
-  const data = JSON.stringify({ pages: source?.pages ?? [], articles: source?.articles ?? [], staging: source?.staging ?? false, container: source?.container });
+  const data = JSON.stringify({ pages: source?.pages ?? [], articles: source?.articles ?? [], faqs: source?.faqs ?? [], testimonials: source?.testimonials ?? [], settings, staging: source?.staging ?? false, container: source?.container });
   return {
     name: "three-acts:source-content",
     hooks: {
@@ -144,7 +166,13 @@ export function sourceContent(source: SourceContent | undefined, canonicalOrigin
           site: source?.identity ?? studio, source: source ? (source.staging ? "staging" : "api") : "mock",
         }, offline);
         await applyStudioMedia(dir, source?.media ?? {});
+        await writeDiscovery(dir, pages, site, settings, source?.staging ?? false);
+        await homepageThumbnail(dir);
         await source?.finish(dir);
+        await writeRedirectOutput(dir, [
+          ...Object.entries(ownRedirects).map(([sourcePath, targetUrl]) => ({ sourcePath, targetUrl, statusCode: 301 as const })),
+          ...(source?.redirects ?? []),
+        ], site.url);
       },
     },
   };

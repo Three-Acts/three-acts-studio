@@ -559,10 +559,3 @@ export const enquiryTopics = services.map(({ title }) => title);
 
 /** Answers still waiting on Craig ("[Owner to answer.]"): shown as drawn, never put in structured data. */
 export const isPlaceholder = (text: string) => text.trimStart().startsWith("[");
-
-/**
- * Every service-page FAQ question. Notes 5.2: each question is marked up once
- * across the site, on its service page, so the FAQ page's FAQPage JSON-LD can
- * leave these out.
- */
-export const serviceFaqQuestions: ReadonlySet<string> = new Set(services.flatMap(({ faqs }) => faqs.map(({ q }) => q)));

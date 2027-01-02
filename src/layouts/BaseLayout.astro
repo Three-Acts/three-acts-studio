@@ -13,6 +13,8 @@ interface Props {
   /** Absolute or root-relative path to a 1200×630 social image. */
   ogImage?: string;
   noindex?: boolean;
+  /** When a blog article was published and last changed. */
+  article?: { published: string; modified?: string };
   /** Extra JSON-LD objects for this page. */
   schema?: Record<string, unknown>[];
 }
@@ -20,18 +22,22 @@ interface Props {
 const {
   title,
   description: defaultDescription = site.description,
-  ogImage = "/og.jpg",
+  ogImage,
+  article,
   noindex: exclude = false,
   schema = [],
 } = Astro.props;
 
+const { settings } = source;
 const page = pageMetadata(Astro.url.pathname, source.pages, {
-  title: title || site.tagline, description: defaultDescription, image: ogImage, schema,
+  title: title || site.tagline, description: defaultDescription, image: ogImage ?? "/og.jpg", schema,
+  // A page with a picture of its own, such as an article, keeps it.
+  siteImage: ogImage ? undefined : settings.image,
   name: site.name, origin: Astro.site?.origin ?? site.url,
 });
 const { fullTitle, canonical, description, ogImageUrl } = page;
 // A page can opt out of search while keeping consent-based analytics.
-const noindex = source.staging || exclude || page.noindex;
+const noindex = source.staging || !settings.indexing || exclude || page.noindex;
 
 const organization = {
   "@context": "https://schema.org",
@@ -42,6 +48,14 @@ const organization = {
   description: site.description,
   logo: new URL("/brand/logo.svg", site.url).toString(),
   serviceType: services.map(({ title }) => title),
+};
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.name,
+  url: site.url,
+  description: settings.description || site.description,
+  inLanguage: "en",
 };
 ---
 
@@ -56,12 +70,18 @@ const organization = {
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    {settings.favicon ? <link rel="icon" href={settings.favicon} /> : (
+      <>
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+      </>
+    )}
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#ffffff" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article?.modified && <meta property="article:modified_time" content={article.modified} />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={page.ogTitle} />
     <meta property="og:description" content={page.ogDescription} />
@@ -70,8 +90,9 @@ const organization = {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    {settings.twitter && <meta name="twitter:site" content={settings.twitter} />}
 
-    <script type="application/ld+json" set:html={JSON.stringify([organization, ...page.schema]).replaceAll("<", "\\u003c")} />
+    <script type="application/ld+json" set:html={JSON.stringify([organization, website, ...settings.schema, ...page.schema]).replaceAll("<", "\\u003c")} />
     <meta name="generator" content={Astro.generator} />
   </head>
   <body class="min-h-dvh">

@@ -22,7 +22,8 @@ import Results from "../components/home/Results.astro";
 import Pricing from "../components/home/Pricing.astro";
 
 import { site } from "../data/site";
-import { homeFaqs } from "../data/faq";
+import source from "virtual:source-content";
+import { readFaqs } from "../source/faqs";
 import { enquiryTopics } from "../data/services";
 ---
 
@@ -45,9 +46,9 @@ import { enquiryTopics } from "../data/services";
     <Pricing />
 
     <Section id="faq" labelledby="faq-title">
-      <FaqGroup id="faq-title" title="Before we begin" items={homeFaqs} />
+      <FaqGroup id="faq-title" title="Before we begin" items={readFaqs(source.faqs, "home")} />
     </Section>
   </main>
   <Footer />
-  <EnquiryDialog client:load email={site.email} endpoint={site.enquiryEndpoint} topics={enquiryTopics} />
+  <EnquiryDialog client:load email={site.email} endpoint={source.staging ? undefined : site.enquiryEndpoint} topics={enquiryTopics} />
 </BaseLayout>

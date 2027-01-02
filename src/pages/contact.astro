@@ -7,6 +7,7 @@ import ContactArt from "../components/contact/ContactArt.astro";
 import ContactSections from "../components/contact/ContactSections.astro";
 import Section from "../components/ui/Section.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
+import source from "virtual:source-content";
 import { site } from "../data/site";
 import { enquiryTopics, services } from "../data/services";
 
@@ -87,7 +88,7 @@ const options = [
   <EnquiryDialog
     client:load
     email={site.email}
-    endpoint={site.enquiryEndpoint}
+    endpoint={source.staging ? undefined : site.enquiryEndpoint}
     topics={enquiryTopics}
     serviceTopics={services.map(({ slug, title }) => ({ slug, title }))}
   />

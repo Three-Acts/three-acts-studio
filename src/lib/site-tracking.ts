@@ -1,3 +1,4 @@
+import { SCROLL_DEPTHS } from "@three-acts/sdk/analytics";
 import { track } from "./enquiry-tracking";
 
 /**
@@ -69,3 +70,24 @@ function onMedia(event: Event) {
 }
 // Media events don't bubble, so catch them on the way down.
 for (const type of ["play", "timeupdate", "ended"]) document.addEventListener(type, onMedia, true);
+
+// Scroll depth and clicks, under the names and details that Source's Analytics reports read.
+let depth = 0;
+function onScroll() {
+  // What fits on the screen has been reached without scrolling, so a short page counts as read.
+  const seen = ((window.scrollY + window.innerHeight) / document.documentElement.scrollHeight) * 100;
+  while (seen >= SCROLL_DEPTHS[depth] && track("scroll", { percent_scrolled: SCROLL_DEPTHS[depth] })) depth++;
+}
+for (const type of ["load", "scroll"]) window.addEventListener(type, onScroll, { passive: true });
+
+document.addEventListener("click", ({ target }) => {
+  const control = (target as Element | null)?.closest?.<HTMLElement>("a[href], button, summary");
+  if (!control || control.closest("[data-analytics-options], [data-analytics-toggle]")) return;
+  const link = control instanceof HTMLAnchorElement ? control : undefined;
+  track("click", {
+    link_text: ((control.querySelector("h2, h3") ?? control).textContent?.trim() || control.getAttribute("aria-label") || "").replace(/\s+/g, " ").slice(0, 100),
+    // Without its query, which can hold a drafted email or someone's details.
+    link_url: link?.href.split(/[?#]/, 1)[0] ?? "",
+    outbound: String(Boolean(link?.host) && link?.host !== location.host),
+  });
+}, { capture: true });

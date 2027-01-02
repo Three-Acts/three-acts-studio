@@ -2,8 +2,8 @@
  * Home › "Results and kind words" (Figma 559:13217): the proof shown in the
  * Results bento, copied verbatim from the Figma frame.
  *
- * quote    Card/Proof tile, Type = Quote: a real, approved quote (Amy van
- *          Niekerk, Designing Minds) with the client's logo as the avatar.
+ * The quote is in testimonial.ts, or in Source once it has one.
+ *
  * results  Card/Proof tile, Type = Result.
  * voice    Card/Proof tile, Type = Audio: a voice message from the same client.
  *
@@ -12,13 +12,13 @@
  * about it off the Accessibility page.
  */
 import type { ImageMetadata } from "astro";
-import designingMindsLogo from "../assets/home/proof-avatar-designing-minds.png";
 
 export interface ProofQuote {
   text: string;
   name: string;
   role: string;
-  avatar: { image: ImageMetadata; alt: string };
+  /** A picture in the code, or the address of one uploaded in Source. */
+  avatar?: { image: ImageMetadata | string; alt: string };
 }
 
 export interface ProofResult {
@@ -41,13 +41,6 @@ export interface ProofVoice {
   /** Loudness every 50 ms, one base-36 digit each (0 silent, z loudest). */
   levels: string;
 }
-
-export const quote: ProofQuote = {
-  text: "I would highly recommend Craig to anyone looking for a website developer who genuinely cares about delivering quality work and ensuring his clients are happy with the end result.",
-  name: "Amy van Niekerk",
-  role: "Designing Minds",
-  avatar: { image: designingMindsLogo, alt: "" },
-};
 
 // From the shop's Google Analytics for the last months of 2026, rounded down.
 export const results: readonly ProofResult[] = [

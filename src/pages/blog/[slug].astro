@@ -16,6 +16,8 @@ import SectionHeading from "../../components/ui/SectionHeading.astro";
 import Button from "../../components/ui/Button.astro";
 import LongForm from "../../components/ui/LongForm.astro";
 import BlogCover from "../../components/blog/BlogCover.astro";
+import { getImage } from "astro:assets";
+import { site } from "../../data/site";
 import source from "virtual:source-content";
 import { articleSections, readArticles, type Article } from "../../source/articles";
 
@@ -28,13 +30,36 @@ const { article } = Astro.props;
 const { cta } = article;
 const published = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Africa/Johannesburg" }).format(new Date(article.published));
 const sections = articleSections(article.body);
+// The article's own picture is also what a shared link and search results show.
+const covers = import.meta.glob<{ default: ImageMetadata }>("../../assets/blog/*-wide.png", { eager: true });
+const image = article.picture ?? (await getImage({
+  src: covers[`../../assets/blog/${article.cover}-wide.png`].default, width: 1200, height: 630, fit: "cover", format: "jpeg", quality: 85,
+})).src;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: article.title,
+  description: article.summary,
+  datePublished: article.published,
+  dateModified: article.modified ?? article.published,
+  image: new URL(image, site.url).href,
+  author: { "@type": "Organization", name: site.name, url: site.url },
+  publisher: { "@type": "Organization", name: site.name, url: site.url },
+  mainEntityOfPage: `${site.url}/blog/${article.slug}`,
+};
 const ctaHref = `/contact?from=blog${cta.service ? `&service=${cta.service}` : ""}#enquiry`;
 // Figma's checklist bullet cell is 8 × 30 with the 6px dot at y 12, so a
 // one-line item is 30 tall; LongForm's cell is one line (26) tall.
 const longFormClass = "w-full [&_li>span:first-child]:h-[30px] [&_ul]:gap-3";
 ---
 
-<BaseLayout title={article.title} description={article.summary}>
+<BaseLayout
+  title={article.title}
+  description={article.summary}
+  ogImage={image}
+  article={{ published: article.published, modified: article.modified }}
+  schema={[schema]}
+>
   <Header />
   <main id="main">
     <article aria-labelledby="article-title">

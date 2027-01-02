@@ -13,6 +13,8 @@ export type Article = {
   cover: ArticleCover;
   picture?: string;
   published: string;
+  /** When it last changed in Source. */
+  modified?: string;
   readTime: string;
   intro: string;
   body: string;
@@ -46,7 +48,7 @@ function readTime(text: string) {
   return `${Math.max(1, Math.round(text.replace(/\]\([^)]*\)/g, "").split(/\s+/).length / 200))} min read`;
 }
 
-function toArticle(values: Record<string, unknown>): Article {
+function toArticle({ values, modifiedAt }: { values: Record<string, unknown>; modifiedAt?: string }): Article {
   const text = (key: string) => (typeof values[key] === "string" ? values[key].trim() : "");
   const [cover, intro, body] = [text("cover"), text("intro"), text("body")];
   return {
@@ -56,6 +58,7 @@ function toArticle(values: Record<string, unknown>): Article {
     cover: (covers.includes(cover) ? cover : "steps") as ArticleCover,
     picture: parseImageValue(values.picture)?.src || undefined,
     published: text("published"),
+    modified: modifiedAt,
     readTime: readTime(`${intro} ${body}`),
     intro,
     body,
@@ -64,8 +67,8 @@ function toArticle(values: Record<string, unknown>): Article {
 }
 
 /** Source's published articles, newest first. Until it has any, the ones in the code. */
-export function readArticles(records: readonly Pick<CmsRecord, "values">[]): Article[] {
-  const rows = records.length ? records.map(({ values }) => values) : articleRows();
+export function readArticles(records: readonly (Pick<CmsRecord, "values"> & { modifiedAt?: string })[]): Article[] {
+  const rows = records.length ? records : articleRows().map((values) => ({ values }));
   return rows.map(toArticle).sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
 }
 

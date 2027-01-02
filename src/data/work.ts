@@ -38,7 +38,8 @@ import bhEditor from "../assets/work/brand-house-editor.png";
 import bhLaptop from "../assets/work/brand-house-laptop.png";
 import bhOnboarding from "../assets/work/brand-house-onboarding.png";
 import dmAvatar from "../assets/about/proof-avatar-designing-minds.png";
-import { quote, type ProofQuote, type ProofResult } from "./proof";
+import { testimonial } from "./testimonial";
+import type { ProofResult } from "./proof";
 
 /** A real project image, shown in a Media/Artwork frame (object-fit: cover). */
 export type ProjectMedia = { image: ImageMetadata; alt: string };
@@ -68,7 +69,7 @@ export type CaseStudy = {
     title: string;
     body?: string;
     /** With a quote, the quote takes two columns and the results stack beside it. */
-    quote?: ProofQuote;
+    quote?: { slug: string; logo: ImageMetadata };
     results: readonly ProofResult[];
   };
   /** "More of our work": two other projects. */
@@ -171,7 +172,7 @@ export const caseStudies: readonly CaseStudy[] = [
     ],
     outcome: {
       title: "What came out of it",
-      quote: { ...quote, avatar: { image: dmAvatar, alt: "" } },
+      quote: { slug: testimonial.slug, logo: dmAvatar },
       results: [
         { figure: "11", body: "subjects to choose from, across Grades 3 to 7" },
         { figure: "430+", body: "pages, and a parent only has to find the one they need" },

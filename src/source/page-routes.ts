@@ -23,7 +23,7 @@ const maxLinkingPages = 20;
 const maxManifestBytes = 256 * 1024;
 
 const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
-const decode = (text: string) => text.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (entity, name: string) =>
+export const decode = (text: string) => text.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (entity, name: string) =>
   entities[name] ?? (name[0] !== "#" ? entity : String.fromCodePoint(/^#x/i.test(name) ? parseInt(name.slice(2), 16) : Number(name.slice(1)))));
 
 /** The website's own paths that a piece of a page links to. */

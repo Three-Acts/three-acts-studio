@@ -21,21 +21,24 @@ pnpm check      # type-check .astro + .ts/.tsx
 
 The dedicated contact page is `/contact`; the homepage enquiry dialog and `/#start-project` remain supported. With no form endpoint, the site clearly switches to a prefilled email draft. This is not a submitted lead.
 
-## Articles from Source
+## Content from Source
 
-Blog articles are edited in [Three Acts Source](https://source.threeacts.dev) once `CONTENT_SOURCE` is set (see `.env.example`). Everything else on the website is in this repository.
+Blog articles, FAQs, testimonials, media files, page settings and site settings are edited in [Three Acts Source](https://source.threeacts.dev) once `CONTENT_SOURCE` is set (see `.env.example`). Services, case studies and the other words and layout are in this repository.
 
-- A build reads what Source has published. Until Source has an article, the website shows the ones in `src/data/blog.ts`. When Source can't be reached, the build fails and the website stays as it was.
-- `src/source/setup.json` is the collection to create in Source, and `node scripts/source-articles.ts` prints the articles in the code as rows for its `import_items` tool.
+- A build reads what Source has published. Until Source has an article, the website shows the ones in `src/data/blog.ts`. FAQs work the same for each place that shows them, so the first question added for a place replaces all of its questions in the code. Testimonials fall back to `src/data/testimonial.ts`. When Source can't be reached, the build fails and the website stays as it was.
+- `src/source/setup.json` has the collections to create in Source. `node scripts/source-rows.ts custom-articles`, `custom-faqs` or `custom-testimonials` prints what the code has as rows for its `import_items` tool.
 - Each build writes `/three-acts-publication.json`, or `/three-acts-staging.json` on staging, so that Source can tell which version is live.
 - [Connect this website to Source](docs/connect-to-source.md) has the steps for setting this up.
-- Redirects that Source makes when an article moves or goes offline are included.
+- Redirects from Source are real HTTP redirects. The build writes them to `.vercel/output`, as in the [web template](https://github.com/Three-Acts/three-acts-web#publish-redirects).
+- Site settings: turning off search engine indexing hides every page and leaves out the sitemap and `llms.txt`. The AI crawler choices go in `robots.txt`. The default sharing image, favicon, Twitter handle and sitewide schema are used when they are filled in. The site name and title template stay in `src/data/site.ts`.
+- On Vercel, each build takes a picture of the home page, `/three-acts-thumbnail.jpg`, which Source shows for the website. Try it with `THREE_ACTS_THUMBNAIL=1 pnpm build`.
+- Forms on staging open an email draft, so a test never becomes an enquiry.
 
 ## Google Tag Manager and enquiry measurement
 
 - Add the studio web container's public `GTM-…` ID as `PUBLIC_GTM_ID` in the desired Vercel environment, then rebuild. Leave it unset until the container and privacy copy have been reviewed. This ID is public; never put an API secret into a `PUBLIC_` variable. The site loads Tag Manager only after the visitor allows analytics. Advertising consent stays denied; don't enable ad tags without a separate approved consent setup.
-- Add the studio's GA4 Google tag to that container, plus one GA4 event tag that forwards every event below: event name `{{Event}}`, a custom-event trigger matching their names, and one Data Layer Variable per parameter. Don't also keep a separate `generate_lead` tag, or each lead counts twice. Turn off GA4 enhanced-measurement form interactions and user-provided data collection (the Cookies and Privacy pages promise that form details are not sent). Never send field values, mailto URLs or contact query strings.
-- GA4 key event: `generate_lead` only. The other events are diagnostics, not leads. Register `enquiry_source`, `enquiry_type`, `enquiry_method`, `item_type`, `item_name`, `placement` and `percent` as event-scoped custom dimensions, or reports can't show them. Verify in Tag Assistant and GA4 DebugView before publishing the workspace or using it in ad optimisation.
+- Add the studio's GA4 Google tag to that container, plus one GA4 event tag that forwards every event below: event name `{{Event}}`, a custom-event trigger matching their names, and one Data Layer Variable per parameter. Don't also keep a separate `generate_lead` tag, or each lead counts twice. Turn off GA4 enhanced-measurement scrolls and outbound clicks, which the site sends itself, form interactions and user-provided data collection (the Cookies and Privacy pages promise that form details are not sent). Never send field values, mailto URLs or contact query strings.
+- GA4 key event: `generate_lead` only. The other events are diagnostics, not leads. Register `enquiry_source`, `enquiry_type`, `enquiry_method`, `item_type`, `item_name`, `placement`, `percent`, `link_text` and `outbound` as event-scoped custom dimensions, or reports can't show them. Verify in Tag Assistant and GA4 DebugView before publishing the workspace or using it in ad optimisation.
 
 | Data-layer event | When | Parameters |
 | --- | --- | --- |
@@ -48,9 +51,11 @@ Blog articles are edited in [Three Acts Source](https://source.threeacts.dev) on
 | `select_content` | Link to a service, case study or article clicked | `item_type`, `item_name` (slug), `placement` (section id, `header`, `menu`, `footer`) |
 | `faq_open` | A question is opened | `item_name` (question), `placement` |
 | `section_view` | A section with an id reaches the middle of the screen, once per page view | `item_name` (section id) |
+| `scroll` | 25%, 50%, 75% and 90% of a page is reached | `percent_scrolled` |
+| `click` | Any link or button, for Source's Clicks report | `link_text`, `link_url` (without its query), `outbound` |
 | `media_start`, `media_progress`, `media_complete` | Showreel or voice message played; progress at 25, 50 and 75 | `item_type` (`video`, `audio`), `item_name`, `percent` |
 
-Page and media events live in `src/lib/site-tracking.ts` and need no markup. Nothing is sent before the visitor accepts analytics. GA4 itself adds page views, scrolls, outbound clicks and campaign tags (UTM).
+Page and media events live in `src/lib/site-tracking.ts` and need no markup. Nothing is sent before the visitor accepts analytics. GA4 itself adds page views and campaign tags (UTM).
 
 ### Studio forms
 

@@ -22,6 +22,8 @@ import Artwork from "../../components/ui/Artwork.astro";
 import ArrowOut from "../../components/ui/ArrowOut.astro";
 import Button from "../../components/ui/Button.astro";
 import ProofTile from "../../components/ui/ProofTile.astro";
+import source from "virtual:source-content";
+import { readQuote } from "../../source/testimonials";
 import { caseStudies, projects, type CaseStudy, type MoreSlug } from "../../data/work";
 
 export function getStaticPaths() {
@@ -33,6 +35,7 @@ interface Props {
 }
 const { study } = Astro.props;
 const { outcome } = study;
+const quote = outcome.quote && readQuote(source.testimonials, outcome.quote.logo, outcome.quote.slug);
 
 // The lines under "More of our work", as those frames word them.
 const moreLines: Record<MoreSlug, string> = {
@@ -88,7 +91,7 @@ const caption = "max-w-[480px] text-body-sm text-pretty text-fg-muted";
     <Section pad="none" labelledby="case-outcome" class="pb-(--section-normal)">
       <SectionHeading id="case-outcome" size="h5" title={outcome.title} intro={outcome.body} />
       <div class="grid grid-cols-1 gap-2 pt-6 md:grid-cols-3">
-        {outcome.quote && <ProofTile type="quote" {...outcome.quote} class="max-md:min-h-[420px] md:col-span-2 md:row-span-2" />}
+        {quote && <ProofTile type="quote" {...quote} class="max-md:min-h-[420px] md:col-span-2 md:row-span-2" />}
         {outcome.results.map((result) => <ProofTile type="result" size="compact" {...result} class={outcome.quote && "min-h-40"} />)}
       </div>
     </Section>

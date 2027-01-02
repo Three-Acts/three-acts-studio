@@ -11,8 +11,12 @@
 import Section from "../ui/Section.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
 import ProofTile from "../ui/ProofTile.astro";
-import { quote, results, voice } from "../../data/proof";
+import { results, voice } from "../../data/proof";
+import source from "virtual:source-content";
+import { readQuote } from "../../source/testimonials";
+import logo from "../../assets/home/proof-avatar-designing-minds.png";
 
+const quote = readQuote(source.testimonials, logo);
 ---
 
 <Section id="results" theme="dark" labelledby="results-title">

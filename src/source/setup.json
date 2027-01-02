@@ -33,5 +33,43 @@
         ]
       }
     ]
+  },
+  {
+    "id": "custom-faqs",
+    "label": "FAQs",
+    "fields": [
+      { "key": "answer", "label": "Answer", "type": "textarea", "required": true },
+      {
+        "key": "place",
+        "label": "Shown on",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "value": "home", "label": "Home" },
+          { "value": "about", "label": "About" },
+          { "value": "services", "label": "Services" },
+          { "value": "contact", "label": "Contact" },
+          { "value": "faq-getting-started", "label": "FAQ: Getting started" },
+          { "value": "faq-cost-and-timelines", "label": "FAQ: Cost and timelines" },
+          { "value": "faq-building-and-moving", "label": "FAQ: Building and moving" },
+          { "value": "faq-care-and-search", "label": "FAQ: Care and search" },
+          { "value": "design-development", "label": "Design & Development" },
+          { "value": "platform-migrations", "label": "Platform Migrations" },
+          { "value": "site-care", "label": "Site Care" },
+          { "value": "search-visibility", "label": "Search Visibility" }
+        ]
+      },
+      { "key": "order", "label": "Order", "type": "number" }
+    ]
+  },
+  {
+    "id": "custom-testimonials",
+    "label": "Testimonials",
+    "fields": [
+      { "key": "quote", "label": "Quote", "type": "textarea", "required": true },
+      { "key": "company", "label": "Company", "type": "text", "required": true },
+      { "key": "logo", "label": "Logo", "type": "image" },
+      { "key": "order", "label": "Order", "type": "number", "helpText": "The first one is shown on Home and About." }
+    ]
   }
 ]

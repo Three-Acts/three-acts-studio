@@ -8,7 +8,8 @@ import Calendar from "../../assets/contact/step-calendar.svg";
 import Flag from "../../assets/contact/step-flag.svg";
 import check from "../../assets/contact/compare-check.svg?raw";
 import dash from "../../assets/contact/compare-dash.svg?raw";
-import { contactFaqs } from "../../data/faq";
+import source from "virtual:source-content";
+import { readFaqs } from "../../source/faqs";
 import FaqGroup from "../ui/FaqGroup.astro";
 import Section from "../ui/Section.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
@@ -100,7 +101,7 @@ const comparisons = [
 </Section>
 
 <Section labelledby="contact-faq-title">
-  <FaqGroup id="contact-faq-title" title="Before you get in touch" items={contactFaqs} />
+  <FaqGroup id="contact-faq-title" title="Before you get in touch" items={readFaqs(source.faqs, "contact")} />
 </Section>
 
 <style>
