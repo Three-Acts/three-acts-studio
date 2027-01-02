@@ -1,6 +1,6 @@
 ---
 /**
- * An article's cover. Every article has two versions of its picture, exported
+ * An article's cover. The ones in src/assets/blog have two versions, exported
  * at 2x from Figma (Playground, Blog, "Your picks" 1565:2493):
  *
  * wide  1264 × 560: the lead card and the article page, from md up
@@ -13,7 +13,7 @@ import type { ArticleCover } from "../../data/blog";
 
 interface Props {
   cover: ArticleCover;
-  /** The article's own picture, uploaded in Source. It fills the same frame. */
+  /** Another picture, chosen in Source. It fills the same frame. */
   picture?: string;
   size: "lead" | "card" | "article";
   eager?: boolean;
